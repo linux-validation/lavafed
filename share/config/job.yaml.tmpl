@@ -33,3 +33,5 @@ actions:
           - cd /root/lava
           - python3 /root/lava/version.py
           - lava-test-case lava-slave --shell /usr/bin/timeout --preserve-status {timeout} /usr/bin/lava-slave --hostname {worker} --log-file - --level DEBUG --master {master_url} --socket-addr {logs_url}
+    timeout:
+      seconds: {job_timeout}
