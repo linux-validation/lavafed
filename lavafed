@@ -33,7 +33,7 @@ import yaml
 ###########
 # Constants
 ###########
-LOG = logging.getLogger("lavaded")
+LOG = logging.getLogger("lavafed")
 LOG_FORMAT = "%(asctime)-15s %(levelname)7s %(message)s"
 
 
