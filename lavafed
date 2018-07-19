@@ -246,6 +246,12 @@ def handle_acquire(options, master_config, lab_config):
             # TODO: check that ret["last_ping"] is < 20s
             if ret["state"] == "Online":
                 break
+        with contextlib.suppress(xmlrpc.client.Fault):
+            # Check that the job is running
+            ret = lab.scheduler.jobs.show(job_id)
+            if ret["state"] == "Finished":
+                LOG.error("--> slave was not able to connect")
+                return 1
         time.sleep(15)
 
     LOG.info("acquire devices:")
