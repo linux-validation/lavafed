@@ -247,19 +247,18 @@ def handle_acquire(options, master_config, lab_config):
             if ret["state"] == "Online":
                 break
         time.sleep(15)
-    return
 
     LOG.info("acquire devices:")
     devices = []
     for device in lab_config["devices"]:
         LOG.info("- %s", device)
         # TODO: check health before acquiring
-        # TODO: what if the device does not exist?
         # TODO: send a mail to admins?
-        lab.scheduler.devices.update(
-            device, None, None, None, None, "MAINTENANCE", None
-        )
-        devices.append(device)
+        with suppress404():
+            lab.scheduler.devices.update(
+                device, None, None, None, None, "MAINTENANCE", None
+            )
+            devices.append(device)
 
     LOG.info("waiting for jobs to finish on:")
     wait_for_devices(lab, devices, False)
@@ -279,7 +278,6 @@ def handle_release(options, master_config, lab_config):
     LOG.debug("master version: %s", master.system.version())
     LOG.debug("lab version: %s", lab.system.version())
 
-    # TODO: put into maintenance and cancel jobs on the master side
     LOG.info("[master] release devices:")
     devices = []
     for device in lab_config["devices"]:
