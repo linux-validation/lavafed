@@ -298,13 +298,12 @@ def handle_release(options, master_config, lab_config):
     LOG.info("[lab] release devices:")
     for device in lab_config["devices"]:
         # Only set health if current health is maintenance
-        # TODO: what if the device does not exist anymore?
-        if lab.scheduler.devices.show(device)["health"] != "Maintenance":
-            LOG.warning("- %s [health changed]", device)
-            continue
         LOG.info("- %s", device)
-        # TODO: what if the device does not exist anymore?
-        lab.scheduler.devices.update(device, None, None, None, None, "UNKNOWN", None)
+        with suppress404():
+            if lab.scheduler.devices.show(device)["health"] != "Maintenance":
+                LOG.warning("--> health changed")
+                continue
+            lab.scheduler.devices.update(device, None, None, None, None, "UNKNOWN", None)
     return 0
 
 
