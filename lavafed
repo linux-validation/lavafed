@@ -176,6 +176,26 @@ def setup_parser():
     return parser
 
 
+def wait_for_devices(proxy, devices, force):
+    wait_for = devices.copy()
+    while wait_for:
+        next_list = []
+        for device in wait_for:
+            ret = proxy.scheduler.devices.show(device)
+            if ret["current_job"] is not None:
+                LOG.debug("- %s (still in used)", device)
+                next_list.append(device)
+                if force:
+                    proxy.scheduler.jobs.cancel(ret["current_job"])
+            else:
+                LOG.info("- %s", device)
+        if not next_list:
+            return
+        time.sleep(20)
+        wait_for = next_list
+
+
+
 ##########
 # Handlers
 ##########
@@ -229,19 +249,7 @@ def handle_acquire(options, master_config, lab_config):
         devices.append(device)
 
     LOG.info("waiting for jobs to finish on:")
-    wait_for = devices.copy()
-    while wait_for:
-        next_list = []
-        for device in wait_for:
-            if lab.scheduler.devices.show(device)["current_job"] is not None:
-                LOG.debug("- %s (still in used)", device)
-                next_list.append(device)
-            else:
-                LOG.info("- %s", device)
-        if not next_list:
-            break
-        time.sleep(20)
-        wait_for = next_list
+    wait_for_devices(lab, devices, False)
 
     LOG.info("add to master:")
     for device in devices:
@@ -259,12 +267,31 @@ def handle_release(options, master_config, lab_config):
     LOG.debug("lab version: %s", lab.system.version())
 
     # TODO: put into maintenance and cancel jobs on the master side
+    LOG.info("[master] release devices:")
+    devices = []
+    for device in lab_config["devices"]:
+        d_name = "%s@%s" % (device, options.lab)
+        LOG.info("- %s", d_name)
+        # TODO: what if the query failed?
+        # TODO: what if the devices does not exist?
+        master.scheduler.devices.update(
+            d_name, None, None, None, None, "MAINTENANCE", None
+        )
+        devices.append(device)
+
+    LOG.info("waiting for jobs to finish on:")
+    wait_for_devices(master, ["%s@%s" % (d, options.lab) for d in devices], True)
+
+    # TODO: cancel the job so the devices can't be used anymore from the master
+
+    LOG.info("[lab] release devices:")
     for device in lab_config["devices"]:
         # Only set health if current health is maintenance
         if lab.scheduler.devices.show(device)["health"] != "Maintenance":
             LOG.warning("- %s [health changed]", device)
             continue
         LOG.info("- %s", device)
+        # TODO: what if the device does not exist anymore?
         lab.scheduler.devices.update(device, None, None, None, None, "UNKNOWN", None)
     return 0
 
