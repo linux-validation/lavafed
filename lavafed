@@ -19,6 +19,7 @@
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
 import argparse
+import contextlib
 import logging
 import pathlib
 import requests
@@ -90,10 +91,28 @@ def build_uri(url, username, token):
 
 
 def copy_device(device, master, lab, lab_name):
+    # TODO: lab_name worker should exists before calling this!
     device_config = lab.scheduler.devices.show(device)
-    device_dict = lab.scheduler.devices.get_dictionary(device, False)
-    # TODO: check that the device does not already exist
-    master.scheduler.add()
+    device_dict = str(lab.scheduler.devices.get_dictionary(device, False))
+    d_name = "%s@%s" % (device, lab_name)
+
+    # Check that the device-type exist
+    dt = device_config["device_type"]
+    if dt not in [d["name"] for d in master.scheduler.device_types.list()]:
+        LOG.debug("--> create device-type '%s'", dt)
+        master.scheduler.device_types.add(dt, "", True, False, 24, "hours")
+
+    # Check that the device exists
+    devices = master.scheduler.devices.list()
+    if d_name not in [d["hostname"] for d in devices]:
+        LOG.debug("--> add device as '%s'", d_name)
+        # Add in maintenance mode to have some time to add the device dictionnary
+        master.scheduler.devices.add(
+            d_name, dt, lab_name, None, None, True, "MAINTENANCE", None
+        )
+    LOG.debug("--> update device dict")
+    master.scheduler.devices.set_dictionary(d_name, device_dict)
+    master.scheduler.devices.update(d_name, None, None, None, None, "UNKNOWN", None)
 
 
 def load_configuration(base_dir):
@@ -169,6 +188,34 @@ def handle_acquire(options, master_config, lab_config):
     LOG.debug("master version: %s", master.system.version())
     LOG.debug("lab version: %s", lab.system.version())
 
+    # Start the test job slave on the remote lab
+    LOG.info("create slave job")
+    job_tmpl = pathlib.Path(options.config) / "job.yaml.tmpl"
+    with open(job_tmpl, "r") as f_in:
+        data = f_in.read()
+    context = {
+        "name": "lavafed",
+        "job_timeout": "200",
+        "timeout": "100",  # TODO: should be computed
+        "docker_image": "lavafed/lava-dispatcher",
+        "worker": options.lab,
+        "master_url": master_config["master"],
+        "logs_url": master_config["logs"],
+    }
+    job_def = data.format(**context)
+    job_id = lab.scheduler.jobs.submit(job_def)
+    LOG.debug("-> id: %s", job_id)
+
+    # Wait for the slave to be online!
+    while True:
+        with contextlib.suppress(xmlrpc.client.Fault):
+            ret = master.scheduler.workers.show(options.lab)
+            # TODO: check that ret["last_ping"] is < 20s
+            if ret["state"] == "Online":
+                break
+        time.sleep(15)
+    return
+
     LOG.info("acquire devices:")
     devices = []
     for device in lab_config["devices"]:
@@ -196,7 +243,10 @@ def handle_acquire(options, master_config, lab_config):
         time.sleep(20)
         wait_for = next_list
 
-    # TODO: add to the master
+    LOG.info("add to master:")
+    for device in devices:
+        LOG.info("- %s", device)
+        copy_device(device, master, lab, options.lab)
 
     return 0
 
