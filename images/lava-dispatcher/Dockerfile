@@ -2,9 +2,6 @@ FROM debian:stretch-backports
 
 LABEL maintener="Rémi Duraffort <remi.duraffort@linaro.org>"
 
-ARG LAVA_GIT=https://git.linaro.org/lava/lava.git
-ARG LAVA_COMMIT=origin/master
-
 # Install some dependencies
 RUN apt-get update && \
     apt-get install --no-install-recommends -y apt-transport-https ca-certificates dfu-util gnupg git patch tftp
@@ -18,6 +15,7 @@ RUN apt-get update && \
     apt-get install --no-install-recommends -y -t stretch-backports lava-dispatcher
 
 # Install lava from git
+ARG LAVA_GIT=https://git.linaro.org/lava/lava.git
 RUN chmod 755 /root && \
     git clone $LAVA_GIT /root/lava && \
     rm -rf /usr/lib/python3/dist-packages/lava_common && \
@@ -31,7 +29,9 @@ RUN chmod 755 /root && \
 
 # Move to the right version
 # This is a seperate instruction to benefit from caching
+ARG LAVA_COMMIT=origin/master
 RUN cd /root/lava && \
+    git fetch --all && \
     git reset --hard $LAVA_COMMIT
 
 # entry point
