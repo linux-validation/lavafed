@@ -37,6 +37,19 @@ LOG = logging.getLogger("lavafed")
 LOG_FORMAT = "%(asctime)-15s %(levelname)7s %(message)s"
 
 
+###########
+# Decorator
+###########
+@contextlib.contextmanager
+def suppress404():
+    try:
+        yield
+    except xmlrpc.client.Fault as exc:
+        if exc.faultCode != 404:
+            raise
+        LOG.warning("--> not found")
+
+
 #########
 # Helpers
 #########
@@ -273,11 +286,11 @@ def handle_release(options, master_config, lab_config):
         d_name = "%s@%s" % (device, options.lab)
         LOG.info("- %s", d_name)
         # TODO: what if the query failed?
-        # TODO: what if the devices does not exist?
-        master.scheduler.devices.update(
-            d_name, None, None, None, None, "MAINTENANCE", None
-        )
-        devices.append(device)
+        with suppress404():
+            master.scheduler.devices.update(
+                d_name, None, None, None, None, "MAINTENANCE", None
+            )
+            devices.append(device)
 
     LOG.info("waiting for jobs to finish on:")
     wait_for_devices(master, ["%s@%s" % (d, options.lab) for d in devices], True)
@@ -287,6 +300,7 @@ def handle_release(options, master_config, lab_config):
     LOG.info("[lab] release devices:")
     for device in lab_config["devices"]:
         # Only set health if current health is maintenance
+        # TODO: what if the device does not exist anymore?
         if lab.scheduler.devices.show(device)["health"] != "Maintenance":
             LOG.warning("- %s [health changed]", device)
             continue
