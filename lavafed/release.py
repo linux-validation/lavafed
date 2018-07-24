@@ -18,11 +18,7 @@
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
 from .constants import DEVICE_FORMAT, LOG
-from .utils import (
-    build_proxy,
-    suppress404,
-    wait_for_devices,
-)
+from .utils import build_proxy, suppress404, wait_for_devices
 
 
 def handle(options, master_config, lab_config):
@@ -57,5 +53,7 @@ def handle(options, master_config, lab_config):
             if lab.scheduler.devices.show(device)["health"] != "Maintenance":
                 LOG.warning("--> health changed")
                 continue
-            lab.scheduler.devices.update(device, None, None, None, None, "UNKNOWN", None)
+            lab.scheduler.devices.update(
+                device, None, None, None, None, "UNKNOWN", None
+            )
     return 0

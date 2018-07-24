@@ -23,12 +23,7 @@ import time
 import xmlrpc.client
 
 from .constants import LOG
-from .utils import (
-    build_proxy,
-    copy_device,
-    suppress404,
-    wait_for_devices,
-)
+from .utils import build_proxy, copy_device, suppress404, wait_for_devices
 
 
 def handle(options, master_config, lab_config):

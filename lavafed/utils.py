@@ -56,8 +56,9 @@ class RequestsTransport(xmlrpc.client.Transport):
         url = "%s://%s%s" % (self.scheme, host, handler)
         try:
             response = None
-            response = requests.post(url, data=request_body,
-                                     headers=headers, timeout=20)
+            response = requests.post(
+                url, data=request_body, headers=headers, timeout=20
+            )
             response.raise_for_status()
             return self.parse_response(response)
         except xmlrpc.client.Fault:
