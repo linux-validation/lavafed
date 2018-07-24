@@ -1,0 +1,41 @@
+stages:
+- short
+- full
+- analysis
+- packaging
+
+# quicktest
+codestyle:
+  stage: short
+  image: debian:9
+  before_script:
+  - apt-get update -qq
+  - apt-get install --no-install-recommends -y pycodestyle
+  script:
+  - pycodestyle --ignore=E501 lavafed
+
+# static analysis with bandit
+# Integrated only in GitLab EE (with some format changes)
+sast:
+  stage: analysis
+  image: debian:buster
+  before_script:
+  - apt-get update -qq
+  - apt-get install --no-install-recommends -y python3-bandit
+  script:
+  - bandit -a vuln -f json -r lavafed > gl-sast-report.json || true
+  artifacts:
+    paths: [gl-sast-report.json]
+
+# prospector check
+prospector:
+  stage: analysis
+  image: debian:buster
+  before_script:
+  - apt-get update -qq
+  - apt-get install --no-install-recommends -y python3-pip python3-setuptools
+  - pip3 install prospector
+  script:
+  - prospector -o json lavafed > gl-prospector.json || true
+  artifacts:
+    paths: [gl-prospector.json]
