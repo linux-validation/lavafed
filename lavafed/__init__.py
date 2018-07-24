@@ -1,4 +1,3 @@
-#!/usr/bin/python3
 # -*- coding: utf-8 -*-
 # vim: set ts=4
 
@@ -125,6 +124,7 @@ def copy_device(device, master, lab, lab_name):
             d_name, dt, lab_name, None, None, True, "MAINTENANCE", None
         )
     LOG.debug("--> update device dict")
+    # TODO: add the right tag
     master.scheduler.devices.set_dictionary(d_name, device_dict)
     master.scheduler.devices.update(d_name, None, None, None, None, "UNKNOWN", None)
 
@@ -229,12 +229,13 @@ def handle_acquire(options, master_config, lab_config):
         data = f_in.read()
     context = {
         "name": "lavafed",
-        "job_timeout": "200",
-        "timeout": "100",  # TODO: should be computed
+        "job_timeout": "2000", # TODO: configurable
+        "timeout": "1800",  # TODO: should be computed
         "docker_image": "lavafed/lava-dispatcher",
         "worker": options.lab,
         "master_url": master_config["master"],
         "logs_url": master_config["logs"],
+        "lab": options.lab,
     }
     job_def = data.format(**context)
     job_id = lab.scheduler.jobs.submit(job_def)
@@ -352,7 +353,3 @@ def main():
         return handle_release(options, master_config, lab_config)
 
     return 1
-
-
-if __name__ == "__main__":
-    sys.exit(main())
