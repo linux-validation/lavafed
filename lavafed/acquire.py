@@ -1,0 +1,97 @@
+# -*- coding: utf-8 -*-
+# vim: set ts=4
+
+# Copyright 2018 Rémi Duraffort
+# This file is part of lavafed.
+#
+# lavafed is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# lavafed is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with lavafed.  If not, see <http://www.gnu.org/licenses/>
+
+import contextlib
+import pathlib
+import time
+import xmlrpc.client
+
+from .constants import LOG
+from .utils import (
+    build_proxy,
+    copy_device,
+    suppress404,
+    wait_for_devices,
+)
+
+
+def handle(options, master_config, lab_config):
+    # TODO: add a timeout
+    # TODO: what about Ctrl+C
+    LOG.info("Acquire '%s' for '%s'", options.lab, options.master)
+    master = build_proxy(master_config)
+    lab = build_proxy(lab_config)
+    LOG.debug("master version: %s", master.system.version())
+    LOG.debug("lab version: %s", lab.system.version())
+
+    # Start the test job slave on the remote lab
+    LOG.info("create slave job")
+    job_tmpl = pathlib.Path(options.config) / "job.yaml.tmpl"
+    with open(job_tmpl, "r") as f_in:
+        data = f_in.read()
+    context = {
+        "name": "lavafed",
+        "job_timeout": "2000",  # TODO: configurable
+        "timeout": "1800",  # TODO: should be computed
+        "docker_image": "lavafed/lava-dispatcher",
+        "worker": options.lab,
+        "master_url": master_config["master"],
+        "logs_url": master_config["logs"],
+        "lab": options.lab,
+    }
+    job_def = data.format(**context)
+    job_id = lab.scheduler.jobs.submit(job_def)
+    LOG.debug("-> id: %s", job_id)
+
+    # Wait for the slave to be online!
+    while True:
+        with contextlib.suppress(xmlrpc.client.Fault):
+            ret = master.scheduler.workers.show(options.lab)
+            # TODO: check that ret["last_ping"] is < 20s
+            if ret["state"] == "Online":
+                break
+        with contextlib.suppress(xmlrpc.client.Fault):
+            # Check that the job is running
+            ret = lab.scheduler.jobs.show(job_id)
+            if ret["state"] == "Finished":
+                LOG.error("--> slave was not able to connect")
+                return 1
+        time.sleep(15)
+
+    LOG.info("acquire devices:")
+    devices = []
+    for device in lab_config["devices"]:
+        LOG.info("- %s", device)
+        # TODO: check health before acquiring
+        # TODO: send a mail to admins?
+        with suppress404():
+            lab.scheduler.devices.update(
+                device, None, None, None, None, "MAINTENANCE", None
+            )
+            devices.append(device)
+
+    LOG.info("waiting for jobs to finish on:")
+    wait_for_devices(lab, devices, False)
+
+    LOG.info("add to master:")
+    for device in devices:
+        LOG.info("- %s", device)
+        copy_device(device, master, lab, options.lab)
+
+    return 0

@@ -1,0 +1,61 @@
+# -*- coding: utf-8 -*-
+# vim: set ts=4
+
+# Copyright 2018 Rémi Duraffort
+# This file is part of lavafed.
+#
+# lavafed is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# lavafed is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with lavafed.  If not, see <http://www.gnu.org/licenses/>
+
+from .constants import DEVICE_FORMAT, LOG
+from .utils import (
+    build_proxy,
+    suppress404,
+    wait_for_devices,
+)
+
+
+def handle(options, master_config, lab_config):
+    LOG.info("Release '%s' for '%s'", options.lab, options.master)
+    master = build_proxy(master_config)
+    lab = build_proxy(lab_config)
+    LOG.debug("master version: %s", master.system.version())
+    LOG.debug("lab version: %s", lab.system.version())
+
+    LOG.info("[master] release devices:")
+    devices = []
+    for device in lab_config["devices"]:
+        d_name = DEVICE_FORMAT % (device, options.lab)
+        LOG.info("- %s", d_name)
+        # TODO: what if the query failed?
+        with suppress404():
+            master.scheduler.devices.update(
+                d_name, None, None, None, None, "MAINTENANCE", None
+            )
+            devices.append(device)
+
+    LOG.info("waiting for jobs to finish on:")
+    wait_for_devices(master, [DEVICE_FORMAT % (d, options.lab) for d in devices], True)
+
+    # TODO: cancel the job so the devices can't be used anymore from the master
+
+    LOG.info("[lab] release devices:")
+    for device in lab_config["devices"]:
+        # Only set health if current health is maintenance
+        LOG.info("- %s", device)
+        with suppress404():
+            if lab.scheduler.devices.show(device)["health"] != "Maintenance":
+                LOG.warning("--> health changed")
+                continue
+            lab.scheduler.devices.update(device, None, None, None, None, "UNKNOWN", None)
+    return 0
