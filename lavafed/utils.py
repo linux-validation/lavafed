@@ -116,8 +116,9 @@ def copy_device(device, master, lab, lab_name):
         master.scheduler.devices.add(
             d_name, dt, lab_name, None, None, True, "MAINTENANCE", None
         )
+    LOG.debug("--> add tag '%s'", lab_name)
+    master.scheduler.devices.tags.add(d_name, lab_name)
     LOG.debug("--> update device dict")
-    # TODO: add the right tag
     master.scheduler.devices.set_dictionary(d_name, device_dict)
     master.scheduler.devices.update(d_name, None, None, None, None, "UNKNOWN", None)
 
