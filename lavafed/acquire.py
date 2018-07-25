@@ -99,7 +99,6 @@ def handle(options, master_config, lab_config):
     lab_devices = [DEVICE_FORMAT % (d, options.lab) for d in devices]
     for device in wait_for_devices(lab, zip(devices, lab_devices), False):
         LOG.info("--> %s", device)
-        master.scheduler.devices.update(device, None, None, None, None,
-                                        "UNKNOWN", None)
+        master.scheduler.devices.update(device, None, None, None, None, "UNKNOWN", None)
 
     return 0

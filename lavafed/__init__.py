@@ -81,7 +81,10 @@ def setup_parser():
     )
 
     parser.add_argument(
-        "--config", default="/etc/lavafed", help="configuration directory", type=pathlib.Path
+        "--config",
+        default="/etc/lavafed",
+        help="configuration directory",
+        type=pathlib.Path,
     )
     parser.add_argument(
         "--master", default="lava-master", help="master configuration", type=str
