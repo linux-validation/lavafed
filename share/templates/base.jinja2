@@ -17,6 +17,7 @@ tags:
 metadata:
     lab.name: {{ lab_name }}
 
+{#
 notify:
   criteria:
     status: finished
@@ -26,5 +27,6 @@ notify:
     method: POST
     dataset: all
     content-type: json
+#}
 
 actions:{% block actions %}{% endblock actions %}
