@@ -18,6 +18,7 @@
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
 import contextlib
+import jinja2
 import requests
 import time
 from urllib.parse import urlparse
@@ -121,6 +122,14 @@ def copy_device(device, master, lab, lab_name):
     master.scheduler.devices.tags.add(d_name, lab_name)
     LOG.debug("--> update device dict")
     master.scheduler.devices.set_dictionary(d_name, device_dict)
+
+
+def render_template(f_template, base_dir, **kwargs):
+    env = jinja2.Environment(loader=jinja2.FileSystemLoader([str(base_dir)]))
+    with f_template.open("r", encoding="utf-8") as f_in:
+        data = f_in.read()
+    template = env.from_string(data)
+    return template.render(**kwargs)
 
 
 def wait_for_devices(proxy, devices, force):

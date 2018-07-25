@@ -23,7 +23,13 @@ import time
 import xmlrpc.client
 
 from .constants import DEVICE_FORMAT, LOG
-from .utils import build_proxy, copy_device, suppress404, wait_for_devices
+from .utils import (
+    build_proxy,
+    copy_device,
+    render_template,
+    suppress404,
+    wait_for_devices,
+)
 
 
 def handle(options, master_config, lab_config):
@@ -37,20 +43,19 @@ def handle(options, master_config, lab_config):
 
     # Start the test job slave on the remote lab
     LOG.info("create slave job")
-    job_tmpl = options.config / "job.yaml.tmpl"
-    with open(job_tmpl, "r") as f_in:
-        data = f_in.read()
     context = {
-        "name": "lavafed",
+        "job_name": "lavafed",  # TODO: should be dynamic
         "job_timeout": "2000",  # TODO: configurable
         "timeout": "1800",  # TODO: should be computed
-        "docker_image": "lavafed/lava-dispatcher",
-        "worker": options.lab,
+        "lab_name": options.lab,
+        "master_cert": lab_config["certificates"]["master"],
+        "slave_cert": lab_config["certificates"]["slave"],
         "master_url": master_config["master"],
         "logs_url": master_config["logs"],
-        "lab": options.lab,
     }
-    job_def = data.format(**context)
+    job_def = render_template(
+        options.templates / "lava-slave.jinja2", options.templates, **context
+    )
     job_id = lab.scheduler.jobs.submit(job_def)
     LOG.debug("-> id: %s", job_id)
 

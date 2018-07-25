@@ -1,0 +1,34 @@
+{% extends "base.jinja2" %}
+
+{% set device_type = "docker" %}
+
+{% block actions %}
+- deploy:
+    to: docker
+    local: True
+    image: lavafed/lava-dispatcher
+    timeout:
+      minutes: 4
+- boot:
+    command: bash
+    method: docker
+    prompts:
+    - 'root@lava:'
+    timeout:
+      minutes: 2
+- test:
+    definitions:
+    - from: inline
+      name: lava-slave
+      path: lava-slave.yaml
+      repository:
+        metadata:
+          name: lava-slave
+        run:
+          steps:
+          - cd /root/lava
+          - python3 /root/lava/version.py
+          - lava-test-case lava-slave --shell /usr/bin/timeout --preserve-status {{ timeout }} /usr/bin/lava-slave --hostname {{ lab_name }} --log-file - --level DEBUG --master {{ master_url }} --socket-addr {{ logs_url }} --encrypt --master-cert {{ master_cert }} --slave-cert {{ slave_cert }}
+    timeout:
+      seconds: {{ job_timeout }}
+{% endblock actions %}

@@ -1,0 +1,30 @@
+device_type: {{ device_type }}
+job_name: {{ job_name }}
+priority: medium
+
+timeouts:
+  job:
+    seconds: {{ job_timeout }}
+visibility: public
+
+{% if tags -%}
+tags:
+{% for tag in tags -%}
+- {{ tag }}
+{% endfor %}
+{% endif -%}
+
+metadata:
+    lab.name: {{ lab_name }}
+
+notify:
+  criteria:
+    status: finished
+  callback:
+    url: {{ api_url }}
+    token: {{ apit_token }}
+    method: POST
+    dataset: all
+    content-type: json
+
+actions:{% block actions %}{% endblock actions %}

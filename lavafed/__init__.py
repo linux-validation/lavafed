@@ -68,6 +68,7 @@ def setup_logging(options):
 
 def setup_parser():
     parser = argparse.ArgumentParser()
+    # logging
     loggrp = parser.add_argument_group("logging")
     loggrp.add_argument(
         "--log-level",
@@ -77,15 +78,29 @@ def setup_parser():
         type=str,
     )
     loggrp.add_argument(
-        "--log-file", default="-", help="Log file, default to stdout", type=str
+        "--log-file",
+        default="-",
+        help="Log file, default to stdout",
+        metavar="LOGFILE",
+        type=str,
     )
-
-    parser.add_argument(
+    # configuration files
+    config = parser.add_argument_group("config")
+    config.add_argument(
         "--config",
         default="/etc/lavafed",
         help="configuration directory",
+        metavar="DIR",
         type=pathlib.Path,
     )
+    config.add_argument(
+        "--templates",
+        default="/usr/share/lavafed/templates",
+        help="templates directory",
+        metavar="DIR",
+        type=pathlib.Path,
+    )
+
     parser.add_argument(
         "--master", default="lava-master", help="master configuration", type=str
     )
