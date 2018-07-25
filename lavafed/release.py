@@ -47,7 +47,7 @@ def handle(options, master_config, lab_config):
         # Only set health if current health is maintenance
         with suppress404():
             if lab.scheduler.devices.show(device)["health"] != "Maintenance":
-                LOG.warning("---> health changed")
+                LOG.warning("---> not in maintenance, skip")
                 continue
             lab.scheduler.devices.update(
                 device, None, None, None, None, "UNKNOWN", None
