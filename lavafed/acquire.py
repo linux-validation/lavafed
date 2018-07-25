@@ -100,7 +100,14 @@ def handle(options, master_config, lab_config):
         jobs = (lab_dir / "jobs" / device).glob("*.jinja2")
         for job in sorted(jobs):
             LOG.info("--> %s", job.name)
-            # TODO: submit jobs
+            context = {
+                "job_name": "lavafed",  # TODO: add datetime?
+                "lab_name": options.lab,
+                "tags": [options.lab],
+            }
+            job_def = render_template(job, options.templates, **context)
+            job_id = master.scheduler.jobs.submit(job_def)
+            LOG.debug("---> %s", job_id)
 
     LOG.info("[lab] waiting for jobs to end:")
     lab_devices = [DEVICE_FORMAT % (d, options.lab) for d in devices]
