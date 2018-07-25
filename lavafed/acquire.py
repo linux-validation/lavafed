@@ -22,7 +22,7 @@ import pathlib
 import time
 import xmlrpc.client
 
-from .constants import LOG
+from .constants import DEVICE_FORMAT, LOG
 from .utils import build_proxy, copy_device, suppress404, wait_for_devices
 
 
@@ -81,12 +81,25 @@ def handle(options, master_config, lab_config):
             )
             devices.append(device)
 
-    LOG.info("waiting for jobs to finish on:")
-    wait_for_devices(lab, devices, False)
-
-    LOG.info("add to master:")
+    LOG.info("add to master in maintenance:")
     for device in devices:
         LOG.info("- %s", device)
         copy_device(device, master, lab, options.lab)
+
+    LOG.info("submit jobs:")
+    lab_dir = pathlib.Path(options.config) / options.lab
+    for device in devices:
+        LOG.info("- %s", device)
+        jobs = (lab_dir / "jobs" / device).glob("*.jinja2")
+        for job in sorted(jobs):
+            LOG.info("--> %s", job.name)
+            # TODO: submit jobs
+
+    LOG.info("waiting for jobs to finish on:")
+    lab_devices = [DEVICE_FORMAT % (d, options.lab) for d in devices]
+    for device in wait_for_devices(lab, zip(devices, lab_devices), False):
+        LOG.info("--> %s", device)
+        master.scheduler.devices.update(device, None, None, None, None,
+                                        "UNKNOWN", None)
 
     return 0

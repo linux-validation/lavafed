@@ -121,23 +121,23 @@ def copy_device(device, master, lab, lab_name):
     master.scheduler.devices.tags.add(d_name, lab_name)
     LOG.debug("--> update device dict")
     master.scheduler.devices.set_dictionary(d_name, device_dict)
-    master.scheduler.devices.update(d_name, None, None, None, None, "UNKNOWN", None)
 
 
 def wait_for_devices(proxy, devices, force):
-    wait_for = devices.copy()
+    wait_for = list(devices).copy()
     while wait_for:
         next_list = []
-        for device in wait_for:
+        for (device, ret_name) in wait_for:
             ret = proxy.scheduler.devices.show(device)
             if ret["current_job"] is not None:
                 LOG.debug("- %s (still in used)", device)
-                next_list.append(device)
+                next_list.append((device, ret_name))
                 if force:
                     proxy.scheduler.jobs.cancel(ret["current_job"])
             else:
                 LOG.info("- %s", device)
+                yield ret_name
         if not next_list:
-            return
+            raise StopIteration
         time.sleep(20)
         wait_for = next_list

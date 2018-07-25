@@ -41,14 +41,9 @@ def handle(options, master_config, lab_config):
             devices.append(device)
 
     LOG.info("waiting for jobs to finish on:")
-    wait_for_devices(master, [DEVICE_FORMAT % (d, options.lab) for d in devices], True)
-
-    # TODO: cancel the job so the devices can't be used anymore from the master
-
-    LOG.info("[lab] release devices:")
-    for device in lab_config["devices"]:
+    lab_devices = [DEVICE_FORMAT % (d, options.lab) for d in devices]
+    for device in wait_for_devices(master, zip(lab_devices, devices), True):
         # Only set health if current health is maintenance
-        LOG.info("- %s", device)
         with suppress404():
             if lab.scheduler.devices.show(device)["health"] != "Maintenance":
                 LOG.warning("--> health changed")
@@ -56,4 +51,5 @@ def handle(options, master_config, lab_config):
             lab.scheduler.devices.update(
                 device, None, None, None, None, "UNKNOWN", None
             )
+    # TODO: cancel the job so the devices can't be used anymore from the master
     return 0
