@@ -22,11 +22,11 @@ from .utils import build_proxy, suppress404, wait_for_devices
 
 
 def handle(options, master_config, lab_config):
-    LOG.info("Release '%s' for '%s'", options.lab, options.master)
+    LOG.info("Release '%s' from '%s'", options.lab, options.master)
     master = build_proxy(master_config)
     lab = build_proxy(lab_config)
-    LOG.debug("master version: %s", master.system.version())
-    LOG.debug("lab version: %s", lab.system.version())
+    LOG.debug("[master] version: %s", master.system.version())
+    LOG.debug("[lab] version: %s", lab.system.version())
 
     LOG.info("[master] release devices:")
     devices = []
@@ -40,13 +40,14 @@ def handle(options, master_config, lab_config):
             )
             devices.append(device)
 
-    LOG.info("waiting for jobs to finish on:")
+    LOG.info("[master] waiting for jobs to end:")
     lab_devices = [DEVICE_FORMAT % (d, options.lab) for d in devices]
     for device in wait_for_devices(master, zip(lab_devices, devices), True):
+        LOG.info("--> [lab] release '%s'", device)
         # Only set health if current health is maintenance
         with suppress404():
             if lab.scheduler.devices.show(device)["health"] != "Maintenance":
-                LOG.warning("--> health changed")
+                LOG.warning("---> health changed")
                 continue
             lab.scheduler.devices.update(
                 device, None, None, None, None, "UNKNOWN", None

@@ -38,11 +38,11 @@ def handle(options, master_config, lab_config):
     LOG.info("Acquire '%s' for '%s'", options.lab, options.master)
     master = build_proxy(master_config)
     lab = build_proxy(lab_config)
-    LOG.debug("master version: %s", master.system.version())
-    LOG.debug("lab version: %s", lab.system.version())
+    LOG.debug("[master] version: %s", master.system.version())
+    LOG.debug("[lab] version: %s", lab.system.version())
 
     # Start the test job slave on the remote lab
-    LOG.info("create slave job")
+    LOG.info("[lab] submit slave job")
     context = {
         "job_name": "lavafed",  # TODO: should be dynamic
         "job_timeout": "2000",  # TODO: configurable
@@ -74,7 +74,7 @@ def handle(options, master_config, lab_config):
                 return 1
         time.sleep(15)
 
-    LOG.info("acquire devices:")
+    LOG.info("[lab] maintenance:")
     devices = []
     for device in lab_config["devices"]:
         LOG.info("- %s", device)
@@ -86,12 +86,12 @@ def handle(options, master_config, lab_config):
             )
             devices.append(device)
 
-    LOG.info("add to master in maintenance:")
+    LOG.info("[master] add in maintenance:")
     for device in devices:
         LOG.info("- %s", device)
         copy_device(device, master, lab, options.lab)
 
-    LOG.info("submit jobs:")
+    LOG.info("[master] submit:")
     lab_dir = options.config / options.lab
     for device in devices:
         LOG.info("- %s", device)
@@ -100,10 +100,10 @@ def handle(options, master_config, lab_config):
             LOG.info("--> %s", job.name)
             # TODO: submit jobs
 
-    LOG.info("waiting for jobs to finish on:")
+    LOG.info("[lab] waiting for jobs to end:")
     lab_devices = [DEVICE_FORMAT % (d, options.lab) for d in devices]
     for device in wait_for_devices(lab, zip(devices, lab_devices), False):
-        LOG.info("--> %s", device)
+        LOG.info("--> [master] acquire '%s'", device)
         master.scheduler.devices.update(device, None, None, None, None, "UNKNOWN", None)
 
     return 0
