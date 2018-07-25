@@ -78,8 +78,10 @@ def handle(options, master_config, lab_config):
     devices = []
     for device in lab_config["devices"]:
         LOG.info("- %s", device)
-        # TODO: check health before acquiring
-        # TODO: send a mail to admins?
+        if lab.scheduler.devices.show(device)["health"] != "Good":
+            # TODO: send a mail to admins?
+            LOG.warning("--> health is not good, skip")
+            continue
         with suppress404():
             lab.scheduler.devices.update(
                 device, None, None, None, None, "MAINTENANCE", None
