@@ -37,7 +37,7 @@ def handle(options, master_config, lab_config):
 
     # Start the test job slave on the remote lab
     LOG.info("create slave job")
-    job_tmpl = pathlib.Path(options.config) / "job.yaml.tmpl"
+    job_tmpl = options.config / "job.yaml.tmpl"
     with open(job_tmpl, "r") as f_in:
         data = f_in.read()
     context = {
@@ -87,7 +87,7 @@ def handle(options, master_config, lab_config):
         copy_device(device, master, lab, options.lab)
 
     LOG.info("submit jobs:")
-    lab_dir = pathlib.Path(options.config) / options.lab
+    lab_dir = options.config / options.lab
     for device in devices:
         LOG.info("- %s", device)
         jobs = (lab_dir / "jobs" / device).glob("*.jinja2")

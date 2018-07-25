@@ -81,7 +81,7 @@ def setup_parser():
     )
 
     parser.add_argument(
-        "--config", default="/etc/lavafed", help="configuration directory", type=str
+        "--config", default="/etc/lavafed", help="configuration directory", type=pathlib.Path
     )
     parser.add_argument(
         "--master", default="lava-master", help="master configuration", type=str
@@ -103,10 +103,9 @@ def main():
     setup_logging(options)
     LOG.info("lavadfed has started")
 
-    config_dir = pathlib.Path(options.config)
     # Check lab configuration
     LOG.debug("checking lab '%s' configuration", options.lab)
-    lab_dir = config_dir / options.lab
+    lab_dir = options.config / options.lab
     if not lab_dir.exists():
         LOG.error("unknown lab '%s' in '%s'", options.lab, options.config)
         return 1
@@ -116,7 +115,7 @@ def main():
 
     # Check master configuration
     LOG.debug("checking master '%s' configuration", options.master)
-    master_dir = config_dir / options.master
+    master_dir = options.config / options.master
     if not master_dir.exists():
         LOG.error("can't find master '%s' in '%s'", options.master, options.config)
         return 1
