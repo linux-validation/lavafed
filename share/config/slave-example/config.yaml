@@ -1,0 +1,14 @@
+url: https://<slave>/RPC2
+username: <username>
+token: <token>
+slot:
+  every: 1w
+  starting: 01:00
+  timezone: UTC
+  duration: 3h
+certificates:
+  master: /etc/lava-dispatcher/certificates.d/<master>.key
+  slave: /etc/lava-dispatcher/certificates.d/<slave>.key_secret
+devices:
+- <device-01>
+- <device-02>

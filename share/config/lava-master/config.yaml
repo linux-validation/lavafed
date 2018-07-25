@@ -1,0 +1,5 @@
+url: https://<master>/RPC2
+username: <username>
+token: <token>
+master: tcp://<master>:5556
+logs: tcp://<master>:5555
