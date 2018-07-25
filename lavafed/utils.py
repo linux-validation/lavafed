@@ -139,7 +139,6 @@ def wait_for_devices(proxy, devices, force):
         for (device, ret_name) in wait_for:
             ret = proxy.scheduler.devices.show(device)
             if ret["current_job"] is not None:
-                LOG.debug("- %s (still in used)", device)
                 next_list.append((device, ret_name))
                 if force:
                     proxy.scheduler.jobs.cancel(ret["current_job"])
