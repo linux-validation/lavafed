@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% set title %}versions summary{% endset %}
+{% set nav_versions = "active" %}
+
+{% block style %}
+  .canvas {
+    width: 75%;
+    position: centered;
+  }
+{% endblock style %}
+
+{% block body %}
+<div class="row">
+  <div class="col">
+    <h1>Versions summary</h1>
+    <div class="mx-auto canvas">
+        <canvas id="canvas"></canvas>
+    </div>
+    <table class="table">
+      <thead class="thead-light">
+        <tr>
+          <th>version</th>
+          <th>hash</th>
+          <th>device-types</th>
+          <th>health</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for version, data in versions.items() %}
+        <tr>
+          <td><a href="{{ version }}">{{ version }}</a></td>
+          <td>{{ data.hash }} <a class="badge badge-info" href="https://git.linaro.org/lava/lava.git/commit/?id={{ data.hash }}"><i class="fas fa-link"></i></a></td>
+          <td>{{ data.device_types }}</td>
+          <td><span class="badge badge-success">{{ data.complete }}</span> /
+              <span class="badge badge-danger">{{ data.incomplete }}</span> /
+              <span class="badge badge-warning">{{ data.canceled }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock body %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.2/Chart.min.js"></script>
+<script>
+  var config = {
+    type: 'line',
+    data: {
+      labels: [{% for version in versions|reverse() %}"{{ version }}"{% if not loop.last %},{% endif %}{% endfor %}],
+      datasets: [{
+        label: 'Complete',
+        borderColor: "#28a745",
+        backgroundColor: "#28a745",
+        data: [
+        {% for version, data in versions.items()|reverse() %}
+        "{{ data.complete }}"
+        {% if not loop.last %},{% endif %}
+        {% endfor %}
+        ],
+      }, {
+        label: 'Incomplete',
+        borderColor: "#dc3545",
+        backgroundColor: "#dc3545",
+        data: [
+        {% for version, data in versions.items()|reverse() %}
+        "{{ data.incomplete }}"
+        {% if not loop.last %},{% endif %}
+        {% endfor %}
+        ],
+      }, {
+        label: 'Canceled',
+        borderColor: "#ffc107",
+        backgroundColor: "#ffc107",
+        data: [
+        {% for version, data in versions.items()|reverse() %}
+        "{{ data.canceled }}"
+        {% if not loop.last %},{% endif %}
+        {% endfor %}
+        ],
+      }]
+    },
+    options: {
+      responsive: true,
+      tooltips: {
+        mode: 'index',
+      },
+      hover: {
+        mode: 'index'
+      },
+      scales: {
+        xAxes: [{
+          scaleLabel: {
+            display: true
+          }
+        }],
+        yAxes: [{
+          stacked: true,
+          scaleLabel: {
+            display: true,
+            labelString: 'Jobs health'
+          }
+        }]
+      }
+    }
+  };
+
+  window.onload = function() {
+    var ctx = document.getElementById('canvas').getContext('2d');
+    window.myLine = new Chart(ctx, config);
+  };
+</script>
+{% endblock scripts %}

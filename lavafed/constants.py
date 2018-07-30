@@ -27,4 +27,4 @@ DEVICE_FORMAT = "%s__%s"
 
 # TODO: should be upgraded to match more debian versions
 DEBIAN_VERSION_RE = "(\d{4}\.\d+-\d+-g\w{9})-\d+\+(stretch|buster)"
-VERSION_RE = "(\d{4}\.\d+-\d+-g\w{9})"
+VERSION_RE = "((?P<tag>\d{4}\.\d+)-(?P<commits>\d+)-g(?P<hash>\w{9}))"

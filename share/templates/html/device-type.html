@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% set title %}device-type {{ dt }} at {{ version }}{% endset %}
+{% set nav_versions = "active" %}
+
+{% block body %}
+<div class="row">
+  </div class="col">
+    <h1>{{ dt }} at {{ version }}</h1>
+    <table class="table">
+      <thead class="thead-light">
+        <tr>
+          <th>job</th>
+          <th>health</th>
+          <th>lab</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in jobs %}
+        <tr>
+          <td>{{ job }}</td>
+          <td>{{ job.health }}</td>
+          <td>{{ job.lab }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock body %}
