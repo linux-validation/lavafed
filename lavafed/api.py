@@ -60,6 +60,11 @@ def jobs():
     job_dir = dt_dir / ("%s-%s" % (lab_name, job_id))
     # TODO: what if it already exists?
     job_dir.mkdir(mode=0o755, exist_ok=False)
+    (lab_dir / "jobs").mkdir(mode=0o755, exist_ok=True)
+    # TODO: find a better than manual relative path
+    (lab_dir / "jobs" / str(job_id)).symlink_to(
+        "../../../device-types/%s/%s-%s" % (dt, lab_name, job_id)
+    )
 
     (job_dir / "definition.yaml").write_text(raw_definition, encoding="utf-8")
     (job_dir / "metadata.yaml").write_text(metadata_yaml, encoding="utf-8")
