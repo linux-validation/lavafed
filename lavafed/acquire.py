@@ -24,6 +24,7 @@ import xmlrpc.client
 
 from .constants import DEVICE_FORMAT, LOG
 from .utils import (
+    build_docker_version,
     build_proxy,
     copy_device,
     render_template,
@@ -38,23 +39,36 @@ def handle(options, master_config, lab_config):
     LOG.info("Acquire '%s' for '%s'", options.lab, options.master)
     master = build_proxy(master_config)
     lab = build_proxy(lab_config)
-    LOG.debug("[master] version: %s", master.system.version())
+    master_version = master.system.version()
+    LOG.debug("[master] version: %s", master_version)
     LOG.debug("[lab] version: %s", lab.system.version())
+    docker_version = build_docker_version(master_version)
+
+    base_ctx = {
+        "lab_name": options.lab,
+        "master_name": options.master,
+        "master_version": master_version,
+        "slave_version": docker_version,
+    }
 
     # Start the test job slave on the remote lab
     LOG.info("[lab] submit slave job")
+    LOG.debug("-> version: %s", docker_version)
     context = {
-        "job_name": "lavafed",  # TODO: should be dynamic
+        "job_name": "slave: %s" % options.lab,
         "job_timeout": "2000",  # TODO: configurable
         "timeout": "1800",  # TODO: should be computed
-        "lab_name": options.lab,
+        "docker_version": docker_version,
         "master_cert": lab_config["certificates"]["master"],
         "slave_cert": lab_config["certificates"]["slave"],
         "master_url": master_config["master"],
         "logs_url": master_config["logs"],
     }
     job_def = render_template(
-        options.templates / "lava-slave.jinja2", options.templates, **context
+        options.templates / "lava-slave.jinja2",
+        options.templates,
+        **base_ctx,
+        **context
     )
     job_id = lab.scheduler.jobs.submit(job_def)
     LOG.debug("-> id: %s", job_id)
@@ -100,12 +114,8 @@ def handle(options, master_config, lab_config):
         jobs = (lab_dir / "jobs" / device).glob("*.jinja2")
         for job in sorted(jobs):
             LOG.info("--> %s", job.name)
-            context = {
-                "job_name": "lavafed",  # TODO: add datetime?
-                "lab_name": options.lab,
-                "tags": [options.lab],
-            }
-            job_def = render_template(job, options.templates, **context)
+            context = {"tags": [options.lab]}
+            job_def = render_template(job, options.templates, **base_ctx, **context)
             job_id = master.scheduler.jobs.submit(job_def)
             LOG.debug("---> %s", job_id)
 

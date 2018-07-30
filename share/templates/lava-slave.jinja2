@@ -6,7 +6,7 @@
 - deploy:
     to: docker
     local: True
-    image: lavafed/lava-dispatcher
+    image: lavafed/lava-dispatcher:{{ docker_version }}
     timeout:
       minutes: 4
 - boot:

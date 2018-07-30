@@ -19,6 +19,7 @@
 
 import contextlib
 import jinja2
+import re
 import requests
 import time
 from urllib.parse import urlparse
@@ -85,6 +86,12 @@ class RequestsTransport(xmlrpc.client.Transport):
 #########
 # Helpers
 #########
+def build_docker_version(version):
+    # TODO: should be upgraded to match more debian versions
+    pattern = re.compile("(\d{4}\.\d+-\d+-g\w{9})-\d+\+(stretch|buster)")
+    return pattern.match(version).group(1)
+
+
 def build_proxy(config):
     (scheme, uri) = build_uri(config["url"], config["username"], config["token"])
     return xmlrpc.client.ServerProxy(
