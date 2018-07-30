@@ -1,5 +1,5 @@
 device_type: {{ device_type }}
-job_name: {{ job_name }}
+job_name: "[lavafed {{ slave_version }}] {{ job_name }}"
 priority: medium
 
 timeouts:
@@ -18,6 +18,9 @@ tags:
 metadata:
     device.type: {{ device_type }}
     lab.name: {{ lab_name }}
+    master.name: {{ master_name }}
+    master.version: {{ master_version }}
+    slave.version: {{ slave_version }}
 
 {#
 notify:
