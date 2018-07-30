@@ -2,6 +2,8 @@ FROM debian:stretch-backports
 
 LABEL maintener="Rémi Duraffort <remi.duraffort@linaro.org>"
 
+ENV DEBIAN_FRONTEND noninteractive
+
 # Install some dependencies
 RUN apt-get update && \
     apt-get install --no-install-recommends -y apt-transport-https ca-certificates dfu-util gnupg git patch tftp
