@@ -22,4 +22,9 @@ import logging
 
 LOG = logging.getLogger("lavafed")
 LOG_FORMAT = "%(asctime)-15s %(levelname)7s %(message)s"
+
 DEVICE_FORMAT = "%s__%s"
+
+# TODO: should be upgraded to match more debian versions
+DEBIAN_VERSION_RE = "(\d{4}\.\d+-\d+-g\w{9})-\d+\+(stretch|buster)"
+VERSION_RE = "(\d{4}\.\d+-\d+-g\w{9})"

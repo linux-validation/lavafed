@@ -25,7 +25,7 @@ import time
 from urllib.parse import urlparse
 import xmlrpc.client
 
-from .constants import DEVICE_FORMAT, LOG
+from .constants import DEBIAN_VERSION_RE, DEVICE_FORMAT, LOG
 
 
 ###########
@@ -88,7 +88,7 @@ class RequestsTransport(xmlrpc.client.Transport):
 #########
 def build_docker_version(version):
     # TODO: should be upgraded to match more debian versions
-    pattern = re.compile("(\d{4}\.\d+-\d+-g\w{9})-\d+\+(stretch|buster)")
+    pattern = re.compile(DEBIAN_VERSION_RE)
     return pattern.match(version).group(1)
 
 
