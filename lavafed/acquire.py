@@ -67,8 +67,8 @@ def handle(options, master_config, lab_config):
         "logs_url": master_config["logs"],
     }
     job_def = render_template(
-        options.templates / "lava-slave.jinja2",
-        options.templates,
+        options.templates / "jobs" / "lava-slave.jinja2",
+        options.templates / "jobs",
         **base_ctx,
         **context
     )
@@ -117,7 +117,9 @@ def handle(options, master_config, lab_config):
         for job in sorted(jobs):
             LOG.info("--> %s", job.name)
             context = {"tags": [options.lab]}
-            job_def = render_template(job, options.templates, **base_ctx, **context)
+            job_def = render_template(
+                job, options.templates / "jobs", **base_ctx, **context
+            )
             job_id = master.scheduler.jobs.submit(job_def)
             LOG.debug("---> %s", job_id)
 
