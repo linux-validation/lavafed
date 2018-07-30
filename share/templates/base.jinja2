@@ -22,7 +22,6 @@ metadata:
     master.version: {{ master_version }}
     slave.version: {{ slave_version }}
 
-{#
 notify:
   criteria:
     status: finished
@@ -32,7 +31,6 @@ notify:
     method: POST
     dataset: all
     content-type: json
-#}
 
 {% block context %}{% endblock context %}
 

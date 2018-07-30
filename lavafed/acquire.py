@@ -49,6 +49,8 @@ def handle(options, master_config, lab_config):
         "master_name": options.master,
         "master_version": master_version,
         "slave_version": docker_version,
+        "api_url": master_config["api"]["url"],
+        "api_token": master_config["api"]["token"],
     }
 
     # Start the test job slave on the remote lab
