@@ -35,6 +35,7 @@ def jobs():
     raw_definition = request.json["definition"]
     definition = yaml.load(raw_definition)
     metadata = definition["metadata"]
+    metadata_yaml = yaml.dump(metadata, default_flow_style=False)
     logs = request.json["log"]
     results = request.json["results"]
 
@@ -60,33 +61,29 @@ def jobs():
     # TODO: what if it already exists?
     job_dir.mkdir(mode=0o755, exist_ok=False)
 
-    with (job_dir / "definition.yaml").open("w", encoding="utf-8") as f_out:
-        f_out.write(raw_definition)
-    with (job_dir / "metadata.yaml").open("w", encoding="utf-8") as f_out:
-        f_out.write(yaml.dump(metadata, default_flow_style=False))
-    with (job_dir / "logs.yaml").open("w", encoding="utf-8") as f_out:
-        f_out.write(logs)
-    with (job_dir / "health").open("w", encoding="utf-8") as f_out:
-        f_out.write(request.json["health_string"])
+    (job_dir / "definition.yaml").write_text(raw_definition, encoding="utf-8")
+    (job_dir / "metadata.yaml").write_text(metadata_yaml, encoding="utf-8")
+    (job_dir / "logs.yaml").write_text(logs, encoding="utf-8")
+    (job_dir / "health").write_text(request.json["health_string"], encoding="utf-8")
     if request.json["failure_comment"]:
-        with (job_dir / "failure_comment").open("w", encoding="utf-8") as f_out:
-            f_out.write(request.json["failure_comment"])
-    with (job_dir / "timing.yaml").open("w", encoding="utf-8") as f_out:
-        timing = {
-            "submit": request.json["submit_time"],
-            "start": request.json["start_time"],
-            "end": request.json["end_time"],
-        }
-        f_out.write(yaml.dump(timing, default_flow_style=False))
-    with (job_dir / "device").open("w", encoding="utf-8") as f_out:
-        f_out.write(request.json["actual_device_id"])
+        (job_dir / "failure_comment").write(
+            request.json["failure_comment"], encoding="utf-8"
+        )
+    timing = {
+        "submit": request.json["submit_time"],
+        "start": request.json["start_time"],
+        "end": request.json["end_time"],
+    }
+    timing_yaml = yaml.dump(timing, default_flow_style=False)
+    (job_dir / "timing.yaml").write_text(timing_yaml, encoding="utf-8")
+    (job_dir / "device").write_text(request.json["actual_device_id"], encoding="utf-8")
 
     # Dump the results
     res_dir = job_dir / "results"
     res_dir.mkdir(mode=0o755, exist_ok=False)
     for k in results:
-        with (res_dir / ("%s.yaml" % k)).open("w", encoding="utf-8") as f_out:
-            f_out.write(yaml.dump(yaml.load(results[k]), default_flow_style=False))
+        res_yaml = yaml.dump(yaml.load(results[k]), default_flow_style=False)
+        (res_dir / ("%s.yaml" % k)).write_text(res_yaml, encoding="utf-8")
 
     return "ok"
 
