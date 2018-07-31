@@ -20,6 +20,7 @@
 import contextlib
 import pathlib
 import re
+import yaml
 
 from .constants import VERSION_RE, LOG
 from .utils import render_template
@@ -48,6 +49,12 @@ class Job(object):
             with contextlib.suppress(FileNotFoundError):
                 self._lab = (self.base / "lab").read_text(encoding="utf-8")
         return self._lab
+
+    @property
+    def logs(self):
+        with contextlib.suppress(FileNotFoundError):
+            return (self.base / "logs.yaml").read_text(encoding="utf-8")
+        return ""
 
     @property
     def health(self):
@@ -119,6 +126,12 @@ def export_index(options, html, versions):
     (html / "index.html").write_text(data)
 
 
+def export_job(options, html, version, dt, job):
+    path = html / version / dt / "jobs" / str(job.id)
+    path.mkdir(mode=0o755, parents=True, exist_ok=True)
+    (path / "logs.yaml").write_text(job.logs)
+
+
 def handle(options, master_config):
     LOG.info("Export '%s'", options.master)
     base = pathlib.Path(options.data) / options.master
@@ -135,6 +148,8 @@ def handle(options, master_config):
             # Build the device-type page
             jobs = list_jobs(base / version / "device-types" / dt)
             LOG.info("---> %s jobs", len(jobs))
+            for job in jobs:
+                export_job(options, html, version, dt, job)
             export_device_type(options, master_config, html, version, dt, jobs)
 
             # aggregate for the device-type
