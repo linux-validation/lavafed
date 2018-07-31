@@ -11,6 +11,8 @@
       <thead class="thead-light">
         <tr>
           <th>device-type</th>
+          <th>summary</th>
+          <th>jobs</th>
           <th>health</th>
         </tr>
       </thead>
@@ -18,6 +20,14 @@
         {% for type, data in types.items() %}
         <tr>
           <td><a href="{{ type }}">{{ type }}</a></td>
+          {% if data.incomplete == 0 and data.canceled == 0 %}
+          <td class="text-success"><i class="fas fa-check-circle"></i></td>
+          {% elif data.incomplete %}
+          <td class="text-danger"><i class="fas fa-exclamation-circle"></i></td>
+          {% else %}
+          <td class="text-warning"><i class="far fa-question-circle"></i></td>
+          {% endif %}
+          <td>{{ data.complete + data.incomplete + data.canceled }}</td>
           <td><span class="badge badge-success">{{ data.complete }}</span> /
               <span class="badge badge-danger">{{ data.incomplete }}</span> /
               <span class="badge badge-warning">{{ data.canceled }}</span></td>

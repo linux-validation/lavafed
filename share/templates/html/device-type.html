@@ -19,7 +19,13 @@
         {% for job in jobs %}
         <tr>
           <td>{{ job }}</td>
-          <td>{{ job.health }}</td>
+          {% if job.health == "Complete" %}
+          <td class="text-success"><i class="fas fa-check-circle"></i></td>
+          {% elif job.health == "Incomplete" %}
+          <td class="text-danger"><i class="fas fa-exclamation-circle"></i></td>
+          {% else %}
+          <td class="text-warning" title="{{ job.health }}"><i class="far fa-question-circle"></i></td>
+          {% endif %}
           <td>{{ job.lab }}</td>
         </tr>
         {% endfor %}

@@ -22,7 +22,9 @@
         <tr>
           <th>version</th>
           <th>hash</th>
+          <th>summary</th>
           <th>device-types</th>
+          <th>jobs</th>
           <th>health</th>
         </tr>
       </thead>
@@ -30,8 +32,17 @@
         {% for version, data in versions.items() %}
         <tr>
           <td><a href="{{ version }}">{{ version }}</a></td>
-          <td>{{ data.hash }} <a class="badge badge-info" href="https://git.linaro.org/lava/lava.git/commit/?id={{ data.hash }}"><i class="fas fa-link"></i></a></td>
+          <td><a href="https://git.linaro.org/lava/lava.git/commit/?id={{ data.hash }}">{{ data.hash }}</a></td>
+          {% if data.incomplete == 0 and data.canceled == 0 %}
+          <td class="text-success"><i class="fas fa-check-circle"></i></td>
+          {% elif data.incomplete %}
+          <td class="text-danger"><i class="fas fa-exclamation-circle"></i></td>
+          {% else %}
+          <td class="text-warning"><i class="far fa-question-circle"></i></td>
+          {% endif %}
+
           <td>{{ data.device_types }}</td>
+          <td>{{ data.complete + data.incomplete + data.canceled }}</td>
           <td><span class="badge badge-success">{{ data.complete }}</span> /
               <span class="badge badge-danger">{{ data.incomplete }}</span> /
               <span class="badge badge-warning">{{ data.canceled }}</span></td>
