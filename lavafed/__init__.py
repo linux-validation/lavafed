@@ -105,16 +105,24 @@ def setup_parser():
     sub = parser.add_subparsers(dest="action", help="action")
     sub.required = True
     sub_acquire = sub.add_parser("acquire", help="acquire a lab")
-    sub_acquire.add_argument("--master", default="lava-master", help="master configuration", type=str)
+    sub_acquire.add_argument(
+        "--master", default="lava-master", help="master configuration", type=str
+    )
     sub_acquire.add_argument("lab", help="lab name", type=str)
 
     sub_export = sub.add_parser("export", help="export the results")
-    sub_export.add_argument("--master", default="lava-master", help="master configuration", type=str)
+    sub_export.add_argument(
+        "--master", default="lava-master", help="master configuration", type=str
+    )
     sub_export.add_argument("--data", default="data", help="data directory", type=str)
-    sub_export.add_argument("--output", default="html", help="output directory", type=str)
+    sub_export.add_argument(
+        "--output", default="html", help="output directory", type=str
+    )
 
     sub_release = sub.add_parser("release", help="release a lab")
-    sub_release.add_argument("--master", default="lava-master", help="master configuration", type=str)
+    sub_release.add_argument(
+        "--master", default="lava-master", help="master configuration", type=str
+    )
     sub_release.add_argument("lab", help="lab name", type=str)
 
     return parser
