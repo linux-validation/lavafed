@@ -98,7 +98,12 @@ def handle(options, master_config):
             jobs = list_jobs(base / version / "device-types" / dt)
             LOG.info("---> %s jobs", len(jobs))
             # Build the device-type page
-            context = {"dt": dt, "version": version, "jobs": jobs}
+            context = {
+                "base_url": master_config["base_url"],
+                "dt": dt,
+                "jobs": jobs,
+                "version": version,
+            }
             data = render_template(
                 options.templates / "html" / "device-type.html",
                 options.templates / "html",

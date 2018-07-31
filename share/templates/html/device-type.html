@@ -18,7 +18,7 @@
       <tbody>
         {% for job in jobs %}
         <tr>
-          <td>{{ job }}</td>
+          <td><a href="{{ base_url }}/scheduler/job/{{ job }}">{{ job }}</a></td>
           {% if job.health == "Complete" %}
           <td class="text-success"><i class="fas fa-check-circle"></i></td>
           {% elif job.health == "Incomplete" %}
