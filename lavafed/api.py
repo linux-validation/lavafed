@@ -51,7 +51,7 @@ def jobs():
     # to the slave version
 
     # TODO: make this configurable
-    base = pathlib.Path("output") / master_name / slave_version
+    base = pathlib.Path("data") / master_name / slave_version
     dt_dir = base / "device-types" / dt
     lab_dir = base / "labs" / lab_name
     dt_dir.mkdir(mode=0o755, parents=True, exist_ok=True)
