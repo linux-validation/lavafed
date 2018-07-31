@@ -82,6 +82,43 @@ def list_versions(base):
     return versions
 
 
+def export_device_type(options, master_config, html, version, dt, jobs):
+    context = {
+        "base_url": master_config["base_url"],
+        "dt": dt,
+        "jobs": jobs,
+        "version": version,
+    }
+    data = render_template(
+        options.templates / "html" / "device-type.html",
+        options.templates / "html",
+        **context
+    )
+    path = html / version / dt
+    path.mkdir(mode=0o755, parents=True, exist_ok=True)
+    (path / "index.html").write_text(data, encoding="utf-8")
+
+
+def export_version(options, html, version, types):
+    context = {"version": version, "hash": extract_commit_hash(version), "types": types}
+    data = render_template(
+        options.templates / "html" / "version.html",
+        options.templates / "html",
+        **context
+    )
+    path = html / version
+    path.mkdir(mode=0o755, parents=True, exist_ok=True)
+    (path / "index.html").write_text(data)
+
+
+def export_index(options, html, versions):
+    context = {"versions": versions}
+    data = render_template(
+        options.templates / "html" / "index.html", options.templates / "html", **context
+    )
+    (html / "index.html").write_text(data)
+
+
 def handle(options, master_config):
     LOG.info("Export '%s'", options.master)
     base = pathlib.Path(options.data) / options.master
@@ -95,23 +132,10 @@ def handle(options, master_config):
         types = {}
         for dt in list_device_types(base / version / "device-types"):
             LOG.info("--> %s", dt)
+            # Build the device-type page
             jobs = list_jobs(base / version / "device-types" / dt)
             LOG.info("---> %s jobs", len(jobs))
-            # Build the device-type page
-            context = {
-                "base_url": master_config["base_url"],
-                "dt": dt,
-                "jobs": jobs,
-                "version": version,
-            }
-            data = render_template(
-                options.templates / "html" / "device-type.html",
-                options.templates / "html",
-                **context
-            )
-            path = html / version / dt
-            path.mkdir(mode=0o755, parents=True, exist_ok=True)
-            (path / "index.html").write_text(data, encoding="utf-8")
+            export_device_type(options, master_config, html, version, dt, jobs)
 
             # aggregate for the device-type
             complete = [j for j in jobs if j.health == "Complete"]
@@ -125,20 +149,7 @@ def handle(options, master_config):
             }
 
         # Build the version page
-        context = {
-            "version": version,
-            "hash": extract_commit_hash(version),
-            "types": types,
-        }
-        data = render_template(
-            options.templates / "html" / "version.html",
-            options.templates / "html",
-            **context
-        )
-        path = html / version
-        path.mkdir(mode=0o755, parents=True, exist_ok=True)
-        (path / "index.html").write_text(data)
-
+        export_version(options, html, version, types)
         # aggregate for the version
         versions[version] = {
             "hash": extract_commit_hash(version),
@@ -147,8 +158,6 @@ def handle(options, master_config):
             "canceled": sum([types[dt]["canceled"] for dt in types]),
             "device_types": len(types),
         }
-    context = {"versions": versions}
-    data = render_template(
-        options.templates / "html" / "index.html", options.templates / "html", **context
-    )
-    (html / "index.html").write_text(data)
+
+    # Build the base page
+    export_index(options, html, versions)
