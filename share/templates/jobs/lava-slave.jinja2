@@ -5,7 +5,7 @@
 {% block actions %}
 - deploy:
     to: docker
-    local: True
+    os: debian
     image: lavafed/lava-dispatcher:{{ docker_version }}
     timeout:
       minutes: 4
