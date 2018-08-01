@@ -6,7 +6,7 @@ timeouts:
   job:
     seconds: {{ job_timeout }}
 {% block action_timeouts %}{% endblock %}
-visibility: public
+visibility: personal
 
 {% if tags -%}
 tags:
@@ -26,8 +26,8 @@ notify:
   criteria:
     status: finished
   callback:
-    url: {{ api_url }}
-    token: {{ api_token }}
+    url: "{{ api_url }}"
+    token: "{{ api_token }}"
     method: POST
     dataset: all
     content-type: json

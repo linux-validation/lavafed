@@ -57,12 +57,13 @@ def handle(options, master_config, lab_config):
     LOG.info("[lab] submit slave job")
     LOG.debug("-> version: %s", docker_version)
     context = {
-        "job_name": "slave: %s" % options.lab,
+        "job_name": "lava-slave on %s" % options.lab,
         "job_timeout": "2000",  # TODO: configurable
         "timeout": "1800",  # TODO: should be computed
         "docker_version": docker_version,
-        "master_cert": lab_config["certificates"]["master"],
-        "slave_cert": lab_config["certificates"]["slave"],
+        "slave_public_key": lab_config["certificates"]["public"],
+        "slave_private_key": lab_config["certificates"]["private"],
+        "master_public_key": master_config["certificates"]["public"],
         "master_url": master_config["master"],
         "logs_url": master_config["logs"],
     }

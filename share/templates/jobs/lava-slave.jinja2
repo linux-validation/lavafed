@@ -26,9 +26,19 @@
           name: lava-slave
         run:
           steps:
+{# TODO: allow to run extra commands depending on the lab #}
+          - . ../../../secrets
           - cd /root/lava
           - python3 /root/lava/version.py
-          - lava-test-case lava-slave --shell /usr/bin/timeout --preserve-status {{ timeout }} /usr/bin/lava-slave --hostname {{ lab_name }} --log-file - --level DEBUG --master {{ master_url }} --socket-addr {{ logs_url }} --encrypt --master-cert {{ master_cert }} --slave-cert {{ slave_cert }}
+          - /bin/echo -e "metadata\ncurve\n    public-key = '$SLAVE_PUBLIC'\n    secret-key = '$SLAVE_PRIVATE'" > slave.key_secret
+          - /bin/echo -e "metadata\ncurve\n    public-key = '$MASTER_PUBLIC'" > master.key
+          - lava-test-case lava-slave --shell /usr/bin/timeout --preserve-status {{ timeout }} /usr/bin/lava-slave --hostname {{ lab_name }} --log-file - --level DEBUG --master tcp://lava.codehelp.co.uk:5556 --socket-addr tcp://lava.codehelp.co.uk:5555 --encrypt --master-cert master.key --slave-cert slave.key_secret
     timeout:
       seconds: {{ job_timeout }}
+
+
+secrets:
+  SLAVE_PUBLIC: "{{ slave_public_key }}"
+  SLAVE_PRIVATE: "{{ slave_private_key }}"
+  MASTER_PUBLIC: "{{ master_public_key }}"
 {% endblock actions %}
