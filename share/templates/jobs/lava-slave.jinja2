@@ -26,7 +26,9 @@
           name: lava-slave
         run:
           steps:
-{# TODO: allow to run extra commands depending on the lab #}
+{%- for cmd in pre_run_commands %}
+          - {{ cmd -}}
+{% endfor %}
           - . ../../../secrets
           - cd /root/lava
           - python3 /root/lava/version.py

@@ -57,7 +57,7 @@ def handle(options, master_config, lab_config):
     LOG.info("[lab] submit slave job")
     LOG.debug("-> version: %s", docker_version)
     context = {
-        "job_name": "lava-slave on %s" % options.lab,
+        "job_name": "lava-slave",
         "job_timeout": "2000",  # TODO: configurable
         "timeout": "1800",  # TODO: should be computed
         "docker_version": docker_version,
@@ -68,7 +68,7 @@ def handle(options, master_config, lab_config):
         "logs_url": master_config["logs"],
     }
     job_def = render_template(
-        options.templates / "jobs" / "lava-slave.jinja2",
+        options.config / options.lab / "lava-slave.jinja2",
         options.templates / "jobs",
         **base_ctx,
         **context
