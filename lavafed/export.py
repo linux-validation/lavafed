@@ -20,7 +20,6 @@
 import contextlib
 import pathlib
 import re
-import yaml
 
 from .constants import VERSION_RE, LOG
 from .utils import render_template
@@ -126,7 +125,7 @@ def export_index(options, html, versions):
     (html / "index.html").write_text(data)
 
 
-def export_job(options, html, version, dt, job):
+def export_job(_, html, version, dt, job):
     path = html / version / dt / "jobs" / str(job.id)
     path.mkdir(mode=0o755, parents=True, exist_ok=True)
     (path / "logs.yaml").write_text(job.logs)

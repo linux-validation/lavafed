@@ -153,6 +153,6 @@ def wait_for_devices(proxy, devices, force):
                 LOG.info("- %s", device)
                 yield ret_name
         if not next_list:
-            raise StopIteration
+            return
         time.sleep(20)
         wait_for = next_list

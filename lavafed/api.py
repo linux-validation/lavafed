@@ -20,7 +20,7 @@
 import pathlib
 import yaml
 
-from bottle import post, request, route, run
+from bottle import post, request, run
 
 
 @post("/api/v0.1/jobs/")

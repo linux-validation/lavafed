@@ -18,7 +18,6 @@
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
 import contextlib
-import pathlib
 import time
 import xmlrpc.client
 
