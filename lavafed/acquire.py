@@ -20,6 +20,7 @@
 import contextlib
 import time
 import xmlrpc.client
+import yaml
 
 from .constants import DEVICE_FORMAT, LOG
 from .utils import (
@@ -89,6 +90,13 @@ def handle(options, master_config, lab_config):
                 LOG.error("--> slave was not able to connect")
                 return 1
         time.sleep(15)
+
+    # Add the slave configuration
+    if "dispatcher" in lab_config:
+        config = yaml.safe_dump(lab_config["dispatcher"])
+        LOG.info("[lab] Setting dispatcher configuration")
+        LOG.debug("-> %s", config)
+        master.scheduler.workers.set_config(options.lab, config)
 
     LOG.info("[lab] maintenance:")
     devices = []
