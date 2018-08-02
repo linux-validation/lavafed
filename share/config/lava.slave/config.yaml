@@ -1,0 +1,18 @@
+# xmlrpc configuration
+# The user should be able to administrate devices
+url: https://<hostname>/RPC2/
+username: <username>
+token: <token>
+
+# zmq certificates
+certificates:
+  private: "'<private_certificate>'"
+  public: "'<public_certificate>'"
+
+# If needed, set the dispatcher configuration
+#dispatcher:
+#  dispatcher_ip: 192.168.0.2
+#  prefix: lavafed
+devices:
+- <device_01>
+- <device_02>

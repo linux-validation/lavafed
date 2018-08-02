@@ -1,5 +1,19 @@
+# base url of the web interface
+base_url: https://<master
+
+# xmlrpc configuration
+# The user should be able to administrate devices and submit jobs
 url: https://<master>/RPC2
 username: <username>
-token: <token>
+token: <lava_token>
+
+# zmq urls to the lava-master and lava-slave
 master: tcp://<master>:5556
 logs: tcp://<master>:5555
+certificates:
+  public: "'<public_certificate>'"
+
+# api configuration
+api:
+  url: https://<master>/api/v0.1/jobs/
+  token: <api_token>
