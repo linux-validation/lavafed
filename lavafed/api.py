@@ -33,7 +33,7 @@ def jobs():
     # Dump the job
     job_id = request.json["id"]
     raw_definition = request.json["definition"]
-    definition = yaml.load(raw_definition)
+    definition = yaml.safe_load(raw_definition)
     metadata = definition["metadata"]
     metadata_yaml = yaml.dump(metadata, default_flow_style=False)
     logs = request.json["log"]
@@ -89,7 +89,7 @@ def jobs():
     res_dir = job_dir / "results"
     res_dir.mkdir(mode=0o755, exist_ok=False)
     for k in results:
-        res_yaml = yaml.dump(yaml.load(results[k]), default_flow_style=False)
+        res_yaml = yaml.safe_dump(yaml.safe_load(results[k]), default_flow_style=False)
         (res_dir / ("%s.yaml" % k)).write_text(res_yaml, encoding="utf-8")
 
     return "ok"
