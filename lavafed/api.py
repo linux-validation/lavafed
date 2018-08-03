@@ -20,15 +20,21 @@
 import pathlib
 import yaml
 
-from bottle import post, request, run
+from bottle import get, post, put, request, run, abort
+
+
+# Constants
+# TODO: should be configurable
+data_dir = pathlib.Path("data")
 
 
 @post("/api/v0.1/jobs/")
 def jobs():
-    # TODO: check user token vs lab.name
+    # TODO: check Authorization vs lab
     token = request.headers.get("Authorization")
-    # TODO: check it's application/json
     content_type = request.headers.get("Content-Type")
+    if content_type != "application/json":
+        abort(400, "Content should be json encoded")
 
     # Dump the job
     job_id = request.json["id"]
@@ -51,7 +57,7 @@ def jobs():
     # to the slave version
 
     # TODO: make this configurable
-    base = pathlib.Path("data") / slave_version
+    base = data_dir / slave_version
     dt_dir = base / "device-types" / dt
     lab_dir = base / "labs" / lab_name
     dt_dir.mkdir(mode=0o755, parents=True, exist_ok=True)
@@ -93,6 +99,35 @@ def jobs():
         (res_dir / ("%s.yaml" % k)).write_text(res_yaml, encoding="utf-8")
 
     return "ok"
+
+
+@get("/api/v0.1/labs/<lab>/slaves/")
+def labs_jobs_slaves_list(lab):
+    slaves = {}
+    # TODO: check that this is always under data_dir
+    for slave in data_dir.glob("*/labs/%s/slave.id" % lab):
+        job_id = slave.read_text(encoding="utf-8")
+        version = slave.parts[-4]
+        slaves[version] = job_id
+    return slaves
+
+
+@post("/api/v0.1/labs/<lab>/slaves/")
+def labs_jobs_slaves_add(lab):
+    """
+    Add a new slave job for the given lab
+    data: a dict with "version" and "job_id" keys
+    """
+    # TODO: check Authorization vs lab
+    version = request.POST["version"]
+    job_id = request.POST["job_id"]
+
+    # TODO: check that this is always under data_dir
+    path = data_dir / version / "labs" / lab
+    path.mkdir(mode=0o755, parents=True, exist_ok=True)
+    (path / "slave.id").write_text(job_id, encoding="utf-8")
+
+    return ""
 
 
 run(host="localhost", port=8080)
