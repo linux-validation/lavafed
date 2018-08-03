@@ -32,13 +32,10 @@ from .constants import LOG, LOG_FORMAT
 #########
 # Helpers
 #########
-def load_configuration(base_dir):
+def load_configuration(path):
     config = None
-    with open(base_dir / "config.yaml", "r") as f_in:
-        data = f_in.read()
-
     try:
-        config = yaml.safe_load(data)
+        config = yaml.safe_load(path.read_text(encoding="utf-8"))
     except yaml.YAMLError as exc:
         LOG.error("invalid configuration")
         LOG.exception(exc)
@@ -134,21 +131,21 @@ def main():
     lab_config = {}
     if options.action in ["acquire", "release"]:
         LOG.debug("checking lab '%s' configuration", options.lab)
-        lab_dir = options.config / options.lab
+        lab_dir = options.config / "labs" / options.lab
         if not lab_dir.exists():
             LOG.error("unknown lab '%s' in '%s'", options.lab, options.config)
             return 1
-        lab_config = load_configuration(lab_dir)
+        lab_config = load_configuration(lab_dir / "config.yaml")
         if lab_config is None:
             return 1
 
     # Check master configuration
     LOG.debug("checking master configuration")
-    master_dir = options.config / "master.yaml"
-    if not master_dir.exists():
+    master_config = options.config / "master.yaml"
+    if not master_config.exists():
         LOG.error("can't find master configuration in '%s'", options.config)
         return 1
-    master_config = load_configuration(master_dir)
+    master_config = load_configuration(master_config)
     if master_config is None:
         return 1
 

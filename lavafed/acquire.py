@@ -67,7 +67,7 @@ def handle(options, master_config, lab_config):
         "logs_url": master_config["logs"],
     }
     job_def = render_template(
-        options.config / options.lab / "lava-slave.jinja2",
+        options.config / "labs" / options.lab / "lava-slave.jinja2",
         options.templates / "jobs",
         **base_ctx,
         **context
@@ -117,7 +117,7 @@ def handle(options, master_config, lab_config):
         copy_device(device, master, lab, options.lab)
 
     LOG.info("[master] submit:")
-    lab_dir = options.config / options.lab
+    lab_dir = options.config / "labs" / options.lab
     for device in devices:
         LOG.info("- %s", device)
         jobs = (lab_dir / "jobs" / device).glob("*.jinja2")
