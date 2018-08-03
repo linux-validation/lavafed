@@ -22,7 +22,7 @@ from .utils import build_proxy, suppress404, wait_for_devices
 
 
 def handle(options, master_config, lab_config):
-    LOG.info("Release '%s' from '%s'", options.lab, options.master)
+    LOG.info("Release '%s'", options.lab)
     master = build_proxy(master_config)
     lab = build_proxy(lab_config)
     LOG.debug("[master] version: %s", master.system.version())

@@ -13,6 +13,7 @@ certificates:
 #dispatcher:
 #  dispatcher_ip: 192.168.0.2
 #  prefix: lavafed
+
 devices:
 - <device_01>
 - <device_02>

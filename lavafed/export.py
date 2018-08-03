@@ -132,9 +132,9 @@ def export_job(_, html, version, dt, job):
 
 
 def handle(options, master_config):
-    LOG.info("Export '%s'", options.master)
-    base = pathlib.Path(options.data) / options.master
-    html = pathlib.Path(options.output) / options.master
+    LOG.info("Export")
+    base = pathlib.Path(options.data)
+    html = pathlib.Path(options.output)
     html.mkdir(mode=0o755, parents=True, exist_ok=True)
 
     LOG.info("Listing versions in %s", base)

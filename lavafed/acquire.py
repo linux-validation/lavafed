@@ -36,7 +36,7 @@ from .utils import (
 def handle(options, master_config, lab_config):
     # TODO: add a timeout
     # TODO: what about Ctrl+C
-    LOG.info("Acquire '%s' for '%s'", options.lab, options.master)
+    LOG.info("Acquire '%s'", options.lab)
     master = build_proxy(master_config)
     lab = build_proxy(lab_config)
     master_version = master.system.version()
