@@ -17,6 +17,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
+import contextlib
 import pathlib
 import yaml
 
@@ -46,9 +47,9 @@ def jobs():
     results = request.json["results"]
 
     # metadata
+    job_type = metadata["job.type"]
     dt = metadata["device.type"]
     lab_name = metadata["lab.name"]
-    master_name = metadata["master.name"]
     slave_version = metadata["slave.version"]
     master_version = metadata["master.version"]
 
@@ -56,22 +57,21 @@ def jobs():
     # TODO: check slave version announced by the job (first line) is identical
     # to the slave version
 
-    # TODO: make this configurable
+    # Create the directory structure
     base = data_dir / slave_version
-    dt_dir = base / "device-types" / dt
     lab_dir = base / "labs" / lab_name
-    dt_dir.mkdir(mode=0o755, parents=True, exist_ok=True)
     lab_dir.mkdir(mode=0o755, parents=True, exist_ok=True)
 
-    job_dir = dt_dir / str(job_id)
-    # TODO: what if it already exists?
-    job_dir.mkdir(mode=0o755, exist_ok=False)
-    (lab_dir / "jobs").mkdir(mode=0o755, exist_ok=True)
-    # TODO: find a better way than manual relative path
-    (lab_dir / "jobs" / str(job_id)).symlink_to(
-        "../../../device-types/%s/%s" % (dt, job_id)
-    )
+    # job.type
+    if job_type == "test":
+        job_dir = base / "device-types" / dt / str(job_id)
+    elif job_type == "slave":
+        job_dir = lab_dir / "slaves" / str(job_id)
+    else:
+        abort(400, "Invalid job.type: '%s'" % job_type)
+    job_dir.mkdir(mode=0o755, parents=True, exist_ok=True)
 
+    # Dump job data
     (job_dir / "id").write_text(str(job_id), encoding="utf-8")
     (job_dir / "lab").write_text(lab_name, encoding="utf-8")
     (job_dir / "definition.yaml").write_text(raw_definition, encoding="utf-8")
@@ -98,6 +98,17 @@ def jobs():
         res_yaml = yaml.safe_dump(yaml.safe_load(results[k]), default_flow_style=False)
         (res_dir / ("%s.yaml" % k)).write_text(res_yaml, encoding="utf-8")
 
+    # Handle symlinks
+    if job_type == "test":
+        (lab_dir / "jobs").mkdir(mode=0o755, exist_ok=True)
+        # TODO: find a better way than manual relative path
+        (lab_dir / "jobs" / str(job_id)).symlink_to(
+            "../../../device-types/%s/%s" % (dt, job_id)
+        )
+    elif job_type == "slave":
+        with contextlib.suppress(FileNotFoundError):
+            (lab_dir / "slave.id").unlink()
+
     return "ok"
 
 
@@ -123,9 +134,13 @@ def labs_jobs_slaves_add(lab):
     job_id = request.POST["job_id"]
 
     # TODO: check that this is always under data_dir
-    path = data_dir / version / "labs" / lab
+    path = data_dir / version / "labs" / lab / "slaves" / str(job_id)
     path.mkdir(mode=0o755, parents=True, exist_ok=True)
-    (path / "slave.id").write_text(job_id, encoding="utf-8")
+    (path / "id").write_text(job_id, encoding="utf-8")
+    slave_id = data_dir / version / "labs" / lab / "slave.id"
+    with contextlib.suppress(FileNotFoundError):
+        slave_id.unlink()
+    slave_id.symlink_to("slaves/%s/id" % job_id)
 
     return ""
 
