@@ -28,3 +28,9 @@ DEVICE_FORMAT = "%s__%s"
 # TODO: should be upgraded to match more debian versions
 DEBIAN_VERSION_RE = "(\d{4}\.\d+-\d+-g\w{9})-\d+\+(stretch|buster)"
 VERSION_RE = "((?P<tag>\d{4}\.\d+)-(?P<commits>\d+)-g(?P<hash>\w{9}))"
+
+# API urls
+API_BASE = "/api/v0.1"
+API_SLAVES_POST = API_BASE + "/labs/%s/slaves/"
+API_SLAVES_LIST = API_BASE + "/labs/%s/slaves/"
+API_JOBS_POST = API_BASE + "/jobs/"

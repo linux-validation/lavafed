@@ -18,11 +18,12 @@
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
 import contextlib
+import requests
 import time
 import xmlrpc.client
 import yaml
 
-from .constants import DEVICE_FORMAT, LOG
+from .constants import DEVICE_FORMAT, LOG, API_SLAVES_POST
 from .utils import (
     build_docker_version,
     build_proxy,
@@ -33,24 +34,23 @@ from .utils import (
 )
 
 
-def handle(options, master_config, lab_config):
-    # TODO: add a timeout
-    # TODO: what about Ctrl+C
-    LOG.info("Acquire '%s'", options.lab)
-    master = build_proxy(master_config)
-    lab = build_proxy(lab_config)
-    master_version = master.system.version()
-    LOG.debug("[master] version: %s", master_version)
-    LOG.debug("[lab] version: %s", lab.system.version())
-    docker_version = build_docker_version(master_version)
+def submit_slave(options, master_config, lab_config, docker_version, base_ctx, lab):
+    # check that a slave is not already running for this version
+    data = requests.get(
+        master_config["api"]["url"] + API_SLAVES_POST % options.lab,
+        headers={"Authorization": master_config["api"]["token"]},
+    ).json()
 
-    base_ctx = {
-        "lab_name": options.lab,
-        "master_version": master_version,
-        "slave_version": docker_version,
-        "api_url": master_config["api"]["url"],
-        "api_token": master_config["api"]["token"],
-    }
+    # TODO: we should have only one slave running!
+    assert len(data) <= 1
+
+    if docker_version in data:
+        # TODO: check that the job is still running and able to connect
+        job_id = data[docker_version]
+        LOG.info("[lab] slave job already running")
+        LOG.debug("-> version: %s", docker_version)
+        LOG.debug("-> id: %s", job_id)
+        return job_id
 
     # Start the test job slave on the remote lab
     LOG.info("[lab] submit slave job")
@@ -74,6 +74,39 @@ def handle(options, master_config, lab_config):
     )
     job_id = lab.scheduler.jobs.submit(job_def)
     LOG.debug("-> id: %s", job_id)
+
+    # Publish the job_id
+    ret = requests.post(
+        master_config["api"]["url"] + API_SLAVES_POST % options.lab,
+        data={"version": docker_version, "job_id": job_id},
+        headers={"Authorization": master_config["api"]["token"]},
+    )
+    return job_id
+
+
+def handle(options, master_config, lab_config):
+    # TODO: add a timeout
+    # TODO: what about Ctrl+C
+    LOG.info("Acquire '%s'", options.lab)
+    master = build_proxy(master_config)
+    lab = build_proxy(lab_config)
+    master_version = master.system.version()
+    LOG.debug("[master] version: %s", master_version)
+    LOG.debug("[lab] version: %s", lab.system.version())
+    docker_version = build_docker_version(master_version)
+
+    base_ctx = {
+        "lab_name": options.lab,
+        "master_version": master_version,
+        "slave_version": docker_version,
+        "api_url": master_config["api"]["url"],
+        "api_token": master_config["api"]["token"],
+    }
+
+    # Submit the slave job if needed
+    job_id = submit_slave(
+        options, master_config, lab_config, docker_version, base_ctx, lab
+    )
 
     # Wait for the slave to be online!
     while True:
