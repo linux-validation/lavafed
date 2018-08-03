@@ -87,7 +87,6 @@ class RequestsTransport(xmlrpc.client.Transport):
 # Helpers
 #########
 def build_docker_version(version):
-    # TODO: should be upgraded to match more debian versions
     pattern = re.compile(DEBIAN_VERSION_RE)
     return pattern.match(version).group(1)
 
