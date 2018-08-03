@@ -1,5 +1,5 @@
 # base url of the web interface
-base_url: https://<master
+base_url: https://<master>
 
 # xmlrpc configuration
 # The user should be able to administrate devices and submit jobs
