@@ -46,7 +46,6 @@ def handle(options, master_config, lab_config):
 
     base_ctx = {
         "lab_name": options.lab,
-        "master_name": options.master,
         "master_version": master_version,
         "slave_version": docker_version,
         "api_url": master_config["api"]["url"],
