@@ -23,7 +23,7 @@ import time
 import xmlrpc.client
 import yaml
 
-from .constants import DEVICE_FORMAT, LOG, API_SLAVES_POST
+from .constants import API_JOBS_POST, API_SLAVES_POST, DEVICE_FORMAT, LOG
 from .utils import (
     build_docker_version,
     build_proxy,
@@ -99,7 +99,7 @@ def handle(options, master_config, lab_config):
         "lab_name": options.lab,
         "master_version": master_version,
         "slave_version": docker_version,
-        "api_url": master_config["api"]["url"],
+        "api_url": master_config["api"]["url"] + API_JOBS_POST,
         "api_token": master_config["api"]["token"],
     }
 
