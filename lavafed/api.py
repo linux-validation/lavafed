@@ -23,13 +23,15 @@ import yaml
 
 from bottle import get, post, put, request, run, abort
 
+from .constants import URL_JOBS_POST, URL_SLAVES_LIST, URL_SLAVES_POST
+
 
 # Constants
 # TODO: should be configurable
 data_dir = pathlib.Path("data")
 
 
-@post("/api/v0.1/jobs/")
+@post(URL_JOBS_POST)
 def jobs():
     # TODO: check Authorization vs lab
     token = request.headers.get("Authorization")
@@ -112,7 +114,7 @@ def jobs():
     return "ok"
 
 
-@get("/api/v0.1/labs/<lab>/slaves/")
+@get(URL_SLAVES_LIST)
 def labs_jobs_slaves_list(lab):
     slaves = {}
     # TODO: check that this is always under data_dir
@@ -123,7 +125,7 @@ def labs_jobs_slaves_list(lab):
     return slaves
 
 
-@post("/api/v0.1/labs/<lab>/slaves/")
+@post(URL_SLAVES_POST)
 def labs_jobs_slaves_add(lab):
     """
     Add a new slave job for the given lab
