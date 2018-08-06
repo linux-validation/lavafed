@@ -17,8 +17,23 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
-from .constants import DEVICE_FORMAT, LOG
+import requests
+
+from .constants import API_SLAVES_LIST, DEVICE_FORMAT, LOG
 from .utils import build_proxy, suppress404, wait_for_devices
+
+
+def cancel_slaves(options, master_config, lab):
+    LOG.info("[lab] canceling slaves")
+    data = requests.get(
+        master_config["api"]["url"] + API_SLAVES_LIST % options.lab,
+        headers={"Authorization": master_config["api"]["token"]},
+    ).json()
+
+    for v in data:
+        LOG.info("- %s: %s", v, data[v])
+        with suppress404():
+            lab.scheduler.jobs.cancel(data[v])
 
 
 def handle(options, master_config, lab_config):
@@ -45,6 +60,8 @@ def handle(options, master_config, lab_config):
     for device in wait_for_devices(master, zip(lab_devices, devices), True):
         LOG.info("--> [lab] release '%s'", device)
         # Only set health if current health is maintenance
+        # TODO: keep track of the previous state, in case the admin set in
+        # maintenance on purpose.
         with suppress404():
             if lab.scheduler.devices.show(device)["health"] != "Maintenance":
                 LOG.warning("---> not in maintenance, skip")
@@ -52,5 +69,8 @@ def handle(options, master_config, lab_config):
             lab.scheduler.devices.update(
                 device, None, None, None, None, "UNKNOWN", None
             )
-    # TODO: cancel the job so the devices can't be used anymore from the master
+
+    # Cancel the slave
+    cancel_slaves(options, master_config, lab)
+
     return 0
