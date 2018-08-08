@@ -3,6 +3,8 @@
 {% set title %}device-type {{ dt }} at {{ version }}{% endset %}
 {% set nav_versions = "active" %}
 
+{% set linkto_versions = "../.." %}
+
 {% block body %}
 <div class="row">
   <div class="col">
@@ -28,7 +30,7 @@
           <td class="text-warning" title="{{ job.health }}"><i class="far fa-question-circle"></i></td>
           {% endif %}
           <td>{{ job.lab }}</td>
-          <td><a href="jobs/{{ job.id }}/logs.yaml"><i class="fas fa-file-download"></i></a></td>
+          <td>{% if job.logs %}<a href="jobs/{{ job.id }}/logs.yaml"><i class="fas fa-file-download"></i>{% else %}{% endif %}</a></td>
         </tr>
         {% endfor %}
       </tbody>

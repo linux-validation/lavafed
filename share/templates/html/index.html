@@ -3,6 +3,8 @@
 {% set title %}versions summary{% endset %}
 {% set nav_versions = "active" %}
 
+{% set linkto_versions = "." %}
+
 {% block style %}
   .canvas {
     width: 75%;
@@ -69,8 +71,7 @@
         {% for version, data in versions.items()|reverse() %}
         "{{ data.complete }}"
         {% if not loop.last %},{% endif %}
-        {% endfor %}
-        ],
+        {% endfor %}]
       }, {
         label: 'Incomplete',
         borderColor: "#dc3545",
@@ -79,8 +80,7 @@
         {% for version, data in versions.items()|reverse() %}
         "{{ data.incomplete }}"
         {% if not loop.last %},{% endif %}
-        {% endfor %}
-        ],
+        {% endfor %}]
       }, {
         label: 'Canceled',
         borderColor: "#ffc107",
@@ -89,8 +89,7 @@
         {% for version, data in versions.items()|reverse() %}
         "{{ data.canceled }}"
         {% if not loop.last %},{% endif %}
-        {% endfor %}
-        ],
+        {% endfor %}]
       }]
     },
     options: {

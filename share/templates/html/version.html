@@ -3,10 +3,22 @@
 {% set title %}version {{ version }}{% endset %}
 {% set nav_versions = "active" %}
 
+{% set linkto_versions = ".." %}
+
+{% block style %}
+  .canvas {
+    width: 75%;
+    position: centered;
+  }
+{% endblock style %}
+
 {% block body %}
 <div class="row">
   <div class="col">
     <h1>{{ version }} <small><a class="badge badge-info" href="https://git.linaro.org/lava/lava.git/commit/?id={{ hash }}"><i class="fas fa-link"></i></a></small></h1>
+    <div class="mx-auto canvas">
+        <canvas id="canvas"></canvas>
+    </div>
     <table class="table">
       <thead class="thead-light">
         <tr>
@@ -38,3 +50,64 @@
   </div>
 </div>
 {% endblock body %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.2/Chart.min.js"></script>
+<script>
+  var config = {
+    type: 'bar',
+    data: {
+      labels: [{% for type in types %}"{{ type }}"{% if not loop.last %},{% endif %}{% endfor %}],
+      datasets: [{
+        label: 'Complete',
+        backgroundColor: "#28a745",
+        data: [
+            {% for type, data in types.items() %}
+            "{{ data.complete }}"
+            {% if not loop.last %},{% endif %}
+            {% endfor %}]
+      }, {
+        label: 'Incomplete',
+        backgroundColor: "#dc3545",
+        data: [
+            {% for type, data in types.items() %}
+            "{{ data.incomplete }}"
+            {% if not loop.last %},{% endif %}
+            {% endfor %}]
+      }, {
+        label: 'Canceled',
+        backgroundColor: "#ffc107",
+        data: [
+            {% for type, data in types.items() %}
+            "{{ data.canceled }}"
+            {% if not loop.last %},{% endif %}
+            {% endfor %}]
+      }]
+    },
+    options: {
+      responsive: true,
+      tooltips: {
+        mode: 'index',
+        intersect: false
+      },
+      responsive: true,
+      scales: {
+        xAxes: [{
+          stacked: true,
+        }],
+        yAxes: [{
+          stacked: true,
+          scaleLabel: {
+            display: true,
+            labelString: 'Jobs health'
+          }
+        }]
+      }
+    }
+  };
+  window.onload = function() {
+    var ctx = document.getElementById('canvas').getContext('2d');
+    window.myBar = new Chart(ctx, config);
+  };
+</script>
+{% endblock scripts %}
