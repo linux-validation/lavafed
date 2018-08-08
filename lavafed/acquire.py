@@ -23,7 +23,7 @@ import time
 import xmlrpc.client
 import yaml
 
-from .constants import API_JOBS_POST, API_SLAVES_POST, DEVICE_FORMAT, LOG
+from .constants import API_DEVICES, API_JOBS_POST, API_SLAVE, DEVICE_FORMAT, LOG
 from .utils import (
     build_docker_version,
     build_proxy,
@@ -37,16 +37,13 @@ from .utils import (
 def submit_slave(options, master_config, lab_config, docker_version, base_ctx, lab):
     # check that a slave is not already running for this version
     data = requests.get(
-        master_config["api"]["url"] + API_SLAVES_POST % options.lab,
+        master_config["api"]["url"] + API_SLAVE % options.lab,
         headers={"Authorization": master_config["api"]["token"]},
     ).json()
 
-    # TODO: we should have only one slave running!
-    assert len(data) <= 1
-
-    if docker_version in data:
+    if data:
         # TODO: check that the job is still running and able to connect
-        job_id = data[docker_version]
+        job_id = data["id"]
         LOG.info("[lab] slave job already running")
         LOG.debug("-> version: %s", docker_version)
         LOG.debug("-> id: %s", job_id)
@@ -76,9 +73,9 @@ def submit_slave(options, master_config, lab_config, docker_version, base_ctx, l
     LOG.debug("-> id: %s", job_id)
 
     # Publish the job_id
-    ret = requests.post(
-        master_config["api"]["url"] + API_SLAVES_POST % options.lab,
-        data={"version": docker_version, "job_id": job_id},
+    requests.post(
+        master_config["api"]["url"] + API_SLAVE % options.lab,
+        data={"id": job_id},
         headers={"Authorization": master_config["api"]["token"]},
     )
     return job_id
@@ -132,9 +129,19 @@ def handle(options, master_config, lab_config):
 
     LOG.info("[lab] maintenance:")
     devices = []
+    # List devices that where already added
+    data = requests.get(
+        master_config["api"]["url"] + API_DEVICES % options.lab,
+        headers={"Authorization": master_config["api"]["token"]},
+    ).json()
+    already_added = [d["name"] for d in data]
     for device in lab_config["devices"]:
+        if device in already_added:
+            LOG.info("- %s [already done]", device)
+            continue
         LOG.info("- %s", device)
-        if lab.scheduler.devices.show(device)["health"] != "Good":
+        health = lab.scheduler.devices.show(device)["health"]
+        if health not in ["Good", "Unknown"]:
             # TODO: send a mail to admins?
             LOG.warning("--> health is not good, skip")
             continue
@@ -143,14 +150,22 @@ def handle(options, master_config, lab_config):
                 device, None, None, None, None, "MAINTENANCE", None
             )
             devices.append(device)
+            # Record the device health
+            requests.post(
+                master_config["api"]["url"] + API_DEVICES % options.lab,
+                headers={"Authorization": master_config["api"]["token"]},
+                data={"name": device, "health": health},
+            )
 
     LOG.info("[master] add in maintenance:")
+    # TODO: check that the already_added are still present
     for device in devices:
         LOG.info("- %s", device)
         copy_device(device, master, lab, options.lab)
 
     LOG.info("[master] submit:")
     lab_dir = options.config / "labs" / options.lab
+    # TODO: also check for already_added devices
     for device in devices:
         LOG.info("- %s", device)
         jobs = (lab_dir / "jobs" / device).glob("*.jinja2")

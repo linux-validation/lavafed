@@ -31,13 +31,15 @@ VERSION_RE = "((?P<tag>\d{4}\.\d+)-(?P<commits>\d+)-g(?P<hash>\w{9}))"
 
 # API urls
 API_BASE = "/api/v0.1"
+API_DEVICE = API_BASE + "/labs/%s/devices/%s/"
+API_DEVICES = API_BASE + "/labs/%s/devices/"
 API_JOBS_POST = API_BASE + "/jobs/"
-API_SLAVES_POST = API_BASE + "/labs/%s/slaves/"
-API_SLAVES_LIST = API_BASE + "/labs/%s/slaves/"
+API_SLAVE = API_BASE + "/labs/%s/slave/"
 
 # API bottle urls
 # Should be in sync with the api urls
 URL_BASE = API_BASE
+URL_DEVICE = URL_BASE + "/labs/<name>/devices/<device>/"
+URL_DEVICES = URL_BASE + "/labs/<name>/devices/"
 URL_JOBS_POST = URL_BASE + "/jobs/"
-URL_SLAVES_POST = URL_BASE + "/labs/<lab>/slaves/"
-URL_SLAVES_LIST = URL_BASE + "/labs/<lab>/slaves/"
+URL_SLAVE = URL_BASE + "/labs/<name>/slave/"

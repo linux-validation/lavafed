@@ -17,75 +17,17 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
-import contextlib
 import pathlib
 import re
 
 from .constants import VERSION_RE, LOG
+from .datadir import DataDir
 from .utils import render_template
-
-
-class Job(object):
-    def __init__(self, base):
-        self.base = base
-        self._id = 0
-        self._lab = ""
-        self._health = ""
-
-    def __str__(self):
-        return str(self.id)
-
-    @property
-    def id(self):
-        if not self._id:
-            with contextlib.suppress(FileNotFoundError):
-                self._id = (self.base / "id").read_text(encoding="utf-8")
-        return self._id
-
-    @property
-    def lab(self):
-        if not self._lab:
-            with contextlib.suppress(FileNotFoundError):
-                self._lab = (self.base / "lab").read_text(encoding="utf-8")
-        return self._lab
-
-    @property
-    def logs(self):
-        with contextlib.suppress(FileNotFoundError):
-            return (self.base / "logs.yaml").read_text(encoding="utf-8")
-        return ""
-
-    @property
-    def health(self):
-        if not self._health:
-            with contextlib.suppress(FileNotFoundError):
-                self._health = (self.base / "health").read_text(encoding="utf-8")
-        return self._health
 
 
 def extract_commit_hash(version):
     pattern = re.compile(VERSION_RE)
-    return pattern.match(version).groupdict()["hash"]
-
-
-def list_device_types(base):
-    return sorted([d.name for d in base.glob("*") if d.is_dir()])
-
-
-def list_jobs(base):
-    return [Job(d) for d in sorted(base.glob("*")) if d.is_dir()]
-
-
-def list_versions(base):
-    pattern = re.compile(VERSION_RE)
-    versions = []
-    for v in sorted(base.glob("*"), reverse=True):
-        if not v.is_dir():
-            continue
-        if not pattern.match(v.name):
-            continue
-        versions.append(v.name)
-    return versions
+    return pattern.match(str(version)).groupdict()["hash"]
 
 
 def export_device_type(options, master_config, html, version, dt, jobs):
@@ -100,7 +42,7 @@ def export_device_type(options, master_config, html, version, dt, jobs):
         options.templates / "html",
         **context
     )
-    path = html / version / dt
+    path = html / str(version) / str(dt)
     path.mkdir(mode=0o755, parents=True, exist_ok=True)
     (path / "index.html").write_text(data, encoding="utf-8")
 
@@ -112,7 +54,7 @@ def export_version(options, html, version, types):
         options.templates / "html",
         **context
     )
-    path = html / version
+    path = html / str(version)
     path.mkdir(mode=0o755, parents=True, exist_ok=True)
     (path / "index.html").write_text(data)
 
@@ -126,26 +68,27 @@ def export_index(options, html, versions):
 
 
 def export_job(_, html, version, dt, job):
-    path = html / version / dt / "jobs" / str(job.id)
+    path = html / str(version) / str(dt) / "jobs" / str(job.id)
     path.mkdir(mode=0o755, parents=True, exist_ok=True)
-    (path / "logs.yaml").write_text(job.logs)
+    if job.logs is not None:
+        (path / "logs.yaml").write_text(job.logs)
 
 
 def handle(options, master_config):
     LOG.info("Export")
-    base = pathlib.Path(options.data)
+    base = DataDir(options.data)
     html = pathlib.Path(options.output)
     html.mkdir(mode=0o755, parents=True, exist_ok=True)
 
-    LOG.info("Listing versions in %s", base)
+    LOG.info("Listing versions in '%s'", str(base))
     versions = {}
-    for version in list_versions(base):
+    for version in base.versions():
         LOG.info("- %s", version)
         types = {}
-        for dt in list_device_types(base / version / "device-types"):
+        for dt in version.device_types():
             LOG.info("--> %s", dt)
             # Build the device-type page
-            jobs = list_jobs(base / version / "device-types" / dt)
+            jobs = dt.jobs()
             LOG.info("---> %s jobs", len(jobs))
             for job in jobs:
                 export_job(options, html, version, dt, job)

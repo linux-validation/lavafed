@@ -19,21 +19,30 @@
 
 import requests
 
-from .constants import API_SLAVES_LIST, DEVICE_FORMAT, LOG
+from .constants import API_DEVICE, API_DEVICES, API_SLAVE, DEVICE_FORMAT, LOG
 from .utils import build_proxy, suppress404, wait_for_devices
 
 
-def cancel_slaves(options, master_config, lab):
-    LOG.info("[lab] canceling slaves")
+def cancel_slave(options, master_config, lab):
+    LOG.info("[lab] canceling slave")
     data = requests.get(
-        master_config["api"]["url"] + API_SLAVES_LIST % options.lab,
+        master_config["api"]["url"] + API_SLAVE % options.lab,
         headers={"Authorization": master_config["api"]["token"]},
     ).json()
 
-    for v in data:
-        LOG.info("- %s: %s", v, data[v])
-        with suppress404():
-            lab.scheduler.jobs.cancel(data[v])
+    if not data:
+        LOG.info("--> already canceled")
+        return
+
+    LOG.info("-> %s", data["id"])
+    with suppress404():
+        lab.scheduler.jobs.cancel(data["id"])
+
+    # Delete the slave
+    requests.delete(
+        master_config["api"]["url"] + API_SLAVE % options.lab,
+        headers={"Authorization": master_config["api"]["token"]},
+    )
 
 
 def handle(options, master_config, lab_config):
@@ -44,33 +53,44 @@ def handle(options, master_config, lab_config):
     LOG.debug("[lab] version: %s", lab.system.version())
 
     LOG.info("[master] release devices:")
-    devices = []
     for device in lab_config["devices"]:
         d_name = DEVICE_FORMAT % (device, options.lab)
         LOG.info("- %s", d_name)
-        # TODO: what if the query failed?
         with suppress404():
+            if master.scheduler.devices.show(d_name)["health"] == "Maintenance":
+                LOG.info("--> already done")
+                continue
             master.scheduler.devices.update(
                 d_name, None, None, None, None, "MAINTENANCE", None
             )
-            devices.append(device)
 
     LOG.info("[master] waiting for jobs to end:")
+    devices = lab_config["devices"]
     lab_devices = [DEVICE_FORMAT % (d, options.lab) for d in devices]
+    ret = requests.get(
+        master_config["api"]["url"] + API_DEVICES % options.lab,
+        headers={"Authorization": master_config["api"]["token"]},
+    ).json()
+    devices_health = {d["name"]: d["health"] for d in ret}
+
     for device in wait_for_devices(master, zip(lab_devices, devices), True):
         LOG.info("--> [lab] release '%s'", device)
-        # Only set health if current health is maintenance
-        # TODO: keep track of the previous state, in case the admin set in
-        # maintenance on purpose.
         with suppress404():
-            if lab.scheduler.devices.show(device)["health"] != "Maintenance":
-                LOG.warning("---> not in maintenance, skip")
+            # Skip if the device was already released
+            if device not in devices_health:
+                LOG.info("----> already done, skip")
                 continue
+            # Set health to the health when acquiring
             lab.scheduler.devices.update(
-                device, None, None, None, None, "UNKNOWN", None
+                device, None, None, None, None, devices_health[device].upper(), None
+            )
+            # Remove device from the api
+            requests.delete(
+                master_config["api"]["url"] + API_DEVICE % (options.lab, device),
+                headers={"Authorization": master_config["api"]["token"]},
             )
 
     # Cancel the slave
-    cancel_slaves(options, master_config, lab)
+    cancel_slave(options, master_config, lab)
 
     return 0
