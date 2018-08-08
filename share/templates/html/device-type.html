@@ -30,7 +30,7 @@
           <td class="text-warning" title="{{ job.health }}"><i class="far fa-question-circle"></i></td>
           {% endif %}
           <td>{{ job.lab }}</td>
-          <td>{% if job.logs %}<a href="jobs/{{ job.id }}/logs.yaml"><i class="fas fa-file-download"></i>{% else %}{% endif %}</a></td>
+          <td>{% if job.logs %}<a href="jobs/{{ job.id }}/logs.yaml"><i class="fas fa-file-download"></i></a>{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>
