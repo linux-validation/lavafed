@@ -48,6 +48,12 @@ def export_labs(options, html, labs):
     export(options, path, "labs.html", context)
 
 
+def export_device_types(options, html, dts):
+    path = html / "device-types"
+    context = {"dts": dts, "path_to_root": ".."}
+    export(options, path, "device-types.html", context)
+
+
 def export_versions(options, html, versions):
     path = html / "versions"
     context = {"versions": versions, "path_to_root": ".."}
@@ -93,6 +99,7 @@ def handle(options, master_config):
     LOG.info("Listing versions in '%s'", str(base))
     versions = {}
     labs = {}
+    device_types = {}
     for version in base.versions():
         LOG.info("- %s", version)
         types = {}
@@ -102,6 +109,7 @@ def handle(options, master_config):
             jobs = dt.jobs()
             LOG.info("---> %s jobs", len(jobs))
             for job in jobs:
+                # Collect the labs
                 labs.setdefault(
                     job.lab, {"devices": set(), "jobs": 0, "versions": set()}
                 )
@@ -121,6 +129,21 @@ def handle(options, master_config):
                 "incomplete": len(incomplete),
                 "canceled": len(canceled),
             }
+            device_types.setdefault(
+                str(dt),
+                {
+                    "labs": set(),
+                    "complete": 0,
+                    "incomplete": 0,
+                    "canceled": 0,
+                    "versions": set(),
+                },
+            )
+            device_types[str(dt)]["labs"].update([j.lab for j in jobs])
+            device_types[str(dt)]["complete"] += len(complete)
+            device_types[str(dt)]["incomplete"] += len(incomplete)
+            device_types[str(dt)]["canceled"] += len(canceled)
+            device_types[str(dt)]["versions"].add(version)
 
         # Build the version page
         export_version(options, html, version, types)
@@ -136,5 +159,6 @@ def handle(options, master_config):
     # Build the versions page
     export_versions(options, html, versions)
     export_labs(options, html, labs)
+    export_device_types(options, html, device_types)
     # Build the base page
     export_index(options, html)

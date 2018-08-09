@@ -20,6 +20,7 @@
 import contextlib
 import pathlib
 import shutil
+import yaml
 
 
 def create_property(name):
@@ -81,6 +82,12 @@ class Job(DataClass):
     start = create_property("start")
     end = create_property("end")
     results = create_property("results.yaml")
+
+    @property
+    def device_type(self):
+        if self.metadata:
+            return yaml.safe_load(self.metadata)["device.type"]
+        return None
 
 
 class Lab:
