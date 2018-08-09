@@ -30,7 +30,33 @@ def extract_commit_hash(version):
     return pattern.match(str(version)).groupdict()["hash"]
 
 
+def export(options, path, template, context):
+    path.mkdir(mode=0o755, parents=True, exist_ok=True)
+    data = render_template(
+        options.templates / "html" / template, options.templates / "html", **context
+    )
+    (path / "index.html").write_text(data)
+
+
+def export_versions(options, html, versions):
+    path = html / "versions"
+    context = {"versions": versions, "path_to_root": "."}
+    export(options, path, "versions.html", context)
+
+
+def export_version(options, html, version, types):
+    path = html / "versions" / str(version)
+    context = {
+        "version": version,
+        "hash": extract_commit_hash(version),
+        "types": types,
+        "path_to_root": "..",
+    }
+    export(options, path, "version.html", context)
+
+
 def export_device_type(options, master_config, html, version, dt, jobs):
+    path = html / "versions" / str(version) / str(dt)
     context = {
         "base_url": master_config["base_url"],
         "dt": dt,
@@ -38,43 +64,11 @@ def export_device_type(options, master_config, html, version, dt, jobs):
         "version": version,
         "path_to_root": "../..",
     }
-    data = render_template(
-        options.templates / "html" / "device-type.html",
-        options.templates / "html",
-        **context
-    )
-    path = html / str(version) / str(dt)
-    path.mkdir(mode=0o755, parents=True, exist_ok=True)
-    (path / "index.html").write_text(data, encoding="utf-8")
-
-
-def export_version(options, html, version, types):
-    context = {
-        "version": version,
-        "hash": extract_commit_hash(version),
-        "types": types,
-        "path_to_root": "..",
-    }
-    data = render_template(
-        options.templates / "html" / "version.html",
-        options.templates / "html",
-        **context
-    )
-    path = html / str(version)
-    path.mkdir(mode=0o755, parents=True, exist_ok=True)
-    (path / "index.html").write_text(data)
-
-
-def export_index(options, html, versions):
-    context = {"versions": versions, "path_to_root": "."}
-    data = render_template(
-        options.templates / "html" / "index.html", options.templates / "html", **context
-    )
-    (html / "index.html").write_text(data)
+    export(options, path, "device-type.html", context)
 
 
 def export_job(_, html, version, dt, job):
-    path = html / str(version) / str(dt) / "jobs" / str(job.id)
+    path = html / "versions" / str(version) / str(dt) / "jobs" / str(job.id)
     path.mkdir(mode=0o755, parents=True, exist_ok=True)
     if job.logs is not None:
         (path / "logs.yaml").write_text(job.logs)
@@ -123,4 +117,4 @@ def handle(options, master_config):
         }
 
     # Build the base page
-    export_index(options, html, versions)
+    export_versions(options, html, versions)
