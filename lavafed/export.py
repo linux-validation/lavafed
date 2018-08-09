@@ -38,9 +38,13 @@ def export(options, path, template, context):
     (path / "index.html").write_text(data)
 
 
+def export_index(options, html):
+    export(options, html, "index.html", {"path_to_root": "."})
+
+
 def export_versions(options, html, versions):
     path = html / "versions"
-    context = {"versions": versions, "path_to_root": "."}
+    context = {"versions": versions, "path_to_root": ".."}
     export(options, path, "versions.html", context)
 
 
@@ -50,7 +54,7 @@ def export_version(options, html, version, types):
         "version": version,
         "hash": extract_commit_hash(version),
         "types": types,
-        "path_to_root": "..",
+        "path_to_root": "../..",
     }
     export(options, path, "version.html", context)
 
@@ -62,7 +66,7 @@ def export_device_type(options, master_config, html, version, dt, jobs):
         "dt": dt,
         "jobs": jobs,
         "version": version,
-        "path_to_root": "../..",
+        "path_to_root": "../../..",
     }
     export(options, path, "device-type.html", context)
 
@@ -116,5 +120,7 @@ def handle(options, master_config):
             "device_types": len(types),
         }
 
-    # Build the base page
+    # Build the versions page
     export_versions(options, html, versions)
+    # Build the base page
+    export_index(options, html)
