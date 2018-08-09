@@ -42,6 +42,12 @@ def export_index(options, html):
     export(options, html, "index.html", {"path_to_root": "."})
 
 
+def export_labs(options, html, labs):
+    path = html / "labs"
+    context = {"labs": labs, "path_to_root": ".."}
+    export(options, path, "labs.html", context)
+
+
 def export_versions(options, html, versions):
     path = html / "versions"
     context = {"versions": versions, "path_to_root": ".."}
@@ -86,6 +92,7 @@ def handle(options, master_config):
 
     LOG.info("Listing versions in '%s'", str(base))
     versions = {}
+    labs = {}
     for version in base.versions():
         LOG.info("- %s", version)
         types = {}
@@ -95,6 +102,12 @@ def handle(options, master_config):
             jobs = dt.jobs()
             LOG.info("---> %s jobs", len(jobs))
             for job in jobs:
+                labs.setdefault(
+                    job.lab, {"devices": set(), "jobs": 0, "versions": set()}
+                )
+                labs[job.lab]["devices"].add(job.device)
+                labs[job.lab]["jobs"] += 1
+                labs[job.lab]["versions"].add(version)
                 export_job(options, html, version, dt, job)
             export_device_type(options, master_config, html, version, dt, jobs)
 
@@ -122,5 +135,6 @@ def handle(options, master_config):
 
     # Build the versions page
     export_versions(options, html, versions)
+    export_labs(options, html, labs)
     # Build the base page
     export_index(options, html)
