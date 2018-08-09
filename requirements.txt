@@ -1,4 +1,5 @@
+anybadge
 bottle
 jinja2
 requests
-yaml
+pyyaml

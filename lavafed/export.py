@@ -24,6 +24,8 @@ from .constants import VERSION_RE, LOG
 from .datadir import DataDir
 from .utils import render_template
 
+import anybadge
+
 
 def extract_commit_hash(version):
     pattern = re.compile(VERSION_RE)
@@ -69,6 +71,19 @@ def export_version(options, html, version, types):
         "path_to_root": "../..",
     }
     export(options, path, "version.html", context)
+
+    # Build a badge for the current version
+    complete = sum([types[dt]["complete"] for dt in types])
+    incomplete = sum([types[dt]["incomplete"] for dt in types])
+    canceled = sum([types[dt]["canceled"] for dt in types])
+    total = complete + incomplete + canceled
+    success_rate = complete / total * 100
+
+    thresholds = {60: "red", 70: "orange", 80: "yellow", 90: "green"}
+    badge = anybadge.Badge(
+        version.version, success_rate, thresholds=thresholds, value_format="%02d%%"
+    )
+    badge.write_badge(str(path / "badge.svg"), overwrite=True)
 
 
 def export_device_type(options, master_config, html, version, dt, jobs):
