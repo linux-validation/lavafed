@@ -36,6 +36,7 @@ def export_device_type(options, master_config, html, version, dt, jobs):
         "dt": dt,
         "jobs": jobs,
         "version": version,
+        "path_to_root": "../..",
     }
     data = render_template(
         options.templates / "html" / "device-type.html",
@@ -48,7 +49,12 @@ def export_device_type(options, master_config, html, version, dt, jobs):
 
 
 def export_version(options, html, version, types):
-    context = {"version": version, "hash": extract_commit_hash(version), "types": types}
+    context = {
+        "version": version,
+        "hash": extract_commit_hash(version),
+        "types": types,
+        "path_to_root": "..",
+    }
     data = render_template(
         options.templates / "html" / "version.html",
         options.templates / "html",
@@ -60,7 +66,7 @@ def export_version(options, html, version, types):
 
 
 def export_index(options, html, versions):
-    context = {"versions": versions}
+    context = {"versions": versions, "path_to_root": "."}
     data = render_template(
         options.templates / "html" / "index.html", options.templates / "html", **context
     )
