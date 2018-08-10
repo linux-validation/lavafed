@@ -17,12 +17,11 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
-import json
 import yaml
 
-from bottle import delete, get, post, request, response, run, abort
+from bottle import post, request, run, abort
 
-from .constants import URL_DEVICE, URL_DEVICES, URL_JOBS_POST, URL_SLAVE
+from .constants import API_JOBS_POST
 from .datadir import DataDir
 
 
@@ -31,7 +30,7 @@ from .datadir import DataDir
 data_dir = DataDir("data")
 
 
-@post(URL_JOBS_POST)
+@post(API_JOBS_POST)
 def jobs():
     # TODO: check Authorization vs lab
     token = request.headers.get("Authorization")
@@ -82,66 +81,6 @@ def jobs():
     job.start = request.json["start_time"]
     job.end = request.json["end_time"]
     job.results = yaml.safe_dump(results)
-    return ""
-
-
-@delete(URL_DEVICE)
-def labs_devices_delete(name, device):
-    """
-    Remove the corresponding device from the lab
-    """
-    data_dir.lab(name).delete_device(device)
-    return ""
-
-
-@get(URL_DEVICES)
-def labs_devices_get(name):
-    devices = data_dir.lab(name).devices()
-    ret = []
-    for d in devices:
-        ret.append({"name": d.name, "health": d.health})
-    response.content_type = "application/json"
-    return json.dumps(ret)
-
-
-@post(URL_DEVICES)
-def labs_devices_post(name):
-    """
-    Add a new device for the corresponding lab
-    data: ["name": <device_name>, "health": <device_health]
-    """
-    # TODO: check Authorization vs lab
-    device_name = request.POST["name"]
-    health = request.POST["health"]
-    device = data_dir.lab(name).create_device(device_name)
-    device.health = health
-    return ""
-
-
-@delete(URL_SLAVE)
-def labs_slave_delete(name):
-    # TODO: check Authorization vs lab
-    data_dir.lab(name).delete_slave()
-    return ""
-
-
-@get(URL_SLAVE)
-def labs_slave_get(name):
-    slave = data_dir.lab(name).slave()
-    if slave is None or slave.id is None:
-        return {}
-    return {"id": slave.id, "health": slave.health, "state": slave.state}
-
-
-@post(URL_SLAVE)
-def labs_slave_post(name):
-    """
-    Add a new slave job for the given lab
-    data: {"id": <id>}
-    """
-    # TODO: check Authorization vs lab
-    job_id = request.POST["id"]
-    data_dir.lab(name).create_slave(job_id)
     return ""
 
 

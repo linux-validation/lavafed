@@ -18,12 +18,12 @@
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
 import contextlib
-import requests
 import time
 import xmlrpc.client
 import yaml
 
-from .constants import API_DEVICES, API_JOBS_POST, API_SLAVE, DEVICE_FORMAT, LOG
+from .constants import API_JOBS_POST, DEVICE_FORMAT, LOG
+from .datadir import DataDir
 from .utils import (
     build_docker_version,
     build_proxy,
@@ -36,18 +36,14 @@ from .utils import (
 
 def submit_slave(options, master_config, lab_config, docker_version, base_ctx, lab):
     # check that a slave is not already running for this version
-    data = requests.get(
-        master_config["api"]["url"] + API_SLAVE % options.lab,
-        headers={"Authorization": master_config["api"]["token"]},
-    ).json()
+    slave = DataDir(options.data).lab(options.lab).slave()
 
-    if data:
+    if slave is not None:
         # TODO: check that the job is still running and able to connect
-        job_id = data["id"]
         LOG.info("[lab] slave job already running")
         LOG.debug("-> version: %s", docker_version)
-        LOG.debug("-> id: %s", job_id)
-        return job_id
+        LOG.debug("-> id: %s", slave.id)
+        return slave.id
 
     # Start the test job slave on the remote lab
     LOG.info("[lab] submit slave job")
@@ -72,12 +68,8 @@ def submit_slave(options, master_config, lab_config, docker_version, base_ctx, l
     job_id = lab.scheduler.jobs.submit(job_def)
     LOG.debug("-> id: %s", job_id)
 
-    # Publish the job_id
-    requests.post(
-        master_config["api"]["url"] + API_SLAVE % options.lab,
-        data={"id": job_id},
-        headers={"Authorization": master_config["api"]["token"]},
-    )
+    # Store the job_id
+    DataDir(options.data).lab(options.lab).create_slave(job_id)
     return job_id
 
 
@@ -130,11 +122,8 @@ def handle(options, master_config, lab_config):
     LOG.info("[lab] maintenance:")
     devices = []
     # List devices that where already added
-    data = requests.get(
-        master_config["api"]["url"] + API_DEVICES % options.lab,
-        headers={"Authorization": master_config["api"]["token"]},
-    ).json()
-    already_added = [d["name"] for d in data]
+    already_added = [d.name for d in DataDir(options.data).lab(options.lab).devices()]
+
     for device in lab_config["devices"]:
         if device in already_added:
             LOG.info("- %s [already done]", device)
@@ -151,11 +140,7 @@ def handle(options, master_config, lab_config):
             )
             devices.append(device)
             # Record the device health
-            requests.post(
-                master_config["api"]["url"] + API_DEVICES % options.lab,
-                headers={"Authorization": master_config["api"]["token"]},
-                data={"name": device, "health": health},
-            )
+            DataDir(options.data).lab(options.lab).create_device(device).health = health
 
     LOG.info("[master] add in maintenance:")
     # TODO: check that the already_added are still present

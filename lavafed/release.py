@@ -17,32 +17,25 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
-import requests
-
-from .constants import API_DEVICE, API_DEVICES, API_SLAVE, DEVICE_FORMAT, LOG
+from .constants import DEVICE_FORMAT, LOG
+from .datadir import DataDir
 from .utils import build_proxy, suppress404, wait_for_devices
 
 
 def cancel_slave(options, master_config, lab):
     LOG.info("[lab] canceling slave")
-    data = requests.get(
-        master_config["api"]["url"] + API_SLAVE % options.lab,
-        headers={"Authorization": master_config["api"]["token"]},
-    ).json()
+    slave = DataDir(options.data).lab(options.lab).slave()
 
-    if not data:
+    if slave is None:
         LOG.info("--> already canceled")
         return
 
-    LOG.info("-> %s", data["id"])
+    LOG.info("-> %s", slave.id)
     with suppress404():
-        lab.scheduler.jobs.cancel(data["id"])
+        lab.scheduler.jobs.cancel(slave.id)
 
     # Delete the slave
-    requests.delete(
-        master_config["api"]["url"] + API_SLAVE % options.lab,
-        headers={"Authorization": master_config["api"]["token"]},
-    )
+    DataDir(options.data).lab(options.lab).delete_slave()
 
 
 def handle(options, master_config, lab_config):
@@ -67,11 +60,11 @@ def handle(options, master_config, lab_config):
     LOG.info("[master] waiting for jobs to end:")
     devices = lab_config["devices"]
     lab_devices = [DEVICE_FORMAT % (d, options.lab) for d in devices]
-    ret = requests.get(
-        master_config["api"]["url"] + API_DEVICES % options.lab,
-        headers={"Authorization": master_config["api"]["token"]},
-    ).json()
-    devices_health = {d["name"]: d["health"] for d in ret}
+
+    # List device health before acquire
+    devices_health = {
+        d.name: d.health for d in DataDir(options.data).lab(options.lab).devices()
+    }
 
     for device in wait_for_devices(master, zip(lab_devices, devices), True):
         LOG.info("--> [lab] release '%s'", device)
@@ -85,10 +78,7 @@ def handle(options, master_config, lab_config):
                 device, None, None, None, None, devices_health[device].upper(), None
             )
             # Remove device from the api
-            requests.delete(
-                master_config["api"]["url"] + API_DEVICE % (options.lab, device),
-                headers={"Authorization": master_config["api"]["token"]},
-            )
+            DataDir(options.data).lab(options.lab).delete_device(device)
 
     # Cancel the slave
     cancel_slave(options, master_config, lab)

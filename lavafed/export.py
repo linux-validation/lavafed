@@ -73,9 +73,9 @@ def export_version(options, html, version, types):
     export(options, path, "version.html", context)
 
     # Build a badge for the current version
-    complete = sum([types[dt]["complete"] for dt in types])
-    incomplete = sum([types[dt]["incomplete"] for dt in types])
-    canceled = sum([types[dt]["canceled"] for dt in types])
+    complete = sum((types[dt]["complete"] for dt in types))
+    incomplete = sum((types[dt]["incomplete"] for dt in types))
+    canceled = sum((types[dt]["canceled"] for dt in types))
     total = complete + incomplete + canceled
     success_rate = complete / total * 100
 
@@ -165,9 +165,9 @@ def handle(options, master_config):
         # aggregate for the version
         versions[version] = {
             "hash": extract_commit_hash(version),
-            "complete": sum([types[dt]["complete"] for dt in types]),
-            "incomplete": sum([types[dt]["incomplete"] for dt in types]),
-            "canceled": sum([types[dt]["canceled"] for dt in types]),
+            "complete": sum((types[dt]["complete"] for dt in types)),
+            "incomplete": sum((types[dt]["incomplete"] for dt in types)),
+            "canceled": sum((types[dt]["canceled"] for dt in types)),
             "device_types": len(types),
         }
 
