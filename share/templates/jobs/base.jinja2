@@ -6,7 +6,7 @@ timeouts:
   job:
     seconds: {{ job_timeout }}
 {% block action_timeouts %}{% endblock %}
-visibility: personal
+visibility: {{ job_visibility|default("public") }}
 
 {% if tags -%}
 tags:
