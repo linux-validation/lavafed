@@ -92,6 +92,13 @@ def setup_parser():
         type=pathlib.Path,
     )
     config.add_argument(
+        "--data",
+        default="data",
+        help="data directory",
+        metavar="DIR",
+        type=pathlib.Path,
+    )
+    config.add_argument(
         "--templates",
         default="/usr/share/lavafed/templates",
         help="templates directory",
@@ -105,10 +112,7 @@ def setup_parser():
     sub_acquire.add_argument("lab", help="lab name", type=str)
 
     sub_export = sub.add_parser("export", help="export the results")
-    sub_export.add_argument("--data", default="data", help="data directory", type=str)
-    sub_export.add_argument(
-        "--output", default="html", help="output directory", type=str
-    )
+    sub_export.add_argument("output", help="output directory", type=str)
 
     sub_release = sub.add_parser("release", help="release a lab")
     sub_release.add_argument("lab", help="lab name", type=str)
