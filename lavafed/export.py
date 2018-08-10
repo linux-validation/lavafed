@@ -24,8 +24,6 @@ from .constants import VERSION_RE, LOG
 from .datadir import DataDir
 from .utils import render_template
 
-import anybadge
-
 
 def extract_commit_hash(version):
     pattern = re.compile(VERSION_RE)
@@ -63,6 +61,8 @@ def export_versions(options, html, versions):
 
 
 def export_version(options, html, version, types):
+    import anybadge
+
     path = html / "versions" / str(version)
     context = {
         "version": version,
