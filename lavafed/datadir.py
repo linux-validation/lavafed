@@ -54,11 +54,20 @@ class Device(DataClass):
         super().__init__(base)
         self.health = "Unknown"
 
+    def __str__(self):
+        return str(self.base)
+
+    health = create_property("health")
+
     @property
     def name(self):
         return self.base.name
 
-    health = create_property("health")
+    def create_job(self, name, job_id):
+        return Job(self.base / "jobs" / name, job_id)
+
+    def jobs(self):
+        return [Job(p) for p in sorted((self.base / "jobs").glob("*"))]
 
 
 class Job(DataClass):
@@ -111,6 +120,12 @@ class Lab:
     def delete_slave(self):
         with contextlib.suppress(FileNotFoundError):
             shutil.rmtree(self.base / "slave")
+
+    def device(self, name):
+        path = self.base / "devices" / name
+        if not path.exists():
+            raise Exception("Unknown device %s" % name)
+        return Device(path)
 
     def devices(self):
         return [Device(d) for d in sorted((self.base / "devices").glob("*"))]

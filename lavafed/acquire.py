@@ -120,7 +120,6 @@ def handle(options, master_config, lab_config):
         master.scheduler.workers.set_config(options.lab, config)
 
     LOG.info("[lab] maintenance:")
-    devices = []
     # List devices that where already added
     already_added = [d.name for d in DataDir(options.data).lab(options.lab).devices()]
 
@@ -143,30 +142,44 @@ def handle(options, master_config, lab_config):
             DataDir(options.data).lab(options.lab).create_device(device).health = health
 
     LOG.info("[master] add in maintenance:")
-    # TODO: check that the already_added are still present
+    # Use the devices list from the DataDir
+    devices = [d.name for d in DataDir(options.data).lab(options.lab).devices()]
     for device in devices:
         LOG.info("- %s", device)
         copy_device(device, master, lab, options.lab)
 
     LOG.info("[master] submit:")
     lab_dir = options.config / "labs" / options.lab
-    # TODO: also check for already_added devices
     for device in devices:
         LOG.info("- %s", device)
         jobs = (lab_dir / "jobs" / device).glob("*.jinja2")
+        already_submitted = [
+            j.base.name
+            for j in DataDir(options.data).lab(options.lab).device(device).jobs()
+        ]
         for job in sorted(jobs):
             LOG.info("--> %s", job.name)
+            if job.name in already_submitted:
+                LOG.info("---> already submitted")
+                continue
             context = {"tags": [options.lab]}
             job_def = render_template(
                 job, options.templates / "jobs", **base_ctx, **context
             )
             job_id = master.scheduler.jobs.submit(job_def)
             LOG.debug("---> %s", job_id)
+            # record the job
+            DataDir(options.data).lab(options.lab).device(device).create_job(
+                job.name, job_id
+            )
 
     LOG.info("[lab] waiting for jobs to end:")
     lab_devices = [DEVICE_FORMAT % (d, options.lab) for d in devices]
     for device in wait_for_devices(lab, zip(devices, lab_devices), False):
         LOG.info("--> [master] acquire '%s'", device)
-        master.scheduler.devices.update(device, None, None, None, None, "UNKNOWN", None)
+        if master.scheduler.devices.show(device)["health"] == "Maintenance":
+            master.scheduler.devices.update(
+                device, None, None, None, None, "UNKNOWN", None
+            )
 
     return 0

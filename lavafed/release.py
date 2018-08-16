@@ -73,6 +73,7 @@ def handle(options, master_config, lab_config):
             if device not in devices_health:
                 LOG.info("----> already done, skip")
                 continue
+            # TODO: cancel devices jobs
             # Set health to the health when acquiring
             lab.scheduler.devices.update(
                 device, None, None, None, None, devices_health[device].upper(), None
