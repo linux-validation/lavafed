@@ -83,6 +83,7 @@ def handle(options, master_config, lab_config):
     LOG.debug("[master] version: %s", master_version)
     LOG.debug("[lab] version: %s", lab.system.version())
     docker_version = build_docker_version(master_version)
+    lab_data = DataDir(options.data).lab(options.lab)
 
     base_ctx = {
         "lab_name": options.lab,
@@ -121,7 +122,7 @@ def handle(options, master_config, lab_config):
 
     LOG.info("[lab] maintenance:")
     # List devices that where already added
-    already_added = [d.name for d in DataDir(options.data).lab(options.lab).devices()]
+    already_added = [d.name for d in lab_data.devices()]
 
     for device in lab_config["devices"]:
         if device in already_added:
@@ -137,13 +138,12 @@ def handle(options, master_config, lab_config):
             lab.scheduler.devices.update(
                 device, None, None, None, None, "MAINTENANCE", None
             )
-            devices.append(device)
             # Record the device health
-            DataDir(options.data).lab(options.lab).create_device(device).health = health
+            lab_data.create_device(device).health = health
 
     LOG.info("[master] add in maintenance:")
     # Use the devices list from the DataDir
-    devices = [d.name for d in DataDir(options.data).lab(options.lab).devices()]
+    devices = [d.name for d in lab_data.devices()]
     for device in devices:
         LOG.info("- %s", device)
         copy_device(device, master, lab, options.lab)
@@ -153,10 +153,7 @@ def handle(options, master_config, lab_config):
     for device in devices:
         LOG.info("- %s", device)
         jobs = (lab_dir / "jobs" / device).glob("*.jinja2")
-        already_submitted = [
-            j.base.name
-            for j in DataDir(options.data).lab(options.lab).device(device).jobs()
-        ]
+        already_submitted = [j.base.name for j in lab_data.device(device).jobs()]
         for job in sorted(jobs):
             LOG.info("--> %s", job.name)
             if job.name in already_submitted:
@@ -169,9 +166,7 @@ def handle(options, master_config, lab_config):
             job_id = master.scheduler.jobs.submit(job_def)
             LOG.debug("---> %s", job_id)
             # record the job
-            DataDir(options.data).lab(options.lab).device(device).create_job(
-                job.name, job_id
-            )
+            lab_data.device(device).create_job(job.name, job_id)
 
     LOG.info("[lab] waiting for jobs to end:")
     lab_devices = [DEVICE_FORMAT % (d, options.lab) for d in devices]
