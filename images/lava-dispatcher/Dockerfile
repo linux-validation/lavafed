@@ -1,6 +1,6 @@
 FROM debian:stretch-backports
 
-LABEL maintener="Rémi Duraffort <remi.duraffort@linaro.org>"
+LABEL maintainer="Rémi Duraffort <remi.duraffort@linaro.org>"
 
 ENV DEBIAN_FRONTEND noninteractive
 
