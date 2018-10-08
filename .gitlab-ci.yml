@@ -1,21 +1,11 @@
 stages:
-- short
-- full
-- analysis
-- packaging
+- analyze
 
-# quicktest
-codestyle:
-  stage: short
-  image: debian:9
-  before_script:
-  - apt-get update -qq
-  - apt-get install --no-install-recommends -y pycodestyle
-  script:
-  - pycodestyle --ignore=E501 lavafed
-
+###########
+# Analyze #
+###########
 black:
-  stage: short
+  stage: analyze
   image: debian:buster
   before_script:
   - apt-get update -qq
@@ -24,28 +14,29 @@ black:
   script:
   - LC_ALL=C.UTF-8 LANG=C.UTF-8 black --check .
 
-# static analysis with bandit
-# Integrated only in GitLab EE (with some format changes)
-sast:
-  stage: analysis
-  image: debian:buster
+codestyle:
+  stage: analyze
+  image: debian:9
   before_script:
   - apt-get update -qq
-  - apt-get install --no-install-recommends -y python3-bandit
+  - apt-get install --no-install-recommends -y pycodestyle
   script:
-  - bandit -a vuln -f json -r lavafed > gl-sast-report.json || true
+  - pycodestyle --ignore=E501 lavafed
+
+sast:
+  stage: analyze
+  image: docker:stable
+  variables:
+    DOCKER_DRIVER: overlay2
+  allow_failure: true
+  services:
+    - docker:stable-dind
+  script:
+    - export SP_VERSION=$(echo "$CI_SERVER_VERSION" | sed 's/^\([0-9]*\)\.\([0-9]*\).*/\1-\2-stable/')
+    - docker run
+        --env SAST_CONFIDENCE_LEVEL="${SAST_CONFIDENCE_LEVEL:-3}"
+        --volume "$PWD:/code"
+        --volume /var/run/docker.sock:/var/run/docker.sock
+        "registry.gitlab.com/gitlab-org/security-products/sast:$SP_VERSION" /app/bin/run /code
   artifacts:
     paths: [gl-sast-report.json]
-
-# prospector check
-prospector:
-  stage: analysis
-  image: debian:buster
-  before_script:
-  - apt-get update -qq
-  - apt-get install --no-install-recommends -y python3-pip python3-setuptools
-  - pip3 install prospector
-  script:
-  - prospector -o json lavafed > gl-prospector.json || true
-  artifacts:
-    paths: [gl-prospector.json]
