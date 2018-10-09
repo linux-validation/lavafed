@@ -86,6 +86,7 @@ def setup_parser():
     config = parser.add_argument_group("config")
     config.add_argument(
         "--config",
+        "-c",
         default="/etc/lavafed",
         help="configuration directory",
         metavar="DIR",
