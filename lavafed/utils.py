@@ -25,7 +25,7 @@ import time
 from urllib.parse import urlparse
 import xmlrpc.client
 
-from .constants import DEBIAN_VERSION_RE, DEVICE_FORMAT, LOG
+from .constants import VERSION_RE, DEVICE_FORMAT, LOG
 
 
 ###########
@@ -87,8 +87,12 @@ class RequestsTransport(xmlrpc.client.Transport):
 # Helpers
 #########
 def build_docker_version(version):
-    pattern = re.compile(DEBIAN_VERSION_RE)
-    return pattern.match(version).group(1)
+    pattern = re.compile(VERSION_RE)
+    match = pattern.match(version)
+    if match is None:
+        # TODO: match tagged versions
+        raise Exception("Unable to match version '%s'" % version)
+    return "/master:%s" % match.group(0)
 
 
 def build_proxy(config):

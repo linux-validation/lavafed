@@ -24,9 +24,6 @@ LOG = logging.getLogger("lavafed")
 LOG_FORMAT = "%(asctime)-15s %(levelname)7s %(message)s"
 
 DEVICE_FORMAT = "%s@%s"
-
-# TODO: should be upgraded to match more debian versions
-DEBIAN_VERSION_RE = r"(\d{4}\.\d+-\d+-g\w{9})-\d+\+(stretch|buster)"
 VERSION_RE = r"((?P<tag>\d{4}\.\d+)-(?P<commits>\d+)-g(?P<hash>\w{9}))"
 
 # API urls

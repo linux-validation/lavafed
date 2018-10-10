@@ -33,17 +33,26 @@ from .utils import (
     wait_for_devices,
 )
 
+from .db import Device, DeviceType, Job, Lab, Session, Version
 
-def submit_slave(options, master_config, lab_config, docker_version, base_ctx, lab):
+
+def submit_slave(options, master_config, lab_config, docker_version, base_ctx, lab_proxy):
     # check that a slave is not already running for this version
-    slave = DataDir(options.data).lab(options.lab).slave()
+    s = Session()
+    version = Version.get_or_create(s, version=docker_version)
+    lab = Lab.get_or_create(s, name=options.lab)
+    dt = DeviceType.get_or_create(s, name="lava-slave")
+    device = Device.get_or_create(s, name="lava-slave", dt=dt, lab=lab)
+    job = Job.get(s, device=device, type=Job.Type.SLAVE)
 
-    if slave is not None:
+    if job is not None:
+        if job.version != version:
+            raise Exception("job.version(%s) != version(%s)" % (job.version.version, version.version))
         # TODO: check that the job is still running and able to connect
         LOG.info("[lab] slave job already running")
         LOG.debug("-> version: %s", docker_version)
-        LOG.debug("-> id: %s", slave.id)
-        return slave.id
+        LOG.debug("-> id: %s", job.lava_id)
+        return job.lava_id
 
     # Start the test job slave on the remote lab
     LOG.info("[lab] submit slave job")
@@ -65,11 +74,14 @@ def submit_slave(options, master_config, lab_config, docker_version, base_ctx, l
         **base_ctx,
         **context
     )
-    job_id = lab.scheduler.jobs.submit(job_def)
+    job_id = lab_proxy.scheduler.jobs.submit(job_def)
     LOG.debug("-> id: %s", job_id)
 
     # Store the job_id
-    DataDir(options.data).lab(options.lab).create_slave(job_id)
+    # TODO: add a name
+    job = Job.get_or_create(s, device=device, type=Job.Type.SLAVE, lava_id=job_id)
+    job.version = version
+    s.commit()
     return job_id
 
 
@@ -78,12 +90,11 @@ def handle(options, master_config, lab_config):
     # TODO: what about Ctrl+C
     LOG.info("Acquire '%s'", options.lab)
     master = build_proxy(master_config)
-    lab = build_proxy(lab_config)
+    lab_proxy = build_proxy(lab_config)
     master_version = master.system.version()
     LOG.debug("[master] version: %s", master_version)
-    LOG.debug("[lab] version: %s", lab.system.version())
+    LOG.debug("[lab] version: %s", lab_proxy.system.version())
     docker_version = build_docker_version(master_version)
-    lab_data = DataDir(options.data).lab(options.lab)
 
     base_ctx = {
         "lab_name": options.lab,
@@ -95,7 +106,7 @@ def handle(options, master_config, lab_config):
 
     # Submit the slave job if needed
     job_id = submit_slave(
-        options, master_config, lab_config, docker_version, base_ctx, lab
+        options, master_config, lab_config, docker_version, base_ctx, lab_proxy
     )
 
     # Wait for the slave to be online!
@@ -107,7 +118,7 @@ def handle(options, master_config, lab_config):
                 break
         with contextlib.suppress(xmlrpc.client.Fault):
             # Check that the job is running
-            ret = lab.scheduler.jobs.show(job_id)
+            ret = lab_proxy.scheduler.jobs.show(job_id)
             if ret["state"] == "Finished":
                 LOG.error("--> slave was not able to connect")
                 return 1
@@ -117,43 +128,55 @@ def handle(options, master_config, lab_config):
     if "dispatcher" in lab_config:
         config = yaml.safe_dump(lab_config["dispatcher"])
         LOG.info("[lab] Setting dispatcher configuration")
-        LOG.debug("-> %s", config)
+        LOG.debug("-> %s", config.rstrip("\n"))
         master.scheduler.workers.set_config(options.lab, config)
+
+    # Open the database
+    s = Session()
+    version = Version.get_or_create(s, version=docker_version)
+    lab = Lab.get_or_create(s, name=options.lab)
+    s.commit()
 
     LOG.info("[lab] maintenance:")
     # List devices that where already added
-    already_added = [d.name for d in lab_data.devices()]
+    already_added = [d.name for d in s.query(Device).filter_by(lab=lab, acquired=True).all()]
 
     for device in lab_config["devices"]:
         if device in already_added:
             LOG.info("- %s [already done]", device)
             continue
         LOG.info("- %s", device)
-        health = lab.scheduler.devices.show(device)["health"]
+        data = lab_proxy.scheduler.devices.show(device)
+        dt = DeviceType.get_or_create(s, name=data["device_type"])
+        health = data["health"]
         if health not in ["Good", "Unknown"]:
             # TODO: send a mail to admins?
-            LOG.warning("--> health is not good, skip")
+            LOG.warning("--> health is not good, skip (%s)", health)
             continue
         with suppress404():
-            lab.scheduler.devices.update(
+            lab_proxy.scheduler.devices.update(
                 device, None, None, None, None, "MAINTENANCE", None
             )
             # Record the device health
-            lab_data.create_device(device).health = health
+            d = Device.get_or_create(s, name=device, lab=lab, dt=dt)
+            d.health = health
+            d.acquired = True
+            s.commit()
 
     LOG.info("[master] add in maintenance:")
-    # Use the devices list from the DataDir
-    devices = [d.name for d in lab_data.devices()]
+    # Use the devices list from the db
+    devices = [d.name for d in s.query(Device).filter_by(lab=lab, acquired=True).all()]
     for device in devices:
         LOG.info("- %s", device)
-        copy_device(device, master, lab, options.lab)
+        copy_device(device, master, lab_proxy, options.lab)
 
     LOG.info("[master] submit:")
     lab_dir = options.config / "labs" / options.lab
     for device in devices:
         LOG.info("- %s", device)
         jobs = (lab_dir / "jobs" / device).glob("*.jinja2")
-        already_submitted = [j.base.name for j in lab_data.device(device).jobs()]
+        d = Device.get(s, name=device, lab=lab)
+        already_submitted = [j.name for j in s.query(Job).filter_by(device=d, version=version).all()]
         for job in sorted(jobs):
             LOG.info("--> %s", job.name)
             if job.name in already_submitted:
@@ -166,11 +189,12 @@ def handle(options, master_config, lab_config):
             job_id = master.scheduler.jobs.submit(job_def)
             LOG.debug("---> %s", job_id)
             # record the job
-            lab_data.device(device).create_job(job.name, job_id)
+            s.add(Job(name=job.name, lava_id=job_id, device=d, version=version))
+            s.commit()
 
     LOG.info("[lab] waiting for jobs to end:")
     lab_devices = [DEVICE_FORMAT % (d, options.lab) for d in devices]
-    for device in wait_for_devices(lab, zip(devices, lab_devices), False):
+    for device in wait_for_devices(lab_proxy, zip(devices, lab_devices), False):
         LOG.info("--> [master] acquire '%s'", device)
         if master.scheduler.devices.show(device)["health"] == "Maintenance":
             master.scheduler.devices.update(
