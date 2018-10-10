@@ -93,11 +93,7 @@ def setup_parser():
         type=pathlib.Path,
     )
     config.add_argument(
-        "--data",
-        default="data",
-        help="data directory",
-        metavar="DIR",
-        type=pathlib.Path,
+        "--db", default="db.sqlite3", help="database path", metavar="PATH", type=str
     )
     config.add_argument(
         "--templates",

@@ -156,7 +156,9 @@ class Job(Base):
         return session.query(cls).filter_by(device=device, type=type).first()
 
 
-engine = create_engine("sqlite:///db.sqlite3", echo=False)
-Base.metadata.create_all(engine)
-Session = sessionmaker(bind=engine)
-Session.configure(bind=engine)
+def DB(options):
+    engine = create_engine("sqlite:///%s" % options.db, echo=False)
+    Base.metadata.create_all(engine)
+    Session = sessionmaker(bind=engine)
+    Session.configure(bind=engine)
+    return Session()

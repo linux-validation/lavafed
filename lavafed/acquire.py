@@ -33,14 +33,14 @@ from .utils import (
     wait_for_devices,
 )
 
-from .db import Device, DeviceType, Job, Lab, Session, Version
+from .db import DB, Device, DeviceType, Job, Lab, Version
 
 
 def submit_slave(
     options, master_config, lab_config, docker_version, base_ctx, lab_proxy
 ):
     # check that a slave is not already running for this version
-    s = Session()
+    s = DB(options)
     version = Version.get_or_create(s, version=docker_version)
     lab = Lab.get_or_create(s, name=options.lab)
     dt = DeviceType.get_or_create(s, name="lava-slave")
@@ -137,7 +137,7 @@ def handle(options, master_config, lab_config):
         master.scheduler.workers.set_config(options.lab, config)
 
     # Open the database
-    s = Session()
+    s = DB(options)
     version = Version.get_or_create(s, version=docker_version)
     lab = Lab.get_or_create(s, name=options.lab)
     s.commit()
