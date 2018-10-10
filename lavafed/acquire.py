@@ -36,7 +36,9 @@ from .utils import (
 from .db import Device, DeviceType, Job, Lab, Session, Version
 
 
-def submit_slave(options, master_config, lab_config, docker_version, base_ctx, lab_proxy):
+def submit_slave(
+    options, master_config, lab_config, docker_version, base_ctx, lab_proxy
+):
     # check that a slave is not already running for this version
     s = Session()
     version = Version.get_or_create(s, version=docker_version)
@@ -47,7 +49,10 @@ def submit_slave(options, master_config, lab_config, docker_version, base_ctx, l
 
     if job is not None:
         if job.version != version:
-            raise Exception("job.version(%s) != version(%s)" % (job.version.version, version.version))
+            raise Exception(
+                "job.version(%s) != version(%s)"
+                % (job.version.version, version.version)
+            )
         # TODO: check that the job is still running and able to connect
         LOG.info("[lab] slave job already running")
         LOG.debug("-> version: %s", docker_version)
@@ -139,7 +144,9 @@ def handle(options, master_config, lab_config):
 
     LOG.info("[lab] maintenance:")
     # List devices that where already added
-    already_added = [d.name for d in s.query(Device).filter_by(lab=lab, acquired=True).all()]
+    already_added = [
+        d.name for d in s.query(Device).filter_by(lab=lab, acquired=True).all()
+    ]
 
     for device in lab_config["devices"]:
         if device in already_added:
@@ -176,7 +183,9 @@ def handle(options, master_config, lab_config):
         LOG.info("- %s", device)
         jobs = (lab_dir / "jobs" / device).glob("*.jinja2")
         d = Device.get(s, name=device, lab=lab)
-        already_submitted = [j.name for j in s.query(Job).filter_by(device=d, version=version).all()]
+        already_submitted = [
+            j.name for j in s.query(Job).filter_by(device=d, version=version).all()
+        ]
         for job in sorted(jobs):
             LOG.info("--> %s", job.name)
             if job.name in already_submitted:
