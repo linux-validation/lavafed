@@ -32,13 +32,14 @@ from .constants import VERSION_RE, DEVICE_FORMAT, LOG
 # Decorator
 ###########
 @contextlib.contextmanager
-def suppress404():
+def suppress404(log=True):
     try:
         yield
     except xmlrpc.client.Fault as exc:
         if exc.faultCode != 404:
             raise
-        LOG.warning("--> not found")
+        if log:
+            LOG.warning("--> not found")
 
 
 #######
@@ -147,14 +148,15 @@ def wait_for_devices(proxy, devices, force):
     while wait_for:
         next_list = []
         for (device, ret_name) in wait_for:
-            ret = proxy.scheduler.devices.show(device)
-            if ret["current_job"] is not None:
-                next_list.append((device, ret_name))
-                if force:
-                    proxy.scheduler.jobs.cancel(ret["current_job"])
-            else:
-                LOG.info("- %s", device)
-                yield ret_name
+            with suppress404(log=False):
+                ret = proxy.scheduler.devices.show(device)
+                if ret["current_job"] is not None:
+                    next_list.append((device, ret_name))
+                    if force:
+                        proxy.scheduler.jobs.cancel(ret["current_job"])
+                else:
+                    LOG.info("- %s", device)
+                    yield ret_name
         if not next_list:
             return
         time.sleep(20)

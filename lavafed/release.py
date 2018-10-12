@@ -18,32 +18,39 @@
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
 from .constants import DEVICE_FORMAT, LOG
-from .datadir import DataDir
-from .utils import build_proxy, suppress404, wait_for_devices
+from .db import DB, Device, DeviceType, Job, Lab, Version
+from .utils import build_proxy, suppress404, wait_for_devices, build_docker_version
 
 
-def cancel_slave(options, master_config, lab):
+def cancel_slave(options, master_config, lab_proxy, s):
     LOG.info("[lab] canceling slave")
-    slave = DataDir(options.data).lab(options.lab).slave()
+    lab = Lab.get_or_create(s, name=options.lab)
+    device = Device.get(s, name="lava-slave", lab=lab)
+    slave = Job.get(s, device=device, type=Job.Type.SLAVE)
+    # slave = DataDir(options.data).lab(options.lab).slave()
 
     if slave is None:
         LOG.info("--> already canceled")
         return
 
-    LOG.info("-> %s", slave.id)
+    LOG.info("-> %s", slave.lava_id)
     with suppress404():
-        lab.scheduler.jobs.cancel(slave.id)
-
-    # Delete the slave
-    DataDir(options.data).lab(options.lab).delete_slave()
+        lab_proxy.scheduler.jobs.cancel(slave.lava_id)
 
 
 def handle(options, master_config, lab_config):
     LOG.info("Release '%s'", options.lab)
     master = build_proxy(master_config)
-    lab = build_proxy(lab_config)
-    LOG.debug("[master] version: %s", master.system.version())
-    LOG.debug("[lab] version: %s", lab.system.version())
+    lab_proxy = build_proxy(lab_config)
+    master_version = master.system.version()
+    LOG.debug("[master] version: %s", master_version)
+    LOG.debug("[lab] version: %s", lab_proxy.system.version())
+    docker_version = build_docker_version(master_version)
+
+    # check that a slave is not already running for this version
+    s = DB(options)
+    version = Version.get_or_create(s, version=docker_version)
+    lab = Lab.get_or_create(s, name=options.lab)
 
     LOG.info("[master] release devices:")
     for device in lab_config["devices"]:
@@ -63,7 +70,8 @@ def handle(options, master_config, lab_config):
 
     # List device health before acquire
     devices_health = {
-        d.name: d.health for d in DataDir(options.data).lab(options.lab).devices()
+        d.name: d.health
+        for d in s.query(Device).filter_by(lab=lab, acquired=True).all()
     }
 
     for device in wait_for_devices(master, zip(lab_devices, devices), True):
@@ -75,13 +83,21 @@ def handle(options, master_config, lab_config):
                 continue
             # TODO: cancel devices jobs
             # Set health to the health when acquiring
-            lab.scheduler.devices.update(
-                device, None, None, None, None, devices_health[device].upper(), None
+            lab_proxy.scheduler.devices.update(
+                device,
+                None,
+                None,
+                None,
+                None,
+                devices_health[device].name.upper(),
+                None,
             )
             # Remove device from the api
-            DataDir(options.data).lab(options.lab).delete_device(device)
+            LOG.debug(device)
+            Device.get(s, name=device, lab=lab).acquired = False
+            s.commit()
 
     # Cancel the slave
-    cancel_slave(options, master_config, lab)
+    cancel_slave(options, master_config, lab_proxy, s)
 
     return 0
