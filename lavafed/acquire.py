@@ -23,7 +23,7 @@ import xmlrpc.client
 import yaml
 
 from .constants import API_JOBS_POST, DEVICE_FORMAT, LOG
-from .datadir import DataDir
+from .db import DB, Device, DeviceType, Job, Lab, Version
 from .utils import (
     build_docker_version,
     build_proxy,
@@ -32,8 +32,6 @@ from .utils import (
     suppress404,
     wait_for_devices,
 )
-
-from .db import DB, Device, DeviceType, Job, Lab, Version
 
 
 def submit_slave(

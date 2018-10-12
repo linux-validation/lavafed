@@ -83,11 +83,20 @@ class DeviceType(Base):
 class Device(Base):
     __tablename__ = "devices"
 
+    class Health(enum.Enum):
+        Good = "Good"
+        Unknown = "Unknown"
+        Looping = "Looping"
+        Bad = "Bad"
+        Maintenance = "Maintenance"
+        Retired = "Retired"
+
     id = Column(Integer, primary_key=True)
     name = Column(String)
     dt_name = Column(String, ForeignKey("device_types.name"))
     lab_name = Column(String, ForeignKey("labs.name"))  # TODO: should not be empty
     acquired = Column(Boolean, default=False)
+    health = Column(Enum(Health), default=Health.Good)
 
     dt = relationship("DeviceType", backref="devices")
     lab = relationship("Lab", backref="devices")
@@ -110,16 +119,11 @@ class Device(Base):
 
 
 class Job(Base):
-    class State(enum.Enum):
-        SUBMITTED = 0
-        RUNNING = 1
-        FINISHED = 3
-
     class Health(enum.Enum):
-        UNKNOWN = 0
-        SUCCESS = 1
-        FAILURE = 2
-        CANCELED = 3
+        Unknown = "Unknown"
+        Complete = "Complete"
+        Incomplete = "Incomplete"
+        Canceled = "Canceled"
 
     class Type(enum.Enum):
         FED = 0
@@ -134,8 +138,7 @@ class Job(Base):
     device_id = Column(Integer, ForeignKey("devices.id"))
     version_str = Column(String, ForeignKey("versions.version"))
     type = Column(Enum(Type), default=Type.FED)
-    state = Column(Enum(State), default=State.SUBMITTED)
-    health = Column(Enum(Health), default=Health.UNKNOWN)
+    health = Column(Enum(Health), default=Health.Unknown)
 
     device = relationship("Device", backref="jobs")
     version = relationship("Version", backref="jobs")
