@@ -34,13 +34,13 @@
           - . ../../../secrets
           - /bin/echo -e "metadata\ncurve\n    public-key = '$SLAVE_PUBLIC'\n    secret-key = '$SLAVE_PRIVATE'" > slave.key_secret
           - /bin/echo -e "metadata\ncurve\n    public-key = '$MASTER_PUBLIC'" > master.key
-          - lava-test-case lava-slave --shell /usr/bin/timeout --preserve-status {{ timeout }} /usr/bin/lava-slave --hostname {{ lab_name }} --log-file - --level DEBUG --master {{ master_url }} --socket-addr {{ logs_url }} {# --encrypt --master-cert master.key --slave-cert slave.key_secret #}
+          - lava-test-case lava-slave --shell /usr/bin/timeout --preserve-status {{ timeout }} /usr/bin/lava-slave --hostname {{ lab_name }} --log-file - --level DEBUG --master {{ master_url }} --socket-addr {{ logs_url }} --encrypt --master-cert master.key --slave-cert slave.key_secret
     timeout:
       seconds: {{ job_timeout }}
 
 
 secrets:
-  SLAVE_PUBLIC: "{{ slave_public_key }}"
-  SLAVE_PRIVATE: "{{ slave_private_key }}"
-  MASTER_PUBLIC: "{{ master_public_key }}"
+  SLAVE_PUBLIC: "'{{ slave_public_key }}'"
+  SLAVE_PRIVATE: "'{{ slave_private_key }}'"
+  MASTER_PUBLIC: "'{{ master_public_key }}'"
 {% endblock actions %}
