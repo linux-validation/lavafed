@@ -1,19 +1,19 @@
 # base url of the web interface
-base_url: https://<master>
+base_url: https://federation.lavasoftware.org/lava/
 
 # xmlrpc configuration
 # The user should be able to administrate devices and submit jobs
-url: https://<master>/RPC2
+url: https://federation.lavasoftware.org/lava/RPC2/
 username: <username>
-token: <lava_token>
+token: <token>
 
 # zmq urls to the lava-master and lava-slave
-master: tcp://<master>:5556
-logs: tcp://<master>:5555
+master: tcp://federation.lavasoftware.org:6556
+logs: tcp://federation.lavasoftware.org:6555
 certificates:
-  public: "'<public_certificate>'"
+  public: "V-AA8OkK5-Lnv8yT+(>ZOaPw5MzQYkemf=ZsF*g1"
 
 # api configuration
 api:
-  url: https://<master>/api/v0.1/jobs/
-  token: <api_token>
+  url: https://federation.lavasoftware.org/api/
+  token: <token>
