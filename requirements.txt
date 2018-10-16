@@ -1,5 +1,5 @@
 anybadge
-bottle
+django
 jinja2
 requests
 pyyaml

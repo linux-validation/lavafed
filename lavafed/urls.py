@@ -1,4 +1,3 @@
-#!/usr/bin/python3
 # -*- coding: utf-8 -*-
 # vim: set ts=4
 
@@ -18,11 +17,4 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
-import sys
-
-from . import main
-
-
-if __name__ == "__main__":
-    sys.argv[0] = "lavafed"
-    sys.exit(main())
+urlpatterns = []

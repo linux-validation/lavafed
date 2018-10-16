@@ -1,0 +1,96 @@
+# -*- coding: utf-8 -*-
+# vim: set ts=4
+
+# Copyright 2018 Rémi Duraffort
+# This file is part of lavafed.
+#
+# lavafed is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# lavafed is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with lavafed.  If not, see <http://www.gnu.org/licenses/>
+
+from django.db import models
+
+
+class Device(models.Model):
+    class Meta:
+        unique_together = ("name", "dt", "lab")
+        indexes = [models.Index(fields=["name", "dt", "lab"])]
+
+    name = models.CharField(blank=False, max_length=200)
+    dt = models.ForeignKey("DeviceType")
+    lab = models.ForeignKey("Lab")
+    acquired = models.BooleanField(blank=False, default=False)
+
+    HEALTH_GOOD, HEALTH_UNKNOWN, HEALTH_LOOPING, HEALTH_BAD, HEALTH_MAINTENANCE, HEALTH_RETIRED = range(
+        6
+    )
+    HEALTH_CHOICES = (
+        (HEALTH_GOOD, "Good"),
+        (HEALTH_UNKNOWN, "Unknown"),
+        (HEALTH_LOOPING, "Looping"),
+        (HEALTH_BAD, "Bad"),
+        (HEALTH_MAINTENANCE, "Maintenance"),
+        (HEALTH_RETIRED, "Retired"),
+    )
+    health = models.IntegerField(choices=HEALTH_CHOICES, default=HEALTH_UNKNOWN)
+
+    def __str__(self):
+        return "%s@%s <%s> (%s)" % (
+            self.name,
+            self.lab,
+            self.dt,
+            self.get_health_display(),
+        )
+
+
+class DeviceType(models.Model):
+    name = models.CharField(primary_key=True, max_length=200)
+
+    def __str__(self):
+        return "%s" % self.name
+
+
+class Job(models.Model):
+    name = models.CharField(blank=False, max_length=255)
+    device = models.ForeignKey("Device")
+    version = models.ForeignKey("Version")
+    lava = models.IntegerField(blank=False, verbose_name="Lava job id")
+
+    TYPE_FED, TYPE_SLAVE, TYPE_META = range(3)
+    TYPE_CHOICES = ((TYPE_FED, "FED"), (TYPE_SLAVE, "SLAVE"), (TYPE_META, "META"))
+    type = models.IntegerField(choices=TYPE_CHOICES, default=TYPE_FED)
+
+    HEALTH_UNKNOWN, HEALTH_COMPLETE, HEALTH_INCOMPLETE, HEALTH_CANCELED = range(4)
+    HEALTH_CHOICES = (
+        (HEALTH_UNKNOWN, "Unknown"),
+        (HEALTH_COMPLETE, "Complete"),
+        (HEALTH_INCOMPLETE, "Incomplete"),
+        (HEALTH_CANCELED, "Canceled"),
+    )
+    health = models.IntegerField(choices=HEALTH_CHOICES, default=HEALTH_UNKNOWN)
+
+    def __str__(self):
+        return "%s (%s)" % (self.name, self.device)
+
+
+class Lab(models.Model):
+    name = models.CharField(primary_key=True, max_length=200)
+
+    def __str__(self):
+        return "%s" % self.name
+
+
+class Version(models.Model):
+    version = models.CharField(primary_key=True, max_length=200)
+
+    def __str__(self):
+        return "%s" % self.version
