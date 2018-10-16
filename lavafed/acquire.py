@@ -43,8 +43,9 @@ def submit_slave(
     lab = Lab.get_or_create(s, name=options.lab)
     dt = DeviceType.get_or_create(s, name="lava-slave")
     device = Device.get_or_create(s, name="lava-slave", dt=dt, lab=lab)
-    job = Job.get(s, device=device, type=Job.Type.SLAVE)
+    job = Job.get(s, device=device, type=Job.Type.SLAVE, health=Job.Health.Unknown)
 
+    # TODO: what to do with finished jobs?
     if job is not None:
         if job.version != version:
             raise Exception(

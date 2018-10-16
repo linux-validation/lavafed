@@ -26,7 +26,7 @@ def cancel_slave(options, master_config, lab_proxy, s):
     LOG.info("[lab] canceling slave")
     lab = Lab.get_or_create(s, name=options.lab)
     device = Device.get(s, name="lava-slave", lab=lab)
-    slave = Job.get(s, device=device, type=Job.Type.SLAVE)
+    slave = Job.get(s, device=device, type=Job.Type.SLAVE, health=Job.Health.Unknown)
     # slave = DataDir(options.data).lab(options.lab).slave()
 
     if slave is None:

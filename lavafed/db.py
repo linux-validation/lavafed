@@ -155,8 +155,8 @@ class Job(Base):
         return _get_or_create(session, cls, device=device, type=type, lava_id=lava_id)
 
     @classmethod
-    def get(cls, session, device, type):
-        return session.query(cls).filter_by(device=device, type=type).first()
+    def get(cls, session, device, type, health):
+        return session.query(cls).filter_by(device=device, type=type, health=health).first()
 
 
 def DB(options):
