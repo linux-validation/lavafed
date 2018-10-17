@@ -88,6 +88,9 @@ class Lab(models.Model):
     def __str__(self):
         return "%s" % self.name
 
+    def devices(self):
+        return self.device_set.order_by("name")
+
 
 class Version(models.Model):
     version = models.CharField(primary_key=True, max_length=200)

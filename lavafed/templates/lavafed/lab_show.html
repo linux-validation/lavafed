@@ -1,0 +1,36 @@
+{% extends 'lavafed/base.html' %}
+
+{% block title %} - lab {{ lab.name }}{% endblock %}
+
+{% block nav_labs %}active{% endblock %}
+
+{% block body %}
+<div class="row">
+  <div class="col">
+    <h1>{{ lab.name }}</h1>
+    <table class="table">
+      <thead class="thead-light">
+        <tr>
+          <th>name</th>
+          <th>type</th>
+          <th>acquired</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for device in lab.devices %}
+        <tr>
+          <td>{{ device.name }}</td>
+          <td>{{ device.dt.name }}</td>
+          {% if device.acquired %}
+          <td><i class="text-success far fa-check-circle"></i></dt>
+          {% else %}
+          <td><i class="text-danger far fa-circle"></i></dt>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock body %}

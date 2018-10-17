@@ -18,7 +18,7 @@
       <tbody>
         {% for lab in labs %}
         <tr>
-          <td>{{ lab.name }}</td>
+          <td><a href="{% url "labs.show" lab.name %}">{{ lab.name }}</a></td>
           <td>{{ lab.device_set.count }}</td>
         </tr>
         {% endfor %}

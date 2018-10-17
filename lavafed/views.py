@@ -41,6 +41,11 @@ def labs(request):
     return render(request, "lavafed/labs.html", {"labs": labs})
 
 
+def lab_show(request, lab):
+    lab = get_object_or_404(Lab, name=lab)
+    return render(request, "lavafed/lab_show.html", {"lab": lab})
+
+
 def versions(request):
     versions = Version.objects.all().order_by("version")
     return render(request, "lavafed/versions.html", {"versions": versions})
