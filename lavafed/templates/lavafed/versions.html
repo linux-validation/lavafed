@@ -1,0 +1,30 @@
+{% extends 'lavafed/base.html' %}
+
+{% block title %} - versions{% endblock %}
+
+{% block nav_versions %}active{% endblock %}
+
+{% block body %}
+<div class="row">
+  <div class="col">
+    <h1>Versions</h1>
+    <table class="table">
+      <thead class="thead-light">
+        <tr>
+          <th>version</th>
+          <th>jobs</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for version in versions %}
+        <tr>
+          <td>{{ version.version }}</td>
+          <td>{{ version.job_set.count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock body %}

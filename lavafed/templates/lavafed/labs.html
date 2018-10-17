@@ -1,0 +1,30 @@
+{% extends 'lavafed/base.html' %}
+
+{% block title %} - labs{% endblock %}
+
+{% block nav_labs %}active{% endblock %}
+
+{% block body %}
+<div class="row">
+  <div class="col">
+    <h1>Labs</h1>
+    <table class="table">
+      <thead class="thead-light">
+        <tr>
+          <th>name</th>
+          <th>devices</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for lab in labs %}
+        <tr>
+          <td>{{ lab.name }}</td>
+          <td>{{ lab.device_set.count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock body %}

@@ -17,4 +17,15 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
-urlpatterns = []
+from django.conf.urls import url
+
+from . import views as v
+
+
+urlpatterns = [
+    url(r"^$", v.home, name="home"),
+    url(r"^devices/$", v.devices, name="devices"),
+    url(r"^device-types/$", v.device_types, name="device_types"),
+    url(r"^labs/$", v.labs, name="labs"),
+    url(r"^versions/$", v.versions, name="versions"),
+]
