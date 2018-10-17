@@ -25,15 +25,16 @@ import yaml
 from django.core.management.base import BaseCommand
 
 from lavafed.constants import API_JOBS_POST, DEVICE_FORMAT, LOG
-#from .db import DB, Device, DeviceType, Job, Lab, Version
-#from .utils import (
+
+# from .db import DB, Device, DeviceType, Job, Lab, Version
+# from .utils import (
 #    build_docker_version,
 #    build_proxy,
 #    copy_device,
 #    render_template,
 #    suppress404,
 #    wait_for_devices,
-#)
+# )
 
 
 def submit_slave(
