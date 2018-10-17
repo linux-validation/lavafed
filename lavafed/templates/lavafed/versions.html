@@ -1,4 +1,5 @@
 {% extends 'lavafed/base.html' %}
+{% load static %}
 
 {% block title %} - versions{% endblock %}
 
@@ -60,7 +61,7 @@
 {% endblock body %}
 
 {% block scripts %}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.2/Chart.min.js"></script>
+<script src="{% get_static_prefix %}lavafed/js/chart-v2.7.2.min.js"></script>
 <script>
   var config = {
     type: 'line',
