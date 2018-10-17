@@ -17,7 +17,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 
 from .models import Device, DeviceType, Lab, Version
 
@@ -44,3 +44,11 @@ def labs(request):
 def versions(request):
     versions = Version.objects.all().order_by("-version")
     return render(request, "lavafed/versions.html", {"versions": versions})
+
+
+def version_show(request, version):
+    version = get_object_or_404(Version, version=version)
+    jobs = version.job_set.order_by("device__name", "device__lab__name", "name")
+    return render(
+        request, "lavafed/version_show.html", {"jobs": jobs, "version": version}
+    )

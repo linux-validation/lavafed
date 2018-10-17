@@ -1,0 +1,41 @@
+{% extends 'lavafed/base.html' %}
+
+{% block title %} - version - {{ version.version }}{% endblock %}
+
+{% block nav_versions %}active{% endblock %}
+
+{% block body %}
+<div class="row">
+  <div class="col">
+    <h1>{{ version.version }}</h1>
+    <table class="table">
+      <thead class="thead-light">
+        <tr>
+          <th>name</th>
+          <th>device</th>
+          <th>lab</th>
+          <th>health</th>
+          <th>type</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in jobs %}
+        <tr>
+          <td>{{ job.name }}</td>
+          <td>{{ job.device.name }}</td>
+          <td>{{ job.device.lab.name }}</td>
+          {% if job.get_health_display == "Complete" %}
+          <td><i class=" text-success fas fa-check-circle"></i></td>
+          {% elif job.get_health_display == "Incomplete" %}
+          <td><i class="text-danger fas fa-exclamation-circle"></i></td>
+          {% else %}
+          <td title="{{ job.get_health_display }}"><i class="text-warning far fa-question-circle"></i></td>
+          {% endif %}
+          <td>{{ job.get_type_display }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock body %}

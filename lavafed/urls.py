@@ -28,4 +28,5 @@ urlpatterns = [
     url(r"^device-types/$", v.device_types, name="device_types"),
     url(r"^labs/$", v.labs, name="labs"),
     url(r"^versions/$", v.versions, name="versions"),
+    url(r"^versions/(?P<version>[^/]+)/$", v.version_show, name="versions.show"),
 ]

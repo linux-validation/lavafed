@@ -12,19 +12,38 @@
       <thead class="thead-light">
         <tr>
           <th>version</th>
+          <th>summary</th>
+          <th>device-types</th>
           <th>jobs</th>
+          <th>results</th>
         </tr>
       </thead>
       <tbody>
         {% for version in versions %}
+        {% with version.results as res %}
         <tr>
-          <td>{{ version.version }}</td>
+          <td><a href="{% url 'versions.show' version.version %}">{{ version.version }}</a></td>
+          {% if res.incomplete %}
+          <td><i class="text-danger fas fa-exclamation-circle"></i></td>
+          {% elif res.canceled or res.unknown %}
+          <td title="{{ job.get_health_display }}"><i class="text-warning far fa-question-circle"></i></td>
+          {% else %}
+          <td><i class=" text-success fas fa-check-circle"></i></td>
+          {% endif %}
+
+          <td>{{ version.device_types|length }}</td>
           <td>{{ version.job_set.count }}</td>
+          <td>
+            <span class="badge badge-pill badge-success">{{ res.complete }}</span> /
+            <span class="badge badge-pill badge-danger">{{ res.incomplete }}</span> /
+            <span class="badge badge-pill badge-warning">{{ res.canceled }}</span> /
+            <span class="badge badge-pill badge-secondary">{{ res.unknown }}</span>
+          </td>
         </tr>
+        {% endwith %}
         {% endfor %}
       </tbody>
     </table>
   </div>
 </div>
-
 {% endblock body %}

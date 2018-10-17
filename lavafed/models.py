@@ -94,3 +94,14 @@ class Version(models.Model):
 
     def __str__(self):
         return "%s" % self.version
+
+    def device_types(self):
+        return set(self.job_set.all().values_list("device__dt", flat=True))
+
+    def results(self):
+        return {
+            "unknown": self.job_set.filter(health=Job.HEALTH_UNKNOWN).count(),
+            "complete": self.job_set.filter(health=Job.HEALTH_COMPLETE).count(),
+            "incomplete": self.job_set.filter(health=Job.HEALTH_INCOMPLETE).count(),
+            "canceled": self.job_set.filter(health=Job.HEALTH_CANCELED).count(),
+        }
