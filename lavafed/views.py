@@ -42,7 +42,7 @@ def labs(request):
 
 
 def versions(request):
-    versions = Version.objects.all().order_by("-version")
+    versions = Version.objects.all().order_by("version")
     return render(request, "lavafed/versions.html", {"versions": versions})
 
 
