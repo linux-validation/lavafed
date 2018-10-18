@@ -14,7 +14,7 @@ codestyle:
   stage: analyze
   image: hub.lavasoftware.org/lava/ci-images/codestyle
   script:
-  - pycodestyle --ignore=E501 lavafed
+  - pycodestyle --ignore=E501,W503 lavafed
 
 sast:
   stage: analyze
