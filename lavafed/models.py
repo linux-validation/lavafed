@@ -41,6 +41,15 @@ class Device(models.Model):
         (HEALTH_MAINTENANCE, "Maintenance"),
         (HEALTH_RETIRED, "Retired"),
     )
+    HEALTH_REVERSE = {
+        "Good": HEALTH_GOOD,
+        "Unknown": HEALTH_UNKNOWN,
+        "Looping": HEALTH_LOOPING,
+        "Bad": HEALTH_BAD,
+        "Maintenance": HEALTH_MAINTENANCE,
+        "Retired": HEALTH_RETIRED,
+    }
+
     health = models.IntegerField(choices=HEALTH_CHOICES, default=HEALTH_UNKNOWN)
 
     def __str__(self):
@@ -50,6 +59,9 @@ class Device(models.Model):
             self.dt,
             self.get_health_display(),
         )
+
+    def master_name(self):
+        return "%s@%s" % (self.name, self.lab.name)
 
 
 class DeviceType(models.Model):
