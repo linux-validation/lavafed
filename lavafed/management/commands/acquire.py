@@ -114,6 +114,7 @@ class Command(BaseCommand):
             "device_type": "docker",
             "docker_version": docker_version,
             "lab_name": options["lab"],
+            "device_name": "lava-slave",
             "master_version": self.master_version,
             "slave_version": version.version,
             "api_url": self.master_cfg["api"]["url"],
@@ -273,6 +274,7 @@ class Command(BaseCommand):
                 context = {
                     "tags": [kwargs["lab"]],
                     "lab_name": kwargs["lab"],
+                    "device_name": device.name,
                     "master_version": self.master_version,
                     "slave_version": version.version,
                     "api_url": self.master_cfg["api"]["url"],
