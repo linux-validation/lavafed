@@ -20,10 +20,8 @@
 import logging
 
 
-LOG = logging.getLogger("lavafed")
 LOG_FORMAT = "%(asctime)-15s %(levelname)7s %(message)s"
 
-DEVICE_FORMAT = "%s@%s"
 VERSION_RE = r"((?P<tag>\d{4}\.\d+)-(?P<commits>\d+)-g(?P<hash>\w{9}))"
 
 # API urls
