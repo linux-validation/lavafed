@@ -15,5 +15,5 @@ certificates:
 
 # api configuration
 api:
-  url: https://federation.lavasoftware.org/api/
+  url: https://federation.lavasoftware.org/api/v0.1/jobs/
   token: <token>
