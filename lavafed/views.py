@@ -32,16 +32,23 @@ from .models import Device, DeviceType, Job, Lab, Version
 @require_POST
 def api_v0_1_jobs(request):
     data = json.loads(request.body.decode("utf-8"))
-    job_def = data["definition"]
-    job_def_data = yaml.safe_load(job_def)
-    metadata = job_def_data["metadata"]
+    job_id = data["id"]
+    job_def = yaml.safe_load(data["definition"])
+    job_name = job_def["job_name"]
+    metadata = job_def["metadata"]
+
+    # TODO: check the token!
 
     # Find the right object
-    lab = Lab.objects.get(name=metadata["lab.name"])
-    dt = DeviceType.objects.get(name=metadata["device.type"])
-    device = Device.objects.get(name=metadata["device.name"], dt=dt, lab=lab)
-    version = Version.objects.get(version=metadata["slave.version"])
-    job = Job.objects.get(device=device, version=version)
+    lab, _ = Lab.objects.get_or_create(name=metadata["lab.name"])
+    dt, _ = DeviceType.objects.get_or_create(name=metadata["device.type"])
+    device, _ = Device.objects.get_or_create(
+        name=metadata["device.name"], dt=dt, lab=lab
+    )
+    version, _ = Version.objects.get_or_create(version=metadata["slave.version"])
+    job, _ = Job.objects.get_or_create(
+        device=device, lava=job_id, name=job_name, version=version
+    )
 
     # Save the job health
     job.health = Job.HEALTH_REVERSE[data["health_string"]]
