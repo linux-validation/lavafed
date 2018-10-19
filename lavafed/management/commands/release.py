@@ -128,8 +128,8 @@ class Command(BaseCommand):
 
         # Get version and lab objects
         docker_version = build_docker_version(self.master_version)
-        version = Version.objects.get(version=docker_version.lstrip("/:"))
-        lab = Lab.objects.get(name=kwargs["lab"])
+        version, _ = Version.objects.get_or_create(version=docker_version.lstrip("/:"))
+        lab, _ = Lab.objects.get_or_create(name=kwargs["lab"])
 
         self.logger.info("[master] cancel remaining jobs")
         for job in Job.objects.filter(
@@ -190,7 +190,6 @@ class Command(BaseCommand):
             )
             self.logger.info("-> %d", slave.lava)
             self.lab.scheduler.jobs.cancel(slave.lava)
-            self.logger.info("-> waiting")
             while self.lab.scheduler.jobs.show(slave.lava)["state"] != "Finished":
                 self.logger.info("-> waiting")
                 time.sleep(15)
