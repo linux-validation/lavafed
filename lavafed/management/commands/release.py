@@ -17,87 +17,181 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
-from .constants import DEVICE_FORMAT, LOG
-from .db import DB, Device, DeviceType, Job, Lab, Version
-from .utils import build_proxy, suppress404, wait_for_devices, build_docker_version
+import contextlib
+import logging
+import pathlib
+import time
+import yaml
+
+from django.core.management.base import BaseCommand
+
+from lavafed.constants import LOG_FORMAT
+from lavafed.models import Device, Job, Lab, Version
+from lavafed.utils import (
+    build_proxy,
+    suppress404,
+    wait_for_devices,
+    build_docker_version,
+)
 
 
-def cancel_slave(options, master_config, lab_proxy, s):
-    LOG.info("[lab] canceling slave")
-    lab = Lab.get_or_create(s, name=options.lab)
-    device = Device.get(s, name="lava-slave", lab=lab)
-    slave = Job.get(s, device=device, type=Job.Type.SLAVE, health=Job.Health.Unknown)
-    # slave = DataDir(options.data).lab(options.lab).slave()
+class Command(BaseCommand):
+    help = "release lab device"
 
-    if slave is None:
-        LOG.info("--> already canceled")
-        return
+    def add_arguments(self, parser):
+        log = parser.add_argument_group("logging")
+        log.add_argument(
+            "-l",
+            "--level",
+            default="DEBUG",
+            help="Logging level (ERROR, WARN, INFO, DEBUG) " "Default: DEBUG",
+        )
 
-    LOG.info("-> %s", slave.lava_id)
-    with suppress404():
-        lab_proxy.scheduler.jobs.cancel(slave.lava_id)
+        log.add_argument("-o", "--log-file", default="-", help="Logging file path")
 
+        parser.add_argument(
+            "--config",
+            "-c",
+            default="/etc/lavafed",
+            help="configuration directory",
+            metavar="DIR",
+            type=pathlib.Path,
+        )
+        parser.add_argument("lab", help="lab name", type=str)
 
-def handle(options, master_config, lab_config):
-    LOG.info("Release '%s'", options.lab)
-    master = build_proxy(master_config)
-    lab_proxy = build_proxy(lab_config)
-    master_version = master.system.version()
-    LOG.debug("[master] version: %s", master_version)
-    LOG.debug("[lab] version: %s", lab_proxy.system.version())
-    docker_version = build_docker_version(master_version)
+    def load_configuration(self, path):
+        config = None
+        try:
+            config = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except yaml.YAMLError as exc:
+            self.logger.error("invalid configuration")
+            self.logger.exception(exc)
 
-    # check that a slave is not already running for this version
-    s = DB(options)
-    version = Version.get_or_create(s, version=docker_version)
-    lab = Lab.get_or_create(s, name=options.lab)
+        # TODO: validate the configuration
+        return config
 
-    LOG.info("[master] release devices:")
-    for device in lab_config["devices"]:
-        d_name = DEVICE_FORMAT % (device, options.lab)
-        LOG.info("- %s", d_name)
-        with suppress404():
-            if master.scheduler.devices.show(d_name)["health"] == "Maintenance":
-                LOG.info("--> already done")
-                continue
-            master.scheduler.devices.update(
-                d_name, None, None, None, None, "MAINTENANCE", None
+    def setup_logging(self, logger_name, level, log_file, log_format):
+        del logging.root.handlers[:]
+        del logging.root.filters[:]
+        # Create the logger
+        self.logger = logging.getLogger(logger_name)
+        if log_file == "-":
+            handler = logging.StreamHandler()
+        else:
+            handler = logging.handlers.WatchedFileHandler(log_file)
+        handler.setFormatter(logging.Formatter(log_format))
+        self.logger.addHandler(handler)
+
+        # Set log level
+        if level == "ERROR":
+            self.logger.setLevel(logging.ERROR)
+        elif level == "WARN":
+            self.logger.setLevel(logging.WARN)
+        elif level == "INFO":
+            self.logger.setLevel(logging.INFO)
+        else:
+            self.logger.setLevel(logging.DEBUG)
+
+    def handle(self, *args, **kwargs):
+        # Initialize logging.
+        self.setup_logging("lavafed", kwargs["level"], kwargs["log_file"], LOG_FORMAT)
+
+        self.logger.info("[INIT] Loading config '%s'", kwargs["config"].absolute())
+        self.logger.debug("[INIT] * master.yaml")
+        master_cfg_path = kwargs["config"] / "master.yaml"
+        if not master_cfg_path.exists():
+            self.logger.error("[INIT] => file does not exist")
+            return
+        self.master_cfg = self.load_configuration(master_cfg_path)
+        if self.master_cfg is None:
+            self.logger.error("[INIT] => invalid configuration")
+            return
+
+        self.logger.debug("[INIT] * labs/%s/config.yaml", kwargs["lab"])
+        lab_cfg_path = kwargs["config"] / "labs" / kwargs["lab"] / "config.yaml"
+        if not lab_cfg_path.exists():
+            self.logger.error("[INIT] => file does not exist")
+            return
+        self.lab_cfg = self.load_configuration(lab_cfg_path)
+        if self.lab_cfg is None:
+            self.logger.error("[INIT] => invalid configuration")
+            return
+
+        # Setup xmlrpc proxies
+        self.logger.info("[INIT] Start xmlrpc proxies")
+        self.master = build_proxy(self.master_cfg)
+        self.master_version = self.master.system.version()
+        self.logger.info("[INIT] * master %s", self.master_version)
+        self.lab = build_proxy(self.lab_cfg)
+        self.lab_version = self.lab.system.version()
+        self.logger.info("[INIT] * lab %s", self.lab_version)
+
+        # Get version and lab objects
+        docker_version = build_docker_version(self.master_version)
+        version = Version.objects.get(version=docker_version.lstrip("/:"))
+        lab = Lab.objects.get(name=kwargs["lab"])
+
+        self.logger.info("[master] cancel remaining jobs")
+        for job in Job.objects.filter(
+            device__lab=lab,
+            version=version,
+            type=Job.TYPE_FED,
+            health=Job.HEALTH_UNKNOWN,
+        ):
+            with suppress404(self.logger):
+                self.logger.info("- %s (%d)", job.name, job.lava)
+                self.master.scheduler.jobs.cancel(job.lava)
+
+        self.logger.info("[master] release devices:")
+        for device in Device.objects.filter(lab=lab, acquired=True).exclude(
+            dt__name="lava-slave"
+        ):
+            d_name = device.master_name()
+            self.logger.info("- %s", d_name)
+            with suppress404(self.logger):
+                if (
+                    self.master.scheduler.devices.show(d_name)["health"]
+                    == "Maintenance"
+                ):
+                    self.logger.info("--> already done")
+                    continue
+                self.master.scheduler.devices.update(
+                    d_name, None, None, None, None, "MAINTENANCE", None
+                )
+
+        self.logger.info("[master] waiting for jobs to end:")
+        devices = list(
+            Device.objects.filter(lab=lab, acquired=True).exclude(dt__name="lava-slave")
+        )
+        for device in wait_for_devices(self.master, self.logger, devices, True):
+            self.logger.info("--> [lab] release '%s'", device.name)
+            with suppress404(self.logger):
+                # Set health to the health when acquiring
+                self.lab.scheduler.devices.update(
+                    device.name,
+                    None,
+                    None,
+                    None,
+                    None,
+                    device.get_health_display().upper(),
+                    None,
+                )
+                # Remove device from the api
+                device.acquired = False
+                device.save()
+
+        self.logger.info("[lab] cancel slave")
+        with contextlib.suppress(Job.DoesNotExist):
+            slave = Job.objects.get(
+                device__lab=lab,
+                version=version,
+                type=Job.TYPE_SLAVE,
+                health=Job.HEALTH_UNKNOWN,
             )
-
-    LOG.info("[master] waiting for jobs to end:")
-    devices = lab_config["devices"]
-    lab_devices = [DEVICE_FORMAT % (d, options.lab) for d in devices]
-
-    # List device health before acquire
-    devices_health = {
-        d.name: d.health
-        for d in s.query(Device).filter_by(lab=lab, acquired=True).all()
-    }
-
-    for device in wait_for_devices(master, zip(lab_devices, devices), True):
-        LOG.info("--> [lab] release '%s'", device)
-        with suppress404():
-            # Skip if the device was already released
-            if device not in devices_health:
-                LOG.info("----> already done, skip")
-                continue
-            # TODO: cancel devices jobs
-            # Set health to the health when acquiring
-            lab_proxy.scheduler.devices.update(
-                device,
-                None,
-                None,
-                None,
-                None,
-                devices_health[device].name.upper(),
-                None,
-            )
-            # Remove device from the api
-            LOG.debug(device)
-            Device.get(s, name=device, lab=lab).acquired = False
-            s.commit()
-
-    # Cancel the slave
-    cancel_slave(options, master_config, lab_proxy, s)
-
-    return 0
+            self.logger.info("-> %d", slave.lava)
+            self.lab.scheduler.jobs.cancel(slave.lava)
+            self.logger.info("-> waiting")
+            while self.lab.scheduler.jobs.show(slave.lava)["state"] != "Finished":
+                self.logger.info("-> waiting")
+                time.sleep(15)
+        self.logger.info("-> done")
