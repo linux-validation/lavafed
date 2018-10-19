@@ -30,4 +30,5 @@ urlpatterns = [
     url(r"^labs/(?P<lab>[^/]+)/$", v.lab_show, name="labs.show"),
     url(r"^versions/$", v.versions, name="versions"),
     url(r"^versions/(?P<version>[^/]+)/$", v.version_show, name="versions.show"),
+    url(r"^api/v0.1/jobs/$", v.api_v0_1_jobs, name="api.v0.1.jobs"),
 ]

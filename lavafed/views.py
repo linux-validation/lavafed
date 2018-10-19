@@ -17,9 +17,39 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
-from django.shortcuts import get_object_or_404, render
+import json
+import yaml
 
-from .models import Device, DeviceType, Lab, Version
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, render
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+
+from .models import Device, DeviceType, Job, Lab, Version
+
+
+@csrf_exempt
+@require_POST
+def api_v0_1_jobs(request):
+    data = json.loads(request.body.decode("utf-8"))
+    job_def = data["definition"]
+    job_def_data = yaml.safe_load(job_def)
+    metadata = job_def_data["metadata"]
+
+    # Find the right object
+    lab = Lab.objects.get(name=metadata["lab.name"])
+    dt = DeviceType.objects.get(name=metadata["device.type"])
+    device = Device.objects.get(name=metadata["device.name"], dt=dt, lab=lab)
+    version = Version.objects.get(version=metadata["slave.version"])
+    job = Job.objects.get(device=device, version=version)
+
+    # Save the job health
+    job.health = Job.HEALTH_REVERSE[data["health_string"]]
+    job.save()
+
+    # TODO: save the job logs, results, ...
+
+    return HttpResponse("ok")
 
 
 def home(request):

@@ -88,6 +88,13 @@ class Job(models.Model):
         (HEALTH_INCOMPLETE, "Incomplete"),
         (HEALTH_CANCELED, "Canceled"),
     )
+    HEALTH_REVERSE = {
+        "Unknown": HEALTH_UNKNOWN,
+        "Complete": HEALTH_COMPLETE,
+        "Incomplete": HEALTH_INCOMPLETE,
+        "Canceled": HEALTH_CANCELED,
+    }
+
     health = models.IntegerField(choices=HEALTH_CHOICES, default=HEALTH_UNKNOWN)
 
     def __str__(self):
