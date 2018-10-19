@@ -93,6 +93,7 @@ def build_docker_version(version):
     if match is None:
         # TODO: match tagged versions
         raise Exception("Unable to match version '%s'" % version)
+    # TODO: handle more branches
     return "/master:%s" % match.group(0)
 
 
@@ -143,20 +144,20 @@ def render_template(f_template, base_dir, **kwargs):
     return template.render(**kwargs)
 
 
-def wait_for_devices(proxy, devices, force):
-    wait_for = list(devices).copy()
+def wait_for_devices(proxy, logger, devices, force):
+    wait_for = devices.copy()
     while wait_for:
         next_list = []
-        for (device, ret_name) in wait_for:
+        for device in wait_for:
             with suppress404(log=False):
-                ret = proxy.scheduler.devices.show(device)
+                ret = proxy.scheduler.devices.show(device.name)
                 if ret["current_job"] is not None:
-                    next_list.append((device, ret_name))
+                    next_list.append(device)
                     if force:
                         proxy.scheduler.jobs.cancel(ret["current_job"])
                 else:
-                    LOG.info("- %s", device)
-                    yield ret_name
+                    logger.info("- %s", device)
+                    yield device
         if not next_list:
             return
         time.sleep(20)
