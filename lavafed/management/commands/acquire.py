@@ -39,7 +39,7 @@ from lavafed.utils import (
 
 
 class Command(BaseCommand):
-    help = "acquire lab deices"
+    help = "acquire lab device"
 
     def add_arguments(self, parser):
         log = parser.add_argument_group("logging")
@@ -146,7 +146,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **kwargs):
         # Initialize logging.
-        self.setup_logging("lava-logs", kwargs["level"], kwargs["log_file"], LOG_FORMAT)
+        self.setup_logging("lavafed", kwargs["level"], kwargs["log_file"], LOG_FORMAT)
 
         self.logger.info("[INIT] Loading config '%s'", kwargs["config"].absolute())
         self.logger.debug("[INIT] * master.yaml")
@@ -232,7 +232,7 @@ class Command(BaseCommand):
                 self.logger.warning("--> health is not good, skip (%s)", health)
                 continue
 
-            with suppress404():
+            with suppress404(self.logger):
                 self.lab.scheduler.devices.update(
                     device_name, None, None, None, None, "MAINTENANCE", None
                 )
@@ -251,7 +251,7 @@ class Command(BaseCommand):
             dt__name="lava-slave"
         ):
             self.logger.info("- %s", device.name)
-            copy_device(device.name, self.master, self.lab, kwargs["lab"])
+            copy_device(device, self.master, self.lab, kwargs["lab"])
 
         self.logger.info("[master] submit:")
         lab_dir = kwargs["config"] / "labs" / kwargs["lab"]

@@ -25,21 +25,21 @@ import time
 from urllib.parse import urlparse
 import xmlrpc.client
 
-from .constants import VERSION_RE, DEVICE_FORMAT, LOG
+from .constants import VERSION_RE
 
 
 ###########
 # Decorator
 ###########
 @contextlib.contextmanager
-def suppress404(log=True):
+def suppress404(logger):
     try:
         yield
     except xmlrpc.client.Fault as exc:
         if exc.faultCode != 404:
             raise
-        if log:
-            LOG.warning("--> not found")
+        if logger is not None:
+            logger.warning("--> not found")
 
 
 #######
@@ -112,9 +112,9 @@ def build_uri(url, username, token):
 
 def copy_device(device, master, lab, lab_name):
     # TODO: lab_name worker should exists before calling this!
-    device_config = lab.scheduler.devices.show(device)
-    device_dict = str(lab.scheduler.devices.get_dictionary(device, False))
-    d_name = DEVICE_FORMAT % (device, lab_name)
+    device_config = lab.scheduler.devices.show(device.name)
+    device_dict = str(lab.scheduler.devices.get_dictionary(device.name, False))
+    d_name = device.master_name()
 
     # Check that the device-type exist
     dt = device_config["device_type"]
@@ -144,19 +144,20 @@ def render_template(f_template, base_dir, **kwargs):
     return template.render(**kwargs)
 
 
-def wait_for_devices(proxy, logger, devices, force):
+def wait_for_devices(proxy, logger, devices, release):
     wait_for = devices.copy()
     while wait_for:
         next_list = []
         for device in wait_for:
-            with suppress404(log=False):
-                ret = proxy.scheduler.devices.show(device.name)
+            with suppress404(None):
+                device_name = device.master_name() if release else device.name
+                ret = proxy.scheduler.devices.show(device_name)
                 if ret["current_job"] is not None:
                     next_list.append(device)
-                    if force:
+                    if release:
                         proxy.scheduler.jobs.cancel(ret["current_job"])
                 else:
-                    logger.info("- %s", device)
+                    logger.info("- %s", device.name)
                     yield device
         if not next_list:
             return
