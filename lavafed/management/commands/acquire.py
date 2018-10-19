@@ -252,7 +252,7 @@ class Command(BaseCommand):
             dt__name="lava-slave"
         ):
             self.logger.info("- %s", device.name)
-            copy_device(device, self.master, self.lab, kwargs["lab"])
+            copy_device(device, self.master, self.lab, self.logger)
 
         self.logger.info("[master] submit:")
         lab_dir = kwargs["config"] / "labs" / kwargs["lab"]

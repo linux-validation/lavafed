@@ -110,7 +110,7 @@ def build_uri(url, username, token):
     return (p.scheme, uri)
 
 
-def copy_device(device, master, lab, lab_name):
+def copy_device(device, master, lab, logger):
     # TODO: lab_name worker should exists before calling this!
     device_config = lab.scheduler.devices.show(device.name)
     device_dict = str(lab.scheduler.devices.get_dictionary(device.name, False))
@@ -119,20 +119,20 @@ def copy_device(device, master, lab, lab_name):
     # Check that the device-type exist
     dt = device_config["device_type"]
     if dt not in [d["name"] for d in master.scheduler.device_types.list()]:
-        LOG.debug("--> create device-type '%s'", dt)
+        logger.debug("--> create device-type '%s'", dt)
         master.scheduler.device_types.add(dt, "", True, False, 24, "hours")
 
     # Check that the device exists
     devices = master.scheduler.devices.list()
     if d_name not in [d["hostname"] for d in devices]:
-        LOG.debug("--> add device as '%s'", d_name)
+        logger.debug("--> add device as '%s'", d_name)
         # Add in maintenance mode to have some time to add the device dictionnary
         master.scheduler.devices.add(
-            d_name, dt, lab_name, None, None, True, "MAINTENANCE", None
+            d_name, dt, device.lab.name, None, None, True, "MAINTENANCE", None
         )
-    LOG.debug("--> add tag '%s'", lab_name)
-    master.scheduler.devices.tags.add(d_name, lab_name)
-    LOG.debug("--> update device dict")
+    logger.debug("--> add tag '%s'", device.lab.name)
+    master.scheduler.devices.tags.add(d_name, device.lab.name)
+    logger.debug("--> update device dict")
     master.scheduler.devices.set_dictionary(d_name, device_dict)
 
 
