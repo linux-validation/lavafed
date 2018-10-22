@@ -34,7 +34,6 @@ def api_v0_1_jobs(request):
     data = json.loads(request.body.decode("utf-8"))
     job_id = data["id"]
     job_def = yaml.safe_load(data["definition"])
-    job_name = job_def["job_name"]
     metadata = job_def["metadata"]
 
     # TODO: check the token!
@@ -47,7 +46,7 @@ def api_v0_1_jobs(request):
     )
     version, _ = Version.objects.get_or_create(version=metadata["slave.version"])
     job, _ = Job.objects.get_or_create(
-        device=device, lava=job_id, name=job_name, version=version
+        device=device, lava=job_id, name=metadata["job.name"], version=version
     )
 
     # Save the job health

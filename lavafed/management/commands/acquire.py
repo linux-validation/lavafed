@@ -121,7 +121,6 @@ class Command(BaseCommand):
             "api_token": self.master_cfg["api"]["token"],
             "job_type": "slave",
             "job_visibility": "personal",
-            "job_name": "lava-slave",
             "job_timeout": "2000",  # TODO: configurable
             "timeout": "1800",  # TODO: should be computed
             "slave_public_key": self.lab_cfg["certificates"]["public"],

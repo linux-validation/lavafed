@@ -16,6 +16,7 @@ tags:
 {% endif -%}
 
 metadata:
+    job.name: {{ job_name }}
     job.type: {{ job_type|default("test") }}
     device.name: {{ device_name }}
     device.type: {{ device_type }}
