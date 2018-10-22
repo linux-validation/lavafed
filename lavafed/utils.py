@@ -18,12 +18,16 @@
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
 import contextlib
+import datetime
 import jinja2
+import pytz
 import re
 import requests
 import time
 from urllib.parse import urlparse
 import xmlrpc.client
+
+from django.utils import timezone
 
 from .constants import VERSION_RE
 
@@ -82,6 +86,63 @@ class RequestsTransport(xmlrpc.client.Transport):
         p.feed(response.text)
         p.close()
         return u.close()
+
+
+class Slot:
+    def __init__(self, data):
+        self.every = data["every"]
+        self.starting = data["starting"]
+        self.timezone = data["timezone"]
+        self.duration = data["duration"]
+
+    DAYS = {
+        "monday": 0,
+        "tuesday": 1,
+        "wednesday": 2,
+        "thursday": 3,
+        "friday": 4,
+        "saturday": 5,
+        "sunday": 6,
+    }
+
+    def is_allowed(self):
+        timezone.activate(pytz.timezone(self.timezone))
+        now = timezone.now()
+
+        # Check the current day
+        if self.every.lower() in self.DAYS.keys():
+            weekday = self.DAYS[self.every.lower()]
+            if now.weekday() != weekday:
+                return False
+        elif self.every.lower() == "weekday":
+            if now.weekday() in [5, 6]:
+                return False
+        elif self.every.lower() == "weekend":
+            if now.weekday() not in [5, 6]:
+                return False
+
+        # Check the current time
+        start_hour, start_minute = self.starting.split(":")
+        start = timezone.make_aware(
+            datetime.datetime(
+                year=now.year,
+                month=now.month,
+                day=now.day,
+                hour=int(start_hour),
+                minute=int(start_minute),
+            )
+        )
+        m = (
+            re.compile(r"((?P<hour>\d+)h)*((?P<minute>\d+)m)*")
+            .match(self.duration)
+            .groupdict()
+        )
+        seconds = int(m["hour"]) * 3600 if m["hour"] is not None else 0
+        seconds += int(m["minute"]) * 60 if m["minute"] is not None else 0
+        end = start + datetime.timedelta(seconds=seconds)
+        if start <= now and now <= end:
+            return True
+        return False
 
 
 #########

@@ -33,6 +33,7 @@ from lavafed.utils import (
     build_proxy,
     copy_device,
     render_template,
+    Slot,
     suppress404,
     wait_for_devices,
 )
@@ -178,8 +179,16 @@ class Command(BaseCommand):
         self.lab_version = self.lab.system.version()
         self.logger.info("[INIT] * lab %s", self.lab_version)
 
+        # Check if we are in the allowed time slot
+        slot = Slot(self.lab_cfg["slot"])
+        if not slot.is_allowed():
+            self.logger.info("Not allowed to run now")
+            return
+
         # Start the slave if needed
         docker_version = build_docker_version(self.master_version)
+        self.logger.info(slot.is_now(self.logger))
+        return
         job = self.start_slave(kwargs, docker_version)
 
         # Wait for the slave to be online!

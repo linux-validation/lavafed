@@ -29,6 +29,7 @@ from lavafed.constants import LOG_FORMAT
 from lavafed.models import Device, Job, Lab, Version
 from lavafed.utils import (
     build_proxy,
+    Slot,
     suppress404,
     wait_for_devices,
     build_docker_version,
@@ -125,6 +126,12 @@ class Command(BaseCommand):
         self.lab = build_proxy(self.lab_cfg)
         self.lab_version = self.lab.system.version()
         self.logger.info("[INIT] * lab %s", self.lab_version)
+
+        # Check if we are outside of the allowed time slot
+        slot = Slot(self.lab_cfg["slot"])
+        if slot.is_allowed():
+            self.logger.info("Still in the time slot")
+            return
 
         # Get version and lab objects
         docker_version = build_docker_version(self.master_version)
