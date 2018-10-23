@@ -18,13 +18,10 @@
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
 import contextlib
-import logging
 import pathlib
 import time
-import yaml
 
-from django.core.management.base import BaseCommand
-
+from lavafed.cmdutils import LAVAFedCommand
 from lavafed.constants import LOG_FORMAT
 from lavafed.models import Device, Job, Lab, Version
 from lavafed.utils import (
@@ -36,7 +33,7 @@ from lavafed.utils import (
 )
 
 
-class Command(BaseCommand):
+class Command(LAVAFedCommand):
     help = "release lab device"
 
     def add_arguments(self, parser):
@@ -59,39 +56,6 @@ class Command(BaseCommand):
             type=pathlib.Path,
         )
         parser.add_argument("lab", help="lab name", type=str)
-
-    def load_configuration(self, path):
-        config = None
-        try:
-            config = yaml.safe_load(path.read_text(encoding="utf-8"))
-        except yaml.YAMLError as exc:
-            self.logger.error("invalid configuration")
-            self.logger.exception(exc)
-
-        # TODO: validate the configuration
-        return config
-
-    def setup_logging(self, logger_name, level, log_file, log_format):
-        del logging.root.handlers[:]
-        del logging.root.filters[:]
-        # Create the logger
-        self.logger = logging.getLogger(logger_name)
-        if log_file == "-":
-            handler = logging.StreamHandler()
-        else:
-            handler = logging.handlers.WatchedFileHandler(log_file)
-        handler.setFormatter(logging.Formatter(log_format))
-        self.logger.addHandler(handler)
-
-        # Set log level
-        if level == "ERROR":
-            self.logger.setLevel(logging.ERROR)
-        elif level == "WARN":
-            self.logger.setLevel(logging.WARN)
-        elif level == "INFO":
-            self.logger.setLevel(logging.INFO)
-        else:
-            self.logger.setLevel(logging.DEBUG)
 
     def handle(self, *args, **kwargs):
         # Initialize logging.
