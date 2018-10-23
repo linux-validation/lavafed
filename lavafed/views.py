@@ -49,6 +49,14 @@ def api_v0_1_jobs(request):
         device=device, lava=job_id, name=metadata["job.name"], version=version
     )
 
+    # Save the job type
+    if metadata["job.type"] == "slave":
+        job.type = Job.TYPE_SLAVE
+    elif metadata["job.type"] == "meta":
+        job.type = Job.TYPE_META
+    else:
+        job.type = Job.TYPE_FED
+
     # Save the job health
     job.health = Job.HEALTH_REVERSE[data["health_string"]]
     job.save()
