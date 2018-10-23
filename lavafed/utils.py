@@ -120,6 +120,36 @@ class Slot:
         elif self.every.lower() == "weekend":
             if now.weekday() not in [5, 6]:
                 return False
+        elif self.every.lower() == "day":
+            pass
+
+        # Check the current time
+        start_hour, start_minute = self.starting.split(":")
+        start = timezone.make_aware(
+            datetime.datetime(
+                year=now.year,
+                month=now.month,
+                day=now.day,
+                hour=int(start_hour),
+                minute=int(start_minute),
+            )
+        )
+        m = (
+            re.compile(r"((?P<hour>\d+)h)*((?P<minute>\d+)m)*")
+            .match(self.duration)
+            .groupdict()
+        )
+        seconds = int(m["hour"]) * 3600 if m["hour"] is not None else 0
+        seconds += int(m["minute"]) * 60 if m["minute"] is not None else 0
+        # TODO: remove some minutes from the end to allow some time for canceling jobs
+        end = start + datetime.timedelta(seconds=seconds)
+        if start <= now and now <= end:
+            return True
+        return False
+
+    def remaining_time(self):
+        timezone.activate(pytz.timezone(self.timezone))
+        now = timezone.now()
 
         # Check the current time
         start_hour, start_minute = self.starting.split(":")
@@ -140,9 +170,7 @@ class Slot:
         seconds = int(m["hour"]) * 3600 if m["hour"] is not None else 0
         seconds += int(m["minute"]) * 60 if m["minute"] is not None else 0
         end = start + datetime.timedelta(seconds=seconds)
-        if start <= now and now <= end:
-            return True
-        return False
+        return int(max(0, (end - now).total_seconds()))
 
 
 #########

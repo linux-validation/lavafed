@@ -20,6 +20,8 @@
 import logging
 import yaml
 
+from .utils import Slot
+
 from django.core.management.base import BaseCommand
 
 
@@ -33,6 +35,8 @@ class LAVAFedCommand(BaseCommand):
             self.logger.exception(exc)
 
         # TODO: validate the configuration
+        if "slot" in config:
+            config["slot"] = Slot(config["slot"])
         return config
 
     def setup_logging(self, logger_name, level, log_file, log_format):

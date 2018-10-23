@@ -31,7 +31,6 @@ from lavafed.utils import (
     build_proxy,
     copy_device,
     render_template,
-    Slot,
     suppress404,
     wait_for_devices,
 )
@@ -76,6 +75,7 @@ class Command(LAVAFedCommand):
             return job
 
         self.logger.info("[lab] submit slave")
+        remaining_time = self.lab_cfg["slot"].remaining_time()
         context = {
             "device_type": "docker",
             "docker_version": docker_version,
@@ -87,8 +87,8 @@ class Command(LAVAFedCommand):
             "api_token": self.master_cfg["api"]["token"],
             "job_type": "slave",
             "job_visibility": "personal",
-            "job_timeout": "2000",  # TODO: configurable
-            "timeout": "1800",  # TODO: should be computed
+            "job_timeout": remaining_time,
+            "timeout": max(30, remaining_time - 30),
             "slave_public_key": self.lab_cfg["certificates"]["public"],
             "slave_private_key": self.lab_cfg["certificates"]["private"],
             "master_public_key": self.master_cfg["certificates"]["public"],
@@ -145,14 +145,12 @@ class Command(LAVAFedCommand):
         self.logger.info("[INIT] * lab %s", self.lab_version)
 
         # Check if we are in the allowed time slot
-        slot = Slot(self.lab_cfg["slot"])
-        if not slot.is_allowed():
+        if not self.lab_cfg["slot"].is_allowed():
             self.logger.info("Not allowed to run now")
             return
 
         # Start the slave if needed
         docker_version = build_docker_version(self.master_version)
-        self.logger.info(slot.is_now(self.logger))
         job = self.start_slave(kwargs, docker_version)
 
         # Wait for the slave to be online!
