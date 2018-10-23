@@ -2,4 +2,5 @@ anybadge
 django
 jinja2
 requests
+voluptuous
 pyyaml

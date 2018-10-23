@@ -6,7 +6,7 @@ token: <token>
 
 # Time slot
 slot:
-  every: week
+  every: day
   starting: 01:00
   timezone: UTC
   duration: 3h

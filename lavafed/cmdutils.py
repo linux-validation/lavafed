@@ -20,21 +20,28 @@
 import logging
 import yaml
 
+from .schema import lab_schema, master_schema
 from .utils import Slot
 
 from django.core.management.base import BaseCommand
 
 
 class LAVAFedCommand(BaseCommand):
-    def load_configuration(self, path):
+    def load_configuration(self, path, master=False):
         config = None
         try:
             config = yaml.safe_load(path.read_text(encoding="utf-8"))
         except yaml.YAMLError as exc:
-            self.logger.error("invalid configuration")
             self.logger.exception(exc)
+            return None
 
-        # TODO: validate the configuration
+        schema = master_schema() if master else lab_schema()
+        try:
+            schema(config)
+        except Exception as exc:
+            self.logger.exception(exc)
+            return None
+
         if "slot" in config:
             config["slot"] = Slot(config["slot"])
         return config

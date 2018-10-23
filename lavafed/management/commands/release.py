@@ -66,7 +66,7 @@ class Command(LAVAFedCommand):
         if not master_cfg_path.exists():
             self.logger.error("[INIT] => file does not exist")
             return
-        self.master_cfg = self.load_configuration(master_cfg_path)
+        self.master_cfg = self.load_configuration(master_cfg_path, master=True)
         if self.master_cfg is None:
             self.logger.error("[INIT] => invalid configuration")
             return
