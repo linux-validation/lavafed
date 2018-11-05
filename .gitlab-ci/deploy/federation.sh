@@ -16,7 +16,7 @@ else
   if [ -n "$version" ]
   then
     echo "Stopping the container"
-    docker container stop --time 20 "$LAVAFED_CONTAINER_NAME"
+    docker container stop "$LAVAFED_CONTAINER_NAME"
   fi
 
   cd "$LAVAFED_PATH"
