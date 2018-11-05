@@ -11,7 +11,9 @@ RUN apt-get update -q && \
     apt-get clean
 
 # Create the django project
-RUN mkdir /app
+RUN mkdir /app && \
+    chgrp www-data /app && \
+    chmod 775 /app
 RUN django-admin startproject fedweb /app
 
 # Add lavafed sources
