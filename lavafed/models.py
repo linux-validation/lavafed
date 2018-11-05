@@ -22,8 +22,8 @@ from django.db import models
 
 class Device(models.Model):
     class Meta:
-        unique_together = ("name", "dt", "lab")
-        indexes = [models.Index(fields=["name", "dt", "lab"])]
+        unique_together = ("name", "lab")
+        indexes = [models.Index(fields=["name", "lab"])]
 
     name = models.CharField(blank=False, max_length=200)
     dt = models.ForeignKey("DeviceType")
