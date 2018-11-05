@@ -55,5 +55,5 @@ docker:
   - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
   script:
   - docker build -t lavafed:latest .
-  - '[ "CI_COMMIT_REF_SLUG" != "master" ] && exit 0'
+  - '[ "$CI_COMMIT_REF_SLUG" != "master" ] && exit 0'
   - docker push lavafed:latest
