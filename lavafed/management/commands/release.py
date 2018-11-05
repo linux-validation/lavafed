@@ -54,6 +54,12 @@ class Command(LAVAFedCommand):
             metavar="DIR",
             type=pathlib.Path,
         )
+        parser.add_argument(
+            "--force",
+            default=false,
+            action="store_true",
+            help="acquire even outside of the slot",
+        )
         parser.add_argument("lab", help="lab name", type=str)
 
     def handle(self, *args, **kwargs):
@@ -93,7 +99,9 @@ class Command(LAVAFedCommand):
         # Check if we are outside of the allowed time slot
         if self.lab_cfg["slot"].is_allowed():
             self.logger.info("Still in the time slot")
-            return
+            if not kwargs["force"]:
+                return
+            self.logger.warning("Release anyway")
 
         # Get version and lab objects
         docker_version = build_docker_version(self.master_version)

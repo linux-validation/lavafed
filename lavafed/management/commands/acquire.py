@@ -58,6 +58,12 @@ class Command(LAVAFedCommand):
             metavar="DIR",
             type=pathlib.Path,
         )
+        parser.add_argument(
+            "--force",
+            default=false,
+            action="store_true",
+            help="acquire even outside of the slot",
+        )
         parser.add_argument("lab", help="lab name", type=str)
 
     def start_slave(self, options, docker_version):
@@ -147,7 +153,9 @@ class Command(LAVAFedCommand):
         # Check if we are in the allowed time slot
         if not self.lab_cfg["slot"].is_allowed():
             self.logger.info("Not allowed to run now")
-            return
+            if not kwargs["force"]:
+                return
+            self.logger.warning("Acquire anyway")
 
         # Start the slave if needed
         docker_version = build_docker_version(self.master_version)
