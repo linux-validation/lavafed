@@ -2,6 +2,8 @@
 
 [ -n "$1" ] && exec "$@"
 
+python3 manage.py migrate
+
 export APACHE_CONFDIR=/etc/apache2
 export APACHE_ENVVARS=/etc/apache2/envvars
 exec apache2ctl -DFOREGROUND
