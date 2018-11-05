@@ -121,9 +121,10 @@ class Version(models.Model):
         return set(self.job_set.all().values_list("device__dt", flat=True))
 
     def results(self):
+        jobs = self.job_set
         return {
-            "unknown": self.job_set.filter(health=Job.HEALTH_UNKNOWN).count(),
-            "complete": self.job_set.filter(health=Job.HEALTH_COMPLETE).count(),
-            "incomplete": self.job_set.filter(health=Job.HEALTH_INCOMPLETE).count(),
-            "canceled": self.job_set.filter(health=Job.HEALTH_CANCELED).count(),
+            "unknown": jobs.filter(health=Job.HEALTH_UNKNOWN).count(),
+            "complete": jobs.filter(health=Job.HEALTH_COMPLETE).count(),
+            "incomplete": jobs.filter(health=Job.HEALTH_INCOMPLETE).count(),
+            "canceled": jobs.filter(health=Job.HEALTH_CANCELED).count(),
         }
