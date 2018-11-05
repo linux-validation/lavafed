@@ -183,7 +183,8 @@ def build_docker_version(version):
         # TODO: match tagged versions
         raise Exception("Unable to match version '%s'" % version)
     # TODO: handle more branches
-    return "/master:%s" % match.group(0)
+    data = match.groupdict()
+    return "master-%s-%s-g%s" % (data["tag"], data["commits"], data["hash"])
 
 
 def build_proxy(config):

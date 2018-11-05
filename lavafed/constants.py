@@ -22,7 +22,7 @@ import logging
 
 LOG_FORMAT = "%(asctime)-15s %(levelname)7s %(message)s"
 
-VERSION_RE = r"((?P<tag>\d{4}\.\d+)-(?P<commits>\d+)-g(?P<hash>\w{9}))"
+VERSION_RE = r"((?P<tag>\d{4}\.\d+)\.(?P<commits>\d+)\.g(?P<hash>\w{9}))"
 
 # API urls
 API_JOBS_POST = "/api/v0.1/jobs/"
