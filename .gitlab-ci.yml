@@ -1,6 +1,7 @@
 stages:
 - analyze
 - build
+- deploy
 
 #############
 # Templates #
@@ -51,3 +52,14 @@ sast:
 docker:
   <<: *dind
   stage: build
+
+##########
+# Deploy #
+##########
+federation:
+  <<: *job
+  stage: deploy
+  tags: [deploy]
+  environment:
+    name: federation
+    url: https://federation.lavasoftware.org/

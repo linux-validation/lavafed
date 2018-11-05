@@ -1,0 +1,27 @@
+#!/bin/sh
+
+set -e
+
+if [ "$1" = "setup" ]
+then
+  true
+else
+  set -x
+
+  # Pull the image
+  docker pull "$CI_REGISTRY_IMAGE:latest"
+
+  # Check if the container is running
+  version=$(docker container ls --filter name="$LAVAFED_CONTAINER_NAME" --format "{{.Image}}")
+  if [ -n "$version" ]
+  then
+    echo "Stopping the container"
+    docker container stop --time 20 "$LAVAFED_CONTAINER_NAME"
+  fi
+
+  cd "$LAVAFED_PATH"
+  docker run --name "$LAVAFED_CONTAINER_NAME" --rm -d \
+      -p 9001:80 \
+      -v "/home/lavafed/federation/db.sqlite3:/app/sqlite3" \
+      "$CI_REGISTRY_IMAGE:latest"
+fi
