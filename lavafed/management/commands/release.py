@@ -56,7 +56,7 @@ class Command(LAVAFedCommand):
         )
         parser.add_argument(
             "--force",
-            default=false,
+            default=False,
             action="store_true",
             help="acquire even outside of the slot",
         )
