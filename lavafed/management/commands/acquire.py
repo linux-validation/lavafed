@@ -83,7 +83,7 @@ class Command(LAVAFedCommand):
         self.logger.info("[lab] submit slave")
         remaining_time = self.lab_cfg["slot"].remaining_time()
         context = {
-            "device_type": "docker",
+            "device_type": "lava-slave",
             "docker_version": docker_version,
             "lab_name": options["lab"],
             "device_name": "lava-slave",
