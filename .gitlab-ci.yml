@@ -60,6 +60,9 @@ federation:
   <<: *job
   stage: deploy
   tags: [deploy]
+  only:
+    refs:
+    - master
   environment:
     name: federation
     url: https://federation.lavasoftware.org/
