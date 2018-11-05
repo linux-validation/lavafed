@@ -40,6 +40,7 @@ def lab_schema():
             "url": str,
             "username": str,
             "token": str,
+            "arch": Any("aarch64", "amd64"),
             # TODO: improve starting and duration parsing
             "slot": Schema(
                 {"every": every, "starting": str, "timezone": str, "duration": str}

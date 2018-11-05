@@ -9,7 +9,7 @@
 - deploy:
     to: docker
     os: debian
-    image: hub.lavasoftware.org/lava/lava/lava-dispatcher{{ docker_version }}
+    image: hub.lavasoftware.org/lava/lava/{{ slave_arch }}/lava-dispatcher:{{ docker_version }}
     timeout:
       minutes: 4
 - boot:

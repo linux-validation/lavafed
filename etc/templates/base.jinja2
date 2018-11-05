@@ -16,12 +16,12 @@ tags:
 {% endif -%}
 
 metadata:
-    job.name: {{ job_name }}
-    job.type: {{ job_type|default("test") }}
     device.name: {{ device_name }}
     device.type: {{ device_type }}
+    job.name: {{ job_name }}
+    job.type: {{ job_type|default("test") }}
     lab.name: {{ lab_name }}
-    master.version: {{ master_version }}
+    slave.arch: {{ slave_arch }}
     slave.version: {{ slave_version }}
 
 notify:

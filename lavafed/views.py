@@ -47,7 +47,11 @@ def api_v0_1_jobs(request):
     )
     version, _ = Version.objects.get_or_create(version=metadata["slave.version"])
     job, _ = Job.objects.get_or_create(
-        device=device, lava=job_id, name=metadata["job.name"], version=version
+        device=device,
+        lava=job_id,
+        name=metadata["job.name"],
+        version=version,
+        arch=Job.ARCH_REVERSE[metadata["slave.arch"]],
     )
 
     # Save the job type

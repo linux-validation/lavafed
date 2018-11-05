@@ -38,6 +38,7 @@
           <th>device</th>
           <th>version</th>
           <th>health</th>
+          <th>slave</th>
           <th>type</th>
         </tr>
       </thead>
@@ -54,6 +55,7 @@
           {% else %}
           <td title="{{ job.get_health_display }}"><i class="text-warning far fa-question-circle"></i></td>
           {% endif %}
+          <td>{{ job.get_arch_display }}</td>
           <td>{{ job.get_type_display }}</td>
         </tr>
         {% endfor %}

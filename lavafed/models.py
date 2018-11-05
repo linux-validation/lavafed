@@ -77,6 +77,11 @@ class Job(models.Model):
     version = models.ForeignKey("Version")
     lava = models.IntegerField(blank=False, verbose_name="Lava job id")
 
+    ARCH_AMD64, ARCH_AARCH64 = range(2)
+    ARCH_CHOICES = ((ARCH_AMD64, "amd64"), (ARCH_AARCH64, "aarch64"))
+    ARCH_REVERSE = {"amd64": ARCH_AMD64, "aarch64": ARCH_AARCH64}
+    arch = models.IntegerField(choices=ARCH_CHOICES, default=ARCH_AMD64)
+
     TYPE_FED, TYPE_SLAVE, TYPE_META = range(3)
     TYPE_CHOICES = ((TYPE_FED, "FED"), (TYPE_SLAVE, "SLAVE"), (TYPE_META, "META"))
     type = models.IntegerField(choices=TYPE_CHOICES, default=TYPE_FED)

@@ -3,6 +3,7 @@
 url: https://<hostname>/RPC2/
 username: <username>
 token: <token>
+arch: amd64
 
 # Time slot
 slot:
