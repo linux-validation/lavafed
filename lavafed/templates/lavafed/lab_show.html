@@ -7,7 +7,7 @@
 {% block body %}
 <div class="row">
   <div class="col">
-    <h1>{{ lab.name }}</h1>
+    <h4>Devices</h4>
     <table class="table">
       <thead class="thead-light">
         <tr>
@@ -30,6 +30,42 @@
         {% endfor %}
       </tbody>
     </table>
+    <h4>Jobs {% if jobs.paginator.num_pages > 1 %}(page {{ jobs.number }} / {{jobs.paginator.num_pages }}){% endif %}</h4>
+    <table class="table">
+      <thead class="thead-light">
+        <tr>
+          <th>name</th>
+          <th>device</th>
+          <th>version</th>
+          <th>health</th>
+          <th>type</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in jobs %}
+        <tr>
+          <td>{{ job.name }}</td>
+          <td>{{ job.device.name }}</td>
+          <td>{{ job.version }}</td>
+          {% if job.get_health_display == "Complete" %}
+          <td><i class=" text-success fas fa-check-circle"></i></td>
+          {% elif job.get_health_display == "Incomplete" %}
+          <td><i class="text-danger fas fa-exclamation-circle"></i></td>
+          {% else %}
+          <td title="{{ job.get_health_display }}"><i class="text-warning far fa-question-circle"></i></td>
+          {% endif %}
+          <td>{{ job.get_type_display }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% if jobs.has_previous %}
+    <a href=".?page={{ jobs.previous_page_number }}{% if "per_pages" in request.GET %}&per_pages={{ request.GET.per_pages }}{% endif %}" class="btn btn-info"><i class="fas fa-backward"></i> Previous</a>
+  {% endif %}
+  {% if jobs.has_next %}
+    <a href=".?page={{ jobs.next_page_number }}{% if "per_pages" in request.GET %}&per_pages={{ request.GET.per_pages }}{% endif %}"class="btn btn-info float-right">Next <i class="fas fa-forward"></i></a>
+  {% endif %}
+
   </div>
 </div>
 

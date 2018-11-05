@@ -20,6 +20,7 @@
 import json
 import yaml
 
+from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.csrf import csrf_exempt
@@ -87,7 +88,15 @@ def labs(request):
 
 def lab_show(request, lab):
     lab = get_object_or_404(Lab, name=lab)
-    return render(request, "lavafed/lab_show.html", {"lab": lab})
+    data = Job.objects.filter(device__lab=lab).order_by("pk")
+    paginator = Paginator(data, min(int(request.GET.get("per_pages", 25)), 100))
+    try:
+        jobs = paginator.page(request.GET.get("page"))
+    except PageNotAnInteger:
+        jobs = paginator.page(1)
+    except EmptyPage:
+        jobs = paginator.page(paginator.num_pages)
+    return render(request, "lavafed/lab_show.html", {"lab": lab, "jobs": jobs})
 
 
 def versions(request):
