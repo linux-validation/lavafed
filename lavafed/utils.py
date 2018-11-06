@@ -29,7 +29,7 @@ import xmlrpc.client
 
 from django.utils import timezone
 
-from .constants import VERSION_TAGS_RE, VERSION_RE
+from .constants import CFG_DURATION_RE, CFG_STARTING_RE, VERSION_TAGS_RE, VERSION_RE
 
 
 ###########
@@ -125,21 +125,17 @@ class Slot:
             pass
 
         # Check the current time
-        start_hour, start_minute = self.starting.split(":")
+        m = re.compile(CFG_STARTING_RE).match(self.starting)
         start = timezone.make_aware(
             datetime.datetime(
                 year=now.year,
                 month=now.month,
                 day=now.day,
-                hour=int(start_hour),
-                minute=int(start_minute),
+                hour=int(m["hour"]),
+                minute=int(m["minute"]),
             )
         )
-        m = (
-            re.compile(r"((?P<hour>\d+)h)*((?P<minute>\d+)m)*")
-            .match(self.duration)
-            .groupdict()
-        )
+        m = re.compile(CFG_DURATION_RE).match(self.duration).groupdict()
         seconds = int(m["hour"]) * 3600 if m["hour"] is not None else 0
         seconds += int(m["minute"]) * 60 if m["minute"] is not None else 0
         # TODO: remove some minutes from the end to allow some time for canceling jobs

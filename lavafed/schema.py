@@ -17,8 +17,9 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
+from voluptuous import Any, Match, MultipleInvalid, Required, Schema
 
-from voluptuous import Any, MultipleInvalid, Required, Schema
+from .constants import CFG_DURATION_RE, CFG_STARTING_RE
 
 
 def lab_schema():
@@ -45,9 +46,9 @@ def lab_schema():
             Required("slot"): Schema(
                 {
                     Required("every"): every,
-                    Required("starting"): str,
+                    Required("starting"): Match(CFG_STARTING_RE),
                     Required("timezone"): str,
-                    Required("duration"): str,
+                    Required("duration"): Match(CFG_DURATION_RE),
                 }
             ),
             Required("certificates"): Schema(
