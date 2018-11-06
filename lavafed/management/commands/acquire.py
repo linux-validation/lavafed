@@ -83,23 +83,19 @@ class Command(LAVAFedCommand):
         self.logger.info("[lab] submit slave")
         remaining_time = self.lab_cfg["slot"].remaining_time()
         context = {
-            "device_type": "lava-slave",
-            "docker_version": docker_version,
-            "lab_name": options["lab"],
-            "device_name": "lava-slave",
-            "slave_version": version.version,
             "api_url": self.master_cfg["api"]["url"],
             "api_token": self.master_cfg["api"]["token"],
-            "job_type": "slave",
-            "job_visibility": "personal",
+            "docker_version": docker_version,
             "job_timeout": remaining_time,
-            "timeout": max(30, remaining_time - 30),
+            "lab_name": options["lab"],
+            "logs_url": self.master_cfg["logs"],
+            "master_public_key": self.master_cfg["certificates"]["public"],
+            "master_url": self.master_cfg["master"],
             "slave_arch": self.lab_cfg["arch"],
             "slave_public_key": self.lab_cfg["certificates"]["public"],
             "slave_private_key": self.lab_cfg["certificates"]["private"],
-            "master_public_key": self.master_cfg["certificates"]["public"],
-            "master_url": self.master_cfg["master"],
-            "logs_url": self.master_cfg["logs"],
+            "slave_version": version.version,
+            "timeout": max(30, remaining_time - 30),
         }
         job_def = render_template(
             options["config"] / "labs" / options["lab"] / "jobs" / "lava-slave.jinja2",
