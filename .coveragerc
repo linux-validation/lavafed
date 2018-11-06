@@ -1,9 +1,11 @@
 [run]
 source =
     lavafed
+    lavafed/management/commands
 
 omit =
     */tests/*
+    */migrations/*
 
 [report]
 precision = 2
