@@ -1,0 +1,12 @@
+[run]
+source =
+    lavafed
+
+omit =
+    */tests/*
+
+[report]
+precision = 2
+
+[html]
+title = lavafed coverage report
