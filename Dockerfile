@@ -7,7 +7,7 @@ ENV DEBIAN_FRONTEND noninteractive
 
 # Install dependencies
 RUN apt-get update -q && \
-    apt-get install --no-install-recommends --yes apache2 libapache2-mod-wsgi-py3 libjs-jquery python3 python3-django python3-yaml && \
+    apt-get install --no-install-recommends --yes apache2 libapache2-mod-wsgi-py3 libjs-jquery python3 python3-django python3-jinja2 python3-requests python3-tz python3-voluptuous python3-yaml && \
     apt-get clean
 
 # Create the django project
