@@ -48,12 +48,12 @@ debian-9:
 black:
   <<: *job
   stage: analyze
-  image: hub.lavasoftware.org/lava/ci-images/codestyle
+  image: hub.lavasoftware.org/lava/ci-images/amd64/codestyle
 
 codestyle:
   <<: *job
   stage: analyze
-  image: hub.lavasoftware.org/lava/ci-images/codestyle
+  image: hub.lavasoftware.org/lava/ci-images/amd64/codestyle
 
 sast:
   <<: *dind
