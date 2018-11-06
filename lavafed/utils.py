@@ -125,7 +125,7 @@ class Slot:
             pass
 
         # Check the current time
-        m = re.compile(CFG_STARTING_RE).match(self.starting)
+        m = re.compile(CFG_STARTING_RE).match(self.starting).groupdict()
         start = timezone.make_aware(
             datetime.datetime(
                 year=now.year,
