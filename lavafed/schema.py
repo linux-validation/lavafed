@@ -18,7 +18,7 @@
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
 
-from voluptuous import Any, MultipleInvalid, Schema
+from voluptuous import Any, MultipleInvalid, Required, Schema
 
 
 def lab_schema():
@@ -37,17 +37,24 @@ def lab_schema():
 
     return Schema(
         {
-            "url": str,
-            "username": str,
-            "token": str,
-            "arch": Any("aarch64", "amd64"),
+            Required("url"): str,
+            Required("username"): str,
+            Required("token"): str,
+            Required("arch"): Any("aarch64", "amd64"),
             # TODO: improve starting and duration parsing
-            "slot": Schema(
-                {"every": every, "starting": str, "timezone": str, "duration": str}
+            Required("slot"): Schema(
+                {
+                    Required("every"): every,
+                    Required("starting"): str,
+                    Required("timezone"): str,
+                    Required("duration"): str,
+                }
             ),
-            "certificates": Schema({"public": str, "private": str}),
+            Required("certificates"): Schema(
+                {Required("public"): str, Required("private"): str}
+            ),
             "dispatcher": dict,
-            "devices": Schema([str]),
+            Required("devices"): Schema([str]),
         }
     )
 
@@ -55,13 +62,13 @@ def lab_schema():
 def master_schema():
     return Schema(
         {
-            "base_url": str,
-            "url": str,
-            "username": str,
-            "token": str,
-            "master": str,
-            "logs": str,
-            "certificates": Schema({"public": str}),
-            "api": Schema({"url": str, "token": str}),
+            Required("base_url"): str,
+            Required("url"): str,
+            Required("username"): str,
+            Required("token"): str,
+            Required("master"): str,
+            Required("logs"): str,
+            Required("certificates"): Schema({Required("public"): str}),
+            Required("api"): Schema({Required("url"): str, Required("token"): str}),
         }
     )
