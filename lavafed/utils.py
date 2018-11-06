@@ -110,6 +110,7 @@ class Slot:
         now = timezone.now()
 
         # Check the current day
+        # FIXME: this won't work if duration span other two days
         if self.every.lower() in self.DAYS.keys():
             weekday = self.DAYS[self.every.lower()]
             if now.weekday() != weekday:
