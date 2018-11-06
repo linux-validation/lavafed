@@ -17,7 +17,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
-from voluptuous import Any, Match, MultipleInvalid, Required, Schema
+from voluptuous import Any, Match, MultipleInvalid, Required, Schema, Url
 
 from .constants import CFG_DURATION_RE, CFG_STARTING_RE
 
@@ -38,7 +38,7 @@ def lab_schema():
 
     return Schema(
         {
-            Required("url"): str,
+            Required("url"): Url(),
             Required("username"): str,
             Required("token"): str,
             Required("arch"): Any("aarch64", "amd64"),
@@ -63,13 +63,13 @@ def lab_schema():
 def master_schema():
     return Schema(
         {
-            Required("base_url"): str,
-            Required("url"): str,
+            Required("base_url"): Url(),
+            Required("url"): Url(),
             Required("username"): str,
             Required("token"): str,
-            Required("master"): str,
-            Required("logs"): str,
+            Required("master"): Url(),
+            Required("logs"): Url(),
             Required("certificates"): Schema({Required("public"): str}),
-            Required("api"): Schema({Required("url"): str, Required("token"): str}),
+            Required("api"): Schema({Required("url"): Url(), Required("token"): str}),
         }
     )
