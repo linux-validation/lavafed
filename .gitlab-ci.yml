@@ -1,4 +1,5 @@
 stages:
+- test
 - analyze
 - build
 - deploy
@@ -25,6 +26,21 @@ stages:
     DOCKER_DRIVER: overlay2
   services:
     - docker:stable-dind
+
+########
+# Test #
+########
+debian-9:
+  <<: *job
+  image: debian:stretch-backports
+  stage: test
+  coverage: '/^TOTAL.+ (\d+\.\d+)%$/'
+  artifacts:
+    paths:
+    - htmlcov
+    reports:
+      junit:
+      - lavafed.xml
 
 ###########
 # Analyze #

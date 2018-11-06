@@ -227,7 +227,10 @@ def copy_device(device, master, lab, logger):
 
 
 def render_template(f_template, base_dir, **kwargs):
-    env = jinja2.Environment(loader=jinja2.FileSystemLoader([str(base_dir)]))
+    env = jinja2.Environment(
+        loader=jinja2.FileSystemLoader([str(base_dir)]),
+        undefined=jinja2.StrictUndefined,
+    )
     data = f_template.read_text(encoding="utf-8")
     template = env.from_string(data)
     return template.render(**kwargs)
