@@ -29,7 +29,7 @@ import xmlrpc.client
 
 from django.utils import timezone
 
-from .constants import VERSION_RE
+from .constants import VERSION_TAGS_RE, VERSION_RE
 
 
 ###########
@@ -178,14 +178,16 @@ class Slot:
 # Helpers
 #########
 def build_docker_version(version):
-    pattern = re.compile(VERSION_RE)
-    match = pattern.match(version)
-    if match is None:
-        # TODO: match tagged versions
-        raise Exception("Unable to match version '%s'" % version)
-    # TODO: handle more branches
-    data = match.groupdict()
-    return "master-%s-%s-g%s" % (data["tag"], data["commits"], data["hash"])
+    match = re.compile(VERSION_RE).match(version)
+    if match is not None:
+        data = match.groupdict()
+        return "master-%s-%s-g%s" % (data["tag"], data["commits"], data["hash"])
+
+    match = re.compile(VERSION_TAGS_RE).match(version)
+    if match is not None:
+        data = match.groupdict()
+        return match.groupdict()["tag"]
+    raise Exception("Unable to match version '%s'" % version)
 
 
 def build_proxy(config):
