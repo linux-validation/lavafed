@@ -177,11 +177,11 @@ def test_remaining_time(monkeypatch):
 def test_build_docker_version():
     assert (
         build_docker_version("2018.10.42.g8e7c50edb+stretch")
-        == "master-2018.10-42-g8e7c50edb"
+        == "2018.10.42.g8e7c50edb-master"
     )
     assert (
         build_docker_version("2018.10.42.g8e7c50edb+buster")
-        == "master-2018.10-42-g8e7c50edb"
+        == "2018.10.42.g8e7c50edb-master"
     )
     assert build_docker_version("2018.10+stretch") == "2018.10"
     assert build_docker_version("2018.10+buster") == "2018.10"
