@@ -1,0 +1,207 @@
+# -*- coding: utf-8 -*-
+# vim: set ts=4
+
+# Copyright 2018 Rémi Duraffort
+# This file is part of lavafed.
+#
+# lavafed is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# lavafed is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with lavafed.  If not, see <http://www.gnu.org/licenses/>
+
+import os
+import pathlib
+import time
+import xmlrpc.client
+
+from django.core.management import call_command
+import pytest
+
+from lavafed import utils
+
+
+BASE_DIR = pathlib.Path(__file__).parent.parent.parent.absolute()
+TEMPLATE_DIR = BASE_DIR / "etc" / "templates"
+
+
+class RecordingProxyFactory:
+    def __new__(self):
+        class RecordingProxy:
+            master = None
+            lab = None
+
+            def __init__(self, uri, allow_none, transport):
+                if (
+                    uri
+                    == "https://lava_master_user:lava_master_token@federation.lavasoftware.org/lava/RPC2/"
+                ):
+                    self.data = self.master
+                elif uri == "https://lava_lab_user:lava_lab_token@lava.test/RPC2":
+                    self.data = self.lab
+                else:
+                    assert 0
+                self.request = []
+
+            def __del__(self):
+                assert self.request == []
+
+            def __call__(self, *args):
+                request = ".".join(self.request)
+                self.request = []
+                data = self.data.pop(0)
+                assert request == data["request"]  # nosec
+                if data.get("approx", False):
+                    for a, b in zip(data["args"], args):
+                        assert a in b  # nosec
+                else:
+                    assert args == data["args"]  # nosec
+                return data["ret"]
+
+            def __getattr__(self, attr):
+                self.request.append(attr)
+                return self
+
+        return RecordingProxy
+
+
+@pytest.fixture
+def setup(monkeypatch, tmpdir):
+    data = """base_url: https://federation.lavasoftware.org/lava/
+url: https://federation.lavasoftware.org/lava/RPC2/
+username: lava_master_user
+token: lava_master_token
+master: tcp://federation.lavasoftware.org:6556
+logs: tcp://federation.lavasoftware.org:6555
+certificates:
+  public: "pub-cert"
+api:
+  url: https://federation.lavasoftware.org/api/v0.1/jobs/
+  token: api_token
+"""
+    (tmpdir / "master.yaml").write_text(data, encoding="utf-8")
+
+    data = """url: https://lava.test/RPC2
+username: lava_lab_user
+token: lava_lab_token
+arch: amd64
+slot:
+  every: day
+  starting: 01:00
+  timezone: UTC
+  duration: 3h
+certificates:
+  private: "lab_priv_cert"
+  public: "lab_pub_cert"
+devices:
+- device-01
+- device-02
+"""
+    tmpdir.mkdir("labs")
+    (tmpdir / "labs").mkdir("lava.test")
+    (tmpdir / "labs" / "lava.test" / "config.yaml").write_text(data, encoding="utf-8")
+    (tmpdir / "labs" / "lava.test").mkdir("jobs")
+    data = '{% extends "lava-slave.jinja2" %}'
+    (tmpdir / "labs" / "lava.test" / "jobs" / "lava-slave.jinja2").write_text(
+        data, encoding="utf-8"
+    )
+    os.symlink(str(TEMPLATE_DIR), str(tmpdir / "templates"))
+    monkeypatch.setattr(xmlrpc.client, "ServerProxy", RecordingProxyFactory())
+
+
+def test_acquire(db, setup, tmpdir, monkeypatch):
+    monkeypatch.setattr(time, "sleep", lambda duration: None)
+    monkeypatch.setattr(utils.Slot, "is_allowed", lambda self: True)
+
+    # This should be tested in another test
+    def fake_copy_device(device, master, lab, log):
+        assert device.name == "device-01"
+        assert device.dt.name == "dt-01"
+
+    monkeypatch.setattr(utils, "copy_device", fake_copy_device)
+
+    # This should be tested in another test
+    def fake_wait_for_devices(proxy, log, devices, b):
+        assert b == False
+        assert len(devices) == 1
+        assert devices[0].name == "device-01"
+        yield devices[0]
+
+    monkeypatch.setattr(utils, "wait_for_devices", fake_wait_for_devices)
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "master",
+        [
+            {"request": "system.version", "args": (), "ret": "2018.10.0032.g0f7a7ec8f"},
+            {
+                "request": "scheduler.workers.show",
+                "args": ("lava.test",),
+                "ret": {"state": "Offline"},
+            },
+            {
+                "request": "scheduler.workers.show",
+                "args": ("lava.test",),
+                "ret": {"state": "Online"},
+            },
+            {
+                "request": "scheduler.devices.show",
+                "args": ("device-01@lava.test",),
+                "ret": {"health": "Maintenance"},
+            },
+            {
+                "request": "scheduler.devices.update",
+                "args": (
+                    "device-01@lava.test",
+                    None,
+                    None,
+                    None,
+                    None,
+                    "UNKNOWN",
+                    None,
+                ),
+                "ret": None,
+            },
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "lab",
+        [
+            {"request": "system.version", "args": (), "ret": "2018.10.0032.g0f7a7ec8f"},
+            {
+                "request": "scheduler.jobs.submit",
+                "args": ('job_name: "[lavafed 2018.10.0032.g0f7a7ec8f',),
+                "ret": 1,
+                "approx": True,
+            },
+            {
+                "request": "scheduler.jobs.show",
+                "args": (1,),
+                "ret": {"state": "Running"},
+            },
+            {
+                "request": "scheduler.devices.show",
+                "args": ("device-01",),
+                "ret": {"health": "Good", "device_type": "dt-01"},
+            },
+            {
+                "request": "scheduler.devices.update",
+                "args": ("device-01", None, None, None, None, "MAINTENANCE", None),
+                "ret": None,
+            },
+            {
+                "request": "scheduler.devices.show",
+                "args": ("device-02",),
+                "ret": {"health": "Maintenance"},
+            },
+        ],
+    )
+    # TODO: check the logs
+    call_command("acquire", "lava.test", "--config", tmpdir)
