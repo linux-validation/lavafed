@@ -30,9 +30,9 @@ stages:
 ########
 # Test #
 ########
-debian-9:
+debian-10:
   <<: *job
-  image: debian:stretch-backports
+  image: debian:buster
   stage: test
   coverage: '/^TOTAL.+ (\d+\.\d+)%$/'
   artifacts:
