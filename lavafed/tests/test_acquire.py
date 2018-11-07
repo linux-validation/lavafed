@@ -17,6 +17,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
+import logging
 import os
 import pathlib
 import time
@@ -25,7 +26,7 @@ import xmlrpc.client
 from django.core.management import call_command
 import pytest
 
-from lavafed import utils
+from lavafed import constants, utils
 
 
 BASE_DIR = pathlib.Path(__file__).parent.parent.parent.absolute()
@@ -116,9 +117,11 @@ devices:
     monkeypatch.setattr(xmlrpc.client, "ServerProxy", RecordingProxyFactory())
 
 
-def test_acquire(db, setup, tmpdir, monkeypatch):
+def test_acquire(capsys, db, monkeypatch, setup, tmpdir):
     monkeypatch.setattr(time, "sleep", lambda duration: None)
     monkeypatch.setattr(utils.Slot, "is_allowed", lambda self: True)
+
+    monkeypatch.setattr(constants, "LOG_FORMAT", "%(levelname)7s %(message)s")
 
     # This should be tested in another test
     def fake_copy_device(device, master, lab, log):
@@ -129,7 +132,7 @@ def test_acquire(db, setup, tmpdir, monkeypatch):
 
     # This should be tested in another test
     def fake_wait_for_devices(proxy, log, devices, b):
-        assert b == False
+        assert b is False
         assert len(devices) == 1
         assert devices[0].name == "device-01"
         yield devices[0]
@@ -205,3 +208,26 @@ def test_acquire(db, setup, tmpdir, monkeypatch):
     )
     # TODO: check the logs
     call_command("acquire", "lava.test", "--config", tmpdir)
+    out = capsys.readouterr()[1].split("\n")
+    assert out[0] == "   INFO [INIT] Loading config '%s'" % tmpdir
+    assert (
+        "\n".join(out[1:])
+        == """  DEBUG [INIT] * master.yaml
+  DEBUG [INIT] * labs/lava.test/config.yaml
+   INFO [INIT] Start xmlrpc proxies
+   INFO [INIT] * master 2018.10.0032.g0f7a7ec8f
+   INFO [INIT] * lab 2018.10.0032.g0f7a7ec8f
+   INFO [lab] submit slave
+  DEBUG -> id: 1
+   INFO [lab] maintenance:
+   INFO - device-01
+   INFO - device-02
+WARNING --> health is not good, skip (Maintenance)
+   INFO [master] add in maintenance:
+   INFO - device-01
+   INFO [master] submit:
+   INFO - device-01
+   INFO [lab] waiting for jobs to end:
+   INFO --> [master] acquire 'device-01@lava.test'
+"""
+    )
