@@ -10,5 +10,5 @@ then
   django-admin startproject fed .
 else
   set -x
-  py.test-3 -v --ds fed.settings --cov lavafed --cov-report html --cov-report term --junitxml=lavafed.xml lavafed lavafed/tests
+  pytest-3 -v --ds fed.settings --cov lavafed --cov-report html --cov-report term --junitxml=lavafed.xml lavafed lavafed/tests
 fi
