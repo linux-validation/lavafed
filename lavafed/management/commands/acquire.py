@@ -59,10 +59,10 @@ class Command(LAVAFedCommand):
             type=pathlib.Path,
         )
         parser.add_argument(
-            "--force",
+            "--resubmit-slave",
             default=False,
             action="store_true",
-            help="acquire even outside of the slot",
+            help="resubmit slave job (if needed)",
         )
         parser.add_argument("lab", help="lab name", type=str)
 
@@ -78,7 +78,10 @@ class Command(LAVAFedCommand):
             )
             self.logger.info("[lab] slave already submitted")
             self.logger.debug("-> id: %s", job.lava)
-            return job
+            if not options["resubmit_slave"]:
+                return job
+            self.logger.warning("-> resubmit")
+            job.delete()
 
         self.logger.info("[lab] submit slave")
         remaining_time = self.lab_cfg["slot"].remaining_time()
@@ -149,9 +152,7 @@ class Command(LAVAFedCommand):
         # Check if we are in the allowed time slot
         if not self.lab_cfg["slot"].is_allowed():
             self.logger.info("Not allowed to run now")
-            if not kwargs["force"]:
-                return
-            self.logger.warning("Acquire anyway")
+            return
 
         # Start the slave if needed
         docker_version = build_docker_version(self.master_version)
