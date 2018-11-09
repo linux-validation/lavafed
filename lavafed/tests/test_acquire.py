@@ -113,6 +113,11 @@ devices:
     (tmpdir / "labs" / "lava.test" / "jobs" / "lava-slave.jinja2").write_text(
         data, encoding="utf-8"
     )
+    (tmpdir / "labs" / "lava.test" / "jobs").mkdir("device-01")
+    data = '{% extends "qemu.jinja2" %}'
+    (tmpdir / "labs" / "lava.test" / "jobs" / "device-01" / "hc.jinja2").write_text(
+        data, encoding="utf-8"
+    )
     os.symlink(str(TEMPLATE_DIR), str(tmpdir / "templates"))
     monkeypatch.setattr(xmlrpc.client, "ServerProxy", RecordingProxyFactory())
 
@@ -151,6 +156,12 @@ def test_acquire(caplog, db, monkeypatch, setup, tmpdir):
                 "request": "scheduler.workers.show",
                 "args": ("lava.test",),
                 "ret": {"state": "Online"},
+            },
+            {
+                "request": "scheduler.jobs.submit",
+                "args": 'device_type: qemu\njob_name: "[lavafed 2018.10.0032.g0f7a7ec8f-master] qemu - health-check"',
+                "ret": 42,
+                "approx": True,
             },
             {
                 "request": "scheduler.devices.show",
@@ -223,6 +234,8 @@ def test_acquire(caplog, db, monkeypatch, setup, tmpdir):
         ("lavafed", 20, "- device-01"),
         ("lavafed", 20, "[master] submit:"),
         ("lavafed", 20, "- device-01"),
+        ("lavafed", 20, "--> hc.jinja2"),
+        ("lavafed", 10, "---> 42"),
         ("lavafed", 20, "[lab] waiting for jobs to end:"),
         ("lavafed", 20, "--> [master] acquire 'device-01@lava.test'"),
     ]
