@@ -120,8 +120,7 @@ devices:
 def test_acquire(caplog, db, monkeypatch, setup, tmpdir):
     monkeypatch.setattr(time, "sleep", lambda duration: None)
     monkeypatch.setattr(utils.Slot, "is_allowed", lambda self: True)
-
-    monkeypatch.setattr(constants, "LOG_FORMAT", "%(levelname)7s %(message)s")
+    caplog.set_level(logging.DEBUG)
 
     # This should be tested in another test
     def fake_copy_device(device, master, lab, log):
@@ -226,4 +225,93 @@ def test_acquire(caplog, db, monkeypatch, setup, tmpdir):
         ("lavafed", 20, "- device-01"),
         ("lavafed", 20, "[lab] waiting for jobs to end:"),
         ("lavafed", 20, "--> [master] acquire 'device-01@lava.test'"),
+    ]
+
+
+def test_acquire_missing_master_cfg(caplog, db, monkeypatch, setup, tmpdir):
+    monkeypatch.setattr(time, "sleep", lambda duration: None)
+    monkeypatch.setattr(utils.Slot, "is_allowed", lambda self: True)
+    caplog.set_level(logging.DEBUG)
+
+    (tmpdir / "master.yaml").remove()
+    call_command("acquire", "lava.test", "--config", tmpdir)
+    assert caplog.record_tuples == [
+        ("lavafed", 20, "[INIT] Loading config '%s'" % tmpdir),
+        ("lavafed", 10, "[INIT] * master.yaml"),
+        ("lavafed", 40, "[INIT] => file does not exist"),
+    ]
+
+
+def test_acquire_invalid_master_cfg(caplog, db, monkeypatch, setup, tmpdir):
+    monkeypatch.setattr(time, "sleep", lambda duration: None)
+    monkeypatch.setattr(utils.Slot, "is_allowed", lambda self: True)
+    caplog.set_level(logging.DEBUG)
+
+    (tmpdir / "master.yaml").write_text("", encoding="utf-8")
+    call_command("acquire", "lava.test", "--config", tmpdir)
+    assert caplog.record_tuples == [
+        ("lavafed", 20, "[INIT] Loading config '%s'" % tmpdir),
+        ("lavafed", 10, "[INIT] * master.yaml"),
+        ("lavafed", 40, "expected a dictionary"),
+        ("lavafed", 40, "[INIT] => invalid configuration"),
+    ]
+
+
+def test_acquire_missing_lab_cfg(caplog, db, monkeypatch, setup, tmpdir):
+    monkeypatch.setattr(time, "sleep", lambda duration: None)
+    monkeypatch.setattr(utils.Slot, "is_allowed", lambda self: True)
+    caplog.set_level(logging.DEBUG)
+
+    (tmpdir / "labs" / "lava.test" / "config.yaml").remove()
+    call_command("acquire", "lava.test", "--config", tmpdir)
+    assert caplog.record_tuples == [
+        ("lavafed", 20, "[INIT] Loading config '%s'" % tmpdir),
+        ("lavafed", 10, "[INIT] * master.yaml"),
+        ("lavafed", 10, "[INIT] * labs/lava.test/config.yaml"),
+        ("lavafed", 40, "[INIT] => file does not exist"),
+    ]
+
+
+def test_acquire_invalid_lab_cfg(caplog, db, monkeypatch, setup, tmpdir):
+    monkeypatch.setattr(time, "sleep", lambda duration: None)
+    monkeypatch.setattr(utils.Slot, "is_allowed", lambda self: True)
+    caplog.set_level(logging.DEBUG)
+
+    (tmpdir / "labs" / "lava.test" / "config.yaml").write_text("", encoding="utf-8")
+    call_command("acquire", "lava.test", "--config", tmpdir)
+    assert caplog.record_tuples == [
+        ("lavafed", 20, "[INIT] Loading config '%s'" % tmpdir),
+        ("lavafed", 10, "[INIT] * master.yaml"),
+        ("lavafed", 10, "[INIT] * labs/lava.test/config.yaml"),
+        ("lavafed", 40, "expected a dictionary"),
+        ("lavafed", 40, "[INIT] => invalid configuration"),
+    ]
+
+
+def test_acquire_not_in_slot(caplog, db, monkeypatch, setup, tmpdir):
+    monkeypatch.setattr(time, "sleep", lambda duration: None)
+    monkeypatch.setattr(utils.Slot, "is_allowed", lambda self: False)
+    caplog.set_level(logging.DEBUG)
+
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "master",
+        [{"request": "system.version", "args": (), "ret": "2018.10.0032.g0f7a7ec8f"}],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "lab",
+        [{"request": "system.version", "args": (), "ret": "2018.10.0032.g0f7a7ec8f"}],
+    )
+
+    call_command("acquire", "lava.test", "--config", tmpdir)
+    print(caplog.record_tuples)
+    assert caplog.record_tuples == [
+        ("lavafed", 20, "[INIT] Loading config '%s'" % tmpdir),
+        ("lavafed", 10, "[INIT] * master.yaml"),
+        ("lavafed", 10, "[INIT] * labs/lava.test/config.yaml"),
+        ("lavafed", 20, "[INIT] Start xmlrpc proxies"),
+        ("lavafed", 20, "[INIT] * master 2018.10.0032.g0f7a7ec8f"),
+        ("lavafed", 20, "[INIT] * lab 2018.10.0032.g0f7a7ec8f"),
+        ("lavafed", 20, "Not allowed to run now"),
     ]
