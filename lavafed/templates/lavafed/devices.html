@@ -7,7 +7,7 @@
 {% block body %}
 <div class="row">
   <div class="col">
-    <h1>Devices</h1>
+    <h4>Devices</h4>
     <table class="table">
       <thead class="thead-light">
         <tr>
@@ -21,8 +21,8 @@
         {% for device in devices %}
         <tr>
           <td>{{ device.name }}</td>
-          <td>{{ device.dt.name }}</td>
-          <td>{{ device.lab.name }}</td>
+          <td><a href="{% url "device_types.show" device.dt.name %}">{{ device.dt.name }}</a></td>
+          <td><a href="{% url "labs.show" device.lab.name %}">{{ device.lab.name }}</a></td>
           {% if device.acquired %}
           <td><i class="text-success far fa-check-circle"></i></dt>
           {% else %}
@@ -32,6 +32,32 @@
         {% endfor %}
       </tbody>
     </table>
+    <h4>Slaves</h4>
+    <table class="table">
+      <thead class="thead-light">
+        <tr>
+          <th>name</th>
+          <th>type</th>
+          <th>lab</th>
+          <th>acquired</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for device in lava_slaves %}
+        <tr>
+          <td>{{ device.name }}</td>
+          <td><a href="{% url "device_types.show" device.dt.name %}">{{ device.dt.name }}</a></td>
+          <td><a href="{% url "labs.show" device.lab.name %}">{{ device.lab.name }}</a></td>
+          {% if device.acquired %}
+          <td><i class="text-success far fa-check-circle"></i></dt>
+          {% else %}
+          <td><i class="text-danger far fa-circle"></i></dt>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
   </div>
 </div>
 

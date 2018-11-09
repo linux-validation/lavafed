@@ -18,7 +18,7 @@
       <tbody>
         {% for dt in dts %}
         <tr>
-          <td>{{ dt.name }}</td>
+          <td><a href="{% url "device_types.show" dt.name %}">{{ dt.name }}</a></td>
           <td>{{ dt.device_set.count }}</td>
         </tr>
         {% endfor %}

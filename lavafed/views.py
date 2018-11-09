@@ -76,13 +76,28 @@ def home(request):
 
 
 def devices(request):
-    devices = Device.objects.all().order_by("name", "lab__name")
-    return render(request, "lavafed/devices.html", {"devices": devices})
+    q = Device.objects.all().order_by("name", "lab__name")
+    devices = q.exclude(dt__name="lava-slave")
+    lava_slaves = q.filter(dt__name="lava-slave")
+    return render(
+        request,
+        "lavafed/devices.html",
+        {"devices": devices, "lava_slaves": lava_slaves},
+    )
 
 
 def device_types(request):
     dts = DeviceType.objects.all().order_by("name")
     return render(request, "lavafed/device_types.html", {"dts": dts})
+
+
+def device_type_show(request, name):
+    dt = get_object_or_404(DeviceType, name=name)
+    return render(
+        request,
+        "lavafed/device_type_show.html",
+        {"dt": dt, "devices": dt.device_set.order_by("name", "lab__name")},
+    )
 
 
 def labs(request):
