@@ -93,10 +93,23 @@ def device_types(request):
 
 def device_type_show(request, name):
     dt = get_object_or_404(DeviceType, name=name)
+    data = Job.objects.filter(device__dt=dt).order_by("-version__version")
+    paginator = Paginator(data, min(int(request.GET.get("per_pages", 25)), 100))
+    try:
+        jobs = paginator.page(request.GET.get("page"))
+    except PageNotAnInteger:
+        jobs = paginator.page(1)
+    except EmptyPage:
+        jobs = paginator.page(paginator.num_pages)
+
     return render(
         request,
         "lavafed/device_type_show.html",
-        {"dt": dt, "devices": dt.device_set.order_by("name", "lab__name")},
+        {
+            "dt": dt,
+            "devices": dt.device_set.order_by("name", "lab__name"),
+            "jobs": jobs,
+        },
     )
 
 
@@ -107,7 +120,7 @@ def labs(request):
 
 def lab_show(request, lab):
     lab = get_object_or_404(Lab, name=lab)
-    data = Job.objects.filter(device__lab=lab).order_by("pk")
+    data = Job.objects.filter(device__lab=lab).order_by("-version__version")
     paginator = Paginator(data, min(int(request.GET.get("per_pages", 25)), 100))
     try:
         jobs = paginator.page(request.GET.get("page"))
