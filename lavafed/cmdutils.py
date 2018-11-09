@@ -47,8 +47,6 @@ class LAVAFedCommand(BaseCommand):
         return config
 
     def setup_logging(self, logger_name, level, log_file, log_format):
-        del logging.root.handlers[:]
-        del logging.root.filters[:]
         # Create the logger
         self.logger = logging.getLogger(logger_name)
         if log_file == "-":
