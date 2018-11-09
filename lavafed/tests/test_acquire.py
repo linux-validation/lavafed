@@ -117,7 +117,7 @@ devices:
     monkeypatch.setattr(xmlrpc.client, "ServerProxy", RecordingProxyFactory())
 
 
-def test_acquire(capsys, db, monkeypatch, setup, tmpdir):
+def test_acquire(caplog, db, monkeypatch, setup, tmpdir):
     monkeypatch.setattr(time, "sleep", lambda duration: None)
     monkeypatch.setattr(utils.Slot, "is_allowed", lambda self: True)
 
@@ -206,28 +206,24 @@ def test_acquire(capsys, db, monkeypatch, setup, tmpdir):
             },
         ],
     )
-    # TODO: check the logs
     call_command("acquire", "lava.test", "--config", tmpdir)
-    out = capsys.readouterr()[1].split("\n")
-    assert out[0] == "   INFO [INIT] Loading config '%s'" % tmpdir
-    assert (
-        "\n".join(out[1:])
-        == """  DEBUG [INIT] * master.yaml
-  DEBUG [INIT] * labs/lava.test/config.yaml
-   INFO [INIT] Start xmlrpc proxies
-   INFO [INIT] * master 2018.10.0032.g0f7a7ec8f
-   INFO [INIT] * lab 2018.10.0032.g0f7a7ec8f
-   INFO [lab] submit slave
-  DEBUG -> id: 1
-   INFO [lab] maintenance:
-   INFO - device-01
-   INFO - device-02
-WARNING --> health is not good, skip (Maintenance)
-   INFO [master] add in maintenance:
-   INFO - device-01
-   INFO [master] submit:
-   INFO - device-01
-   INFO [lab] waiting for jobs to end:
-   INFO --> [master] acquire 'device-01@lava.test'
-"""
-    )
+    assert caplog.record_tuples == [
+        ("lavafed", 20, "[INIT] Loading config '%s'" % tmpdir),
+        ("lavafed", 10, "[INIT] * master.yaml"),
+        ("lavafed", 10, "[INIT] * labs/lava.test/config.yaml"),
+        ("lavafed", 20, "[INIT] Start xmlrpc proxies"),
+        ("lavafed", 20, "[INIT] * master 2018.10.0032.g0f7a7ec8f"),
+        ("lavafed", 20, "[INIT] * lab 2018.10.0032.g0f7a7ec8f"),
+        ("lavafed", 20, "[lab] submit slave"),
+        ("lavafed", 10, "-> id: 1"),
+        ("lavafed", 20, "[lab] maintenance:"),
+        ("lavafed", 20, "- device-01"),
+        ("lavafed", 20, "- device-02"),
+        ("lavafed", 30, "--> health is not good, skip (Maintenance)"),
+        ("lavafed", 20, "[master] add in maintenance:"),
+        ("lavafed", 20, "- device-01"),
+        ("lavafed", 20, "[master] submit:"),
+        ("lavafed", 20, "- device-01"),
+        ("lavafed", 20, "[lab] waiting for jobs to end:"),
+        ("lavafed", 20, "--> [master] acquire 'device-01@lava.test'"),
+    ]
