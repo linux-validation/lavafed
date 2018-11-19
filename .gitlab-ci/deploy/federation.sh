@@ -20,7 +20,7 @@ else
   fi
 
   cd "$LAVAFED_PATH"
-  docker run --name "$LAVAFED_CONTAINER_NAME" --rm -d \
+  docker run --name "$LAVAFED_CONTAINER_NAME" -d \
       --restart always \
       -p 9001:80 \
       -v "/home/lavafed/federation/db.sqlite3:/app/db.sqlite3" \
