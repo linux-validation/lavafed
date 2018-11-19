@@ -21,26 +21,34 @@ import json
 import yaml
 
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from .models import Device, DeviceType, Job, Lab, Version
+from .models import Device, DeviceType, Job, Lab, Token, Version
 
 
 @csrf_exempt
 @require_POST
 def api_v0_1_jobs(request):
+    # Grab the token
+    try:
+        token = Token.objects.get(token=request.META.get("Authorization"))
+    except Token.DoesNotExist:
+        return HttpResponseForbidden("Missing token or unknown token")
+
     data = json.loads(request.body.decode("utf-8"))
     job_id = data["id"]
     job_def = yaml.safe_load(data["definition"])
     metadata = job_def["metadata"]
 
-    # TODO: check the token!
-
     # Find the right object
     lab, _ = Lab.objects.get_or_create(name=metadata["lab.name"])
+    # Check the token agains the lab
+    if token.lab != lab:
+        return HttpResponseForbidden("Wrong token")
+
     dt, _ = DeviceType.objects.get_or_create(name=metadata["device.type"])
     device, _ = Device.objects.get_or_create(
         name=metadata["device.name"], dt=dt, lab=lab

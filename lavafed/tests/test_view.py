@@ -23,7 +23,7 @@ import yaml
 
 from django.core.urlresolvers import reverse
 
-from lavafed.models import Device, DeviceType, Job, Lab, Version
+from lavafed.models import Device, DeviceType, Job, Lab, Token, Version
 
 
 @pytest.mark.django_db
@@ -32,10 +32,14 @@ def test_post_test(client):
     ret = client.get(reverse("api.v0.1.jobs"))
     assert ret.status_code == 405  # nosec - pytest
 
+    lab = Lab.objects.create(name="example.com")
+    token = Token.objects.create(lab=lab)
+
     # Test a basic POST request
     assert Device.objects.count() == 0  # nosec - pytest
     assert DeviceType.objects.count() == 0  # nosec - pytest
     assert Job.objects.count() == 0  # nosec - pytest
+    assert Lab.objects.count() == 1  # nosec - pytest
     assert Version.objects.count() == 0  # nosec - pytest
     job_def = {
         "metadata": {
@@ -55,8 +59,9 @@ def test_post_test(client):
         "health_string": "Complete",
     }
     ret = client.post(
-        reverse("api.v0.1.jobs"), content_type="application/json", data=json.dumps(data)
+        reverse("api.v0.1.jobs"), content_type="application/json", data=json.dumps(data), Authorization=token.token
     )
+    assert ret.status_code == 200  # nosec - pytest
 
     assert Device.objects.count() == 1  # nosec - pytest
     assert Device.objects.last().name == "qemu-02"  # nosec - pytest
@@ -69,6 +74,8 @@ def test_post_test(client):
     assert job.name == "qemu - health-check"  # nosec - pytest
     assert job.version.version == "2018.10.0040.gac0097c42-master"  # nosec - pytest
     assert job.arch == Job.ARCH_AARCH64  # nosec - pytest
+    assert Lab.objects.count() == 1  # nosec - pytest
+    assert Lab.objects.last().name == "example.com"  # nosec - pytest
     assert Version.objects.count() == 1  # nosec - pytest
     assert (  # nosec - pytest
         Version.objects.last().version == "2018.10.0040.gac0097c42-master"

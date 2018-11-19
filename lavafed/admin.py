@@ -19,7 +19,7 @@
 
 from django.contrib import admin
 
-from .models import Device, DeviceType, Job, Lab, Version
+from .models import Device, DeviceType, Job, Lab, Token, Version
 
 
 class DeviceAdmin(admin.ModelAdmin):
@@ -32,8 +32,13 @@ class JobAdmin(admin.ModelAdmin):
     list_filter = ("type", "health", "version")
 
 
+class TokenAdmin(admin.ModelAdmin):
+    list_display = ("lab", "description")
+    list_filter = ("lab", )
+
 admin.site.register(Device, DeviceAdmin)
 admin.site.register(DeviceType)
 admin.site.register(Job, JobAdmin)
 admin.site.register(Lab)
+admin.site.register(Token, TokenAdmin)
 admin.site.register(Version)

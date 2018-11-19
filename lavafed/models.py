@@ -17,7 +17,16 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
+import random
+
 from django.db import models
+
+
+def _make_secret():
+    # Set of valid characters for secret
+    _SECRET_CHARS = "01234567890abcdefghijklmnopqrtsuwxyz"
+    return "".join((random.SystemRandom().choice(_SECRET_CHARS) for i in range(64)))
+
 
 
 class Device(models.Model):
@@ -114,6 +123,15 @@ class Lab(models.Model):
 
     def devices(self):
         return self.device_set.order_by("name")
+
+
+class Token(models.Model):
+    token = models.CharField(max_length=64, unique=True, default=_make_secret)
+    description = models.CharField(blank=True, null=True, max_length=150)
+    lab = models.ForeignKey(Lab)
+
+    def __str__(self):
+        return "%s - %s" % (self.lab.name, self.description)
 
 
 class Version(models.Model):
