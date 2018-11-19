@@ -11,5 +11,5 @@ then
   echo "INSTALLED_APPS.append(\"lavafed\")" >> fed/settings.py
 else
   set -x
-  pytest-3 -v --ds fed.settings --cov lavafed --cov-report html --cov-report term --junitxml=lavafed.xml lavafed lavafed/tests
+  pytest-3 -v --ds fed.settings --cov lavafed --cov-report html --cov-report term --junitxml=lavafed.xml lavafed/tests
 fi
