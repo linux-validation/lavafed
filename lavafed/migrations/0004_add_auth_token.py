@@ -9,18 +9,37 @@ import lavafed.models
 
 class Migration(migrations.Migration):
 
-    dependencies = [
-        ('lavafed', '0003_job_arch'),
-    ]
+    dependencies = [("lavafed", "0003_job_arch")]
 
     operations = [
         migrations.CreateModel(
-            name='Token',
+            name="Token",
             fields=[
-                ('id', models.AutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('token', models.CharField(default=lavafed.models._make_secret, max_length=64, unique=True)),
-                ('description', models.CharField(blank=True, max_length=150, null=True)),
-                ('lab', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='lavafed.Lab')),
+                (
+                    "id",
+                    models.AutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "token",
+                    models.CharField(
+                        default=lavafed.models._make_secret, max_length=64, unique=True
+                    ),
+                ),
+                (
+                    "description",
+                    models.CharField(blank=True, max_length=150, null=True),
+                ),
+                (
+                    "lab",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE, to="lavafed.Lab"
+                    ),
+                ),
             ],
-        ),
+        )
     ]

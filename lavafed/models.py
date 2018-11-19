@@ -28,7 +28,6 @@ def _make_secret():
     return "".join((random.SystemRandom().choice(_SECRET_CHARS) for i in range(64)))
 
 
-
 class Device(models.Model):
     class Meta:
         unique_together = ("name", "lab")

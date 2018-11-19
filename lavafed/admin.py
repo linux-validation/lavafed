@@ -34,7 +34,8 @@ class JobAdmin(admin.ModelAdmin):
 
 class TokenAdmin(admin.ModelAdmin):
     list_display = ("lab", "description")
-    list_filter = ("lab", )
+    list_filter = ("lab",)
+
 
 admin.site.register(Device, DeviceAdmin)
 admin.site.register(DeviceType)

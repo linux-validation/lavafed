@@ -59,7 +59,10 @@ def test_post_test(client):
         "health_string": "Complete",
     }
     ret = client.post(
-        reverse("api.v0.1.jobs"), content_type="application/json", data=json.dumps(data), Authorization=token.token
+        reverse("api.v0.1.jobs"),
+        content_type="application/json",
+        data=json.dumps(data),
+        Authorization=token.token,
     )
     assert ret.status_code == 200  # nosec - pytest
 
