@@ -9,6 +9,7 @@ then
   apt-get install --no-install-recommends --yes python3-pytest python3-pytest-cov python3-pytest-django
   django-admin startproject fed .
   echo "INSTALLED_APPS.append(\"lavafed\")" >> fed/settings.py
+  cp share/urls.py fed/urls.py
 else
   set -x
   pytest-3 -v --ds fed.settings --cov lavafed --cov-report html --cov-report term --junitxml=lavafed.xml lavafed/tests
