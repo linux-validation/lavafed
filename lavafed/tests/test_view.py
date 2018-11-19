@@ -1,0 +1,75 @@
+# -*- coding: utf-8 -*-
+# vim: set ts=4
+
+# Copyright 2018 Rémi Duraffort
+# This file is part of lavafed.
+#
+# lavafed is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# lavafed is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with lavafed.  If not, see <http://www.gnu.org/licenses/>
+
+import json
+import pytest
+import yaml
+
+from django.core.urlresolvers import reverse
+
+from lavafed.models import Device, DeviceType, Job, Lab, Version
+
+
+@pytest.mark.django_db
+def test_post_test(client):
+    # Does not accept GET
+    ret = client.get(reverse("api.v0.1.jobs"))
+    assert ret.status_code == 405  # nosec - pytest
+
+    # Test a basic POST request
+    assert Device.objects.count() == 0  # nosec - pytest
+    assert DeviceType.objects.count() == 0  # nosec - pytest
+    assert Job.objects.count() == 0  # nosec - pytest
+    assert Version.objects.count() == 0  # nosec - pytest
+    job_def = {
+        "metadata": {
+            "lab.name": "example.com",
+            "device.type": "qemu-aarch64",
+            "device.name": "qemu-02",
+            "job.name": "qemu - health-check",
+            "job.type": "test",
+            "slave.version": "2018.10.0040.gac0097c42-master",
+            "slave.arch": "aarch64",
+            "": "",
+        }
+    }
+    data = {
+        "id": 4212,
+        "definition": yaml.safe_dump(job_def),
+        "health_string": "Complete",
+    }
+    ret = client.post(
+        reverse("api.v0.1.jobs"), content_type="application/json", data=json.dumps(data)
+    )
+
+    assert Device.objects.count() == 1  # nosec - pytest
+    assert Device.objects.last().name == "qemu-02"  # nosec - pytest
+    assert DeviceType.objects.count() == 1  # nosec - pytest
+    assert DeviceType.objects.last().name == "qemu-aarch64"  # nosec - pytest
+    assert Job.objects.count() == 1  # nosec - pytest
+    job = Job.objects.last()
+    assert job.device.name == "qemu-02"  # nosec - pytest
+    assert job.lava == 4212  # nosec - pytest
+    assert job.name == "qemu - health-check"  # nosec - pytest
+    assert job.version.version == "2018.10.0040.gac0097c42-master"  # nosec - pytest
+    assert job.arch == Job.ARCH_AARCH64  # nosec - pytest
+    assert Version.objects.count() == 1  # nosec - pytest
+    assert (  # nosec - pytest
+        Version.objects.last().version == "2018.10.0040.gac0097c42-master"
+    )
