@@ -122,7 +122,8 @@ devices:
     monkeypatch.setattr(xmlrpc.client, "ServerProxy", RecordingProxyFactory())
 
 
-def test_acquire(caplog, db, monkeypatch, setup, tmpdir):
+@pytest.mark.django_db
+def test_acquire(caplog, monkeypatch, setup, tmpdir):
     monkeypatch.setattr(time, "sleep", lambda duration: None)
     monkeypatch.setattr(utils.Slot, "is_allowed", lambda self: True)
     caplog.set_level(logging.DEBUG)
@@ -241,7 +242,8 @@ def test_acquire(caplog, db, monkeypatch, setup, tmpdir):
     ]
 
 
-def test_acquire_missing_master_cfg(caplog, db, monkeypatch, setup, tmpdir):
+@pytest.mark.django_db
+def test_acquire_missing_master_cfg(caplog, monkeypatch, setup, tmpdir):
     monkeypatch.setattr(time, "sleep", lambda duration: None)
     monkeypatch.setattr(utils.Slot, "is_allowed", lambda self: True)
     caplog.set_level(logging.DEBUG)
@@ -255,7 +257,8 @@ def test_acquire_missing_master_cfg(caplog, db, monkeypatch, setup, tmpdir):
     ]
 
 
-def test_acquire_invalid_master_cfg(caplog, db, monkeypatch, setup, tmpdir):
+@pytest.mark.django_db
+def test_acquire_invalid_master_cfg(caplog, monkeypatch, setup, tmpdir):
     monkeypatch.setattr(time, "sleep", lambda duration: None)
     monkeypatch.setattr(utils.Slot, "is_allowed", lambda self: True)
     caplog.set_level(logging.DEBUG)
@@ -270,7 +273,8 @@ def test_acquire_invalid_master_cfg(caplog, db, monkeypatch, setup, tmpdir):
     ]
 
 
-def test_acquire_missing_lab_cfg(caplog, db, monkeypatch, setup, tmpdir):
+@pytest.mark.django_db
+def test_acquire_missing_lab_cfg(caplog, monkeypatch, setup, tmpdir):
     monkeypatch.setattr(time, "sleep", lambda duration: None)
     monkeypatch.setattr(utils.Slot, "is_allowed", lambda self: True)
     caplog.set_level(logging.DEBUG)
@@ -285,7 +289,8 @@ def test_acquire_missing_lab_cfg(caplog, db, monkeypatch, setup, tmpdir):
     ]
 
 
-def test_acquire_invalid_lab_cfg(caplog, db, monkeypatch, setup, tmpdir):
+@pytest.mark.django_db
+def test_acquire_invalid_lab_cfg(caplog, monkeypatch, setup, tmpdir):
     monkeypatch.setattr(time, "sleep", lambda duration: None)
     monkeypatch.setattr(utils.Slot, "is_allowed", lambda self: True)
     caplog.set_level(logging.DEBUG)
@@ -301,7 +306,8 @@ def test_acquire_invalid_lab_cfg(caplog, db, monkeypatch, setup, tmpdir):
     ]
 
 
-def test_acquire_not_in_slot(caplog, db, monkeypatch, setup, tmpdir):
+@pytest.mark.django_db
+def test_acquire_not_in_slot(caplog, monkeypatch, setup, tmpdir):
     monkeypatch.setattr(time, "sleep", lambda duration: None)
     monkeypatch.setattr(utils.Slot, "is_allowed", lambda self: False)
     caplog.set_level(logging.DEBUG)
