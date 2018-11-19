@@ -17,10 +17,11 @@ else
   then
     echo "Stopping the container"
     docker container stop "$LAVAFED_CONTAINER_NAME"
+    docker container rm "$LAVAFED_CONTAINER_NAME"
   fi
 
   cd "$LAVAFED_PATH"
-  docker run --name "$LAVAFED_CONTAINER_NAME" -d \
+  docker container run --name "$LAVAFED_CONTAINER_NAME" -d \
       --restart always \
       -p 9001:80 \
       -v "/home/lavafed/federation/db.sqlite3:/app/db.sqlite3" \
