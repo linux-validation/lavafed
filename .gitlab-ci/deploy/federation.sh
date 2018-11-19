@@ -21,6 +21,7 @@ else
 
   cd "$LAVAFED_PATH"
   docker run --name "$LAVAFED_CONTAINER_NAME" --rm -d \
+      --restart always \
       -p 9001:80 \
       -v "/home/lavafed/federation/db.sqlite3:/app/db.sqlite3" \
       "$CI_REGISTRY_IMAGE:latest"
