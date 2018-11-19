@@ -48,22 +48,22 @@ class RecordingProxyFactory:
                 elif uri == "https://lava_lab_user:lava_lab_token@lava.test/RPC2":
                     self.data = self.lab
                 else:
-                    assert 0
+                    assert 0  # nosec - pytest
                 self.request = []
 
             def __del__(self):
-                assert self.request == []
+                assert self.request == []  # nosec - pytest
 
             def __call__(self, *args):
                 request = ".".join(self.request)
                 self.request = []
                 data = self.data.pop(0)
-                assert request == data["request"]  # nosec
+                assert request == data["request"]  # nosec - pytest
                 if data.get("approx", False):
                     for a, b in zip(data["args"], args):
-                        assert a in b  # nosec
+                        assert a in b  # nosec - pytest
                 else:
-                    assert args == data["args"]  # nosec
+                    assert args == data["args"]  # nosec - pytest
                 return data["ret"]
 
             def __getattr__(self, attr):
@@ -129,16 +129,16 @@ def test_acquire(caplog, db, monkeypatch, setup, tmpdir):
 
     # This should be tested in another test
     def fake_copy_device(device, master, lab, log):
-        assert device.name == "device-01"
-        assert device.dt.name == "dt-01"
+        assert device.name == "device-01"  # nosec - pytest
+        assert device.dt.name == "dt-01"  # nosec - pytest
 
     monkeypatch.setattr(utils, "copy_device", fake_copy_device)
 
     # This should be tested in another test
     def fake_wait_for_devices(proxy, log, devices, b):
-        assert b is False
-        assert len(devices) == 1
-        assert devices[0].name == "device-01"
+        assert b is False  # nosec - pytest
+        assert len(devices) == 1  # nosec - pytest
+        assert devices[0].name == "device-01"  # nosec - pytest
         yield devices[0]
 
     monkeypatch.setattr(utils, "wait_for_devices", fake_wait_for_devices)
@@ -217,7 +217,7 @@ def test_acquire(caplog, db, monkeypatch, setup, tmpdir):
         ],
     )
     call_command("acquire", "lava.test", "--config", tmpdir)
-    assert caplog.record_tuples == [
+    assert caplog.record_tuples == [  # nosec - pytest
         ("lavafed", 20, "[INIT] Loading config '%s'" % tmpdir),
         ("lavafed", 10, "[INIT] * master.yaml"),
         ("lavafed", 10, "[INIT] * labs/lava.test/config.yaml"),
@@ -248,7 +248,7 @@ def test_acquire_missing_master_cfg(caplog, db, monkeypatch, setup, tmpdir):
 
     (tmpdir / "master.yaml").remove()
     call_command("acquire", "lava.test", "--config", tmpdir)
-    assert caplog.record_tuples == [
+    assert caplog.record_tuples == [  # nosec - pytest
         ("lavafed", 20, "[INIT] Loading config '%s'" % tmpdir),
         ("lavafed", 10, "[INIT] * master.yaml"),
         ("lavafed", 40, "[INIT] => file does not exist"),
@@ -262,7 +262,7 @@ def test_acquire_invalid_master_cfg(caplog, db, monkeypatch, setup, tmpdir):
 
     (tmpdir / "master.yaml").write_text("", encoding="utf-8")
     call_command("acquire", "lava.test", "--config", tmpdir)
-    assert caplog.record_tuples == [
+    assert caplog.record_tuples == [  # nosec - pytest
         ("lavafed", 20, "[INIT] Loading config '%s'" % tmpdir),
         ("lavafed", 10, "[INIT] * master.yaml"),
         ("lavafed", 40, "expected a dictionary"),
@@ -277,7 +277,7 @@ def test_acquire_missing_lab_cfg(caplog, db, monkeypatch, setup, tmpdir):
 
     (tmpdir / "labs" / "lava.test" / "config.yaml").remove()
     call_command("acquire", "lava.test", "--config", tmpdir)
-    assert caplog.record_tuples == [
+    assert caplog.record_tuples == [  # nosec - pytest
         ("lavafed", 20, "[INIT] Loading config '%s'" % tmpdir),
         ("lavafed", 10, "[INIT] * master.yaml"),
         ("lavafed", 10, "[INIT] * labs/lava.test/config.yaml"),
@@ -292,7 +292,7 @@ def test_acquire_invalid_lab_cfg(caplog, db, monkeypatch, setup, tmpdir):
 
     (tmpdir / "labs" / "lava.test" / "config.yaml").write_text("", encoding="utf-8")
     call_command("acquire", "lava.test", "--config", tmpdir)
-    assert caplog.record_tuples == [
+    assert caplog.record_tuples == [  # nosec - pytest
         ("lavafed", 20, "[INIT] Loading config '%s'" % tmpdir),
         ("lavafed", 10, "[INIT] * master.yaml"),
         ("lavafed", 10, "[INIT] * labs/lava.test/config.yaml"),
@@ -319,7 +319,7 @@ def test_acquire_not_in_slot(caplog, db, monkeypatch, setup, tmpdir):
 
     call_command("acquire", "lava.test", "--config", tmpdir)
     print(caplog.record_tuples)
-    assert caplog.record_tuples == [
+    assert caplog.record_tuples == [  # nosec - pytest
         ("lavafed", 20, "[INIT] Loading config '%s'" % tmpdir),
         ("lavafed", 10, "[INIT] * master.yaml"),
         ("lavafed", 10, "[INIT] * labs/lava.test/config.yaml"),

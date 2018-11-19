@@ -57,13 +57,15 @@ def test_lava_slave():
         render_template(TEMPLATE_DIR / "lava-slave.jinja2", TEMPLATE_DIR, **ctx)
     )
 
-    assert data["device_type"] == "docker"
-    assert data["job_name"] == "[lavafed master-2018.10-0018-g08ea617a4] lava-slave"
-    assert data["timeouts"] == {"job": {"seconds": 100}}
-    assert data["visibility"] == "personal"
-    assert "tags" not in data
+    assert data["device_type"] == "docker"  # nosec - pytest
+    assert (
+        data["job_name"] == "[lavafed master-2018.10-0018-g08ea617a4] lava-slave"
+    )  # nosec - pytest
+    assert data["timeouts"] == {"job": {"seconds": 100}}  # nosec - pytest
+    assert data["visibility"] == "personal"  # nosec - pytest
+    assert "tags" not in data  # nosec - pytest
 
-    assert data["metadata"] == {
+    assert data["metadata"] == {  # nosec - pytest
         "device.name": "lava-slave",
         "device.type": "lava-slave",
         "job.name": "lava-slave",
@@ -73,7 +75,7 @@ def test_lava_slave():
         "slave.version": "master-2018.10-0018-g08ea617a4",
     }
 
-    assert data["notify"] == {
+    assert data["notify"] == {  # nosec - pytest
         "criteria": {"status": "finished"},
         "callback": {
             "url": "https://federation.lavasoftware.org/api/v0.1/jobs/",
@@ -104,7 +106,7 @@ def test_lava_slave_aarch64():
     data = yaml.safe_load(
         render_template(TEMPLATE_DIR / "lava-slave.jinja2", TEMPLATE_DIR, **ctx)
     )
-    assert data["metadata"]["slave.arch"] == "aarch64"
+    assert data["metadata"]["slave.arch"] == "aarch64"  # nosec - pytest
 
 
 def test_jobs():
@@ -128,27 +130,28 @@ def test_jobs():
     for f in TEMPLATE_DIR.glob("*.jinja2"):
         if f.name in ["base.jinja2", "lava-slave.jinja2"]:
             continue
-        print(f.name)
         ctx = base_ctx.copy()
         ctx["device_name"] = f.stem + "-01"
         data = yaml.safe_load(render_template(f, TEMPLATE_DIR, **ctx))
 
-        assert data["device_type"] == f.stem
-        assert data["job_name"].startswith(
+        assert data["device_type"] == f.stem  # nosec - pytest
+        assert data["job_name"].startswith(  # nosec - pytest
             "[lavafed master-2018.10-0018-g08ea617a4] " + f.stem
         )
-        assert data["timeouts"] == {"job": {"seconds": 100}}
-        assert data["visibility"] == "public"
-        assert data["tags"] == ["hello", "tag"]
+        assert data["timeouts"] == {"job": {"seconds": 100}}  # nosec - pytest
+        assert data["visibility"] == "public"  # nosec - pytest
+        assert data["tags"] == ["hello", "tag"]  # nosec - pytest
 
-        assert data["metadata"]["device.name"] == f.stem + "-01"
-        assert data["metadata"]["device.type"] == f.stem
-        assert data["metadata"]["job.type"] == "test"
-        assert data["metadata"]["lab.name"] == "lava.example.com"
-        assert data["metadata"]["slave.arch"] == "amd64"
-        assert data["metadata"]["slave.version"] == "master-2018.10-0018-g08ea617a4"
+        assert data["metadata"]["device.name"] == f.stem + "-01"  # nosec - pytest
+        assert data["metadata"]["device.type"] == f.stem  # nosec - pytest
+        assert data["metadata"]["job.type"] == "test"  # nosec - pytest
+        assert data["metadata"]["lab.name"] == "lava.example.com"  # nosec - pytest
+        assert data["metadata"]["slave.arch"] == "amd64"  # nosec - pytest
+        assert (
+            data["metadata"]["slave.version"] == "master-2018.10-0018-g08ea617a4"
+        )  # nosec - pytest
 
-        assert data["notify"] == {
+        assert data["notify"] == {  # nosec - pytest
             "criteria": {"status": "finished"},
             "callback": {
                 "url": "https://federation.lavasoftware.org/api/v0.1/jobs/",

@@ -43,7 +43,7 @@ def test_slot_every_day(monkeypatch):
         s = Slot(
             {"every": day, "starting": "1:00", "timezone": "UTC", "duration": "2h25m"}
         )
-        assert s.is_allowed()
+        assert s.is_allowed()  # nosec - pytest
         for i in range(1, 7):
             monkeypatch.setattr(
                 timezone,
@@ -52,7 +52,7 @@ def test_slot_every_day(monkeypatch):
                     tzinfo=pytz.utc
                 ),
             )
-            assert not s.is_allowed()
+            assert not s.is_allowed()  # nosec - pytest
 
 
 def test_slot_everyday(monkeypatch):
@@ -68,7 +68,7 @@ def test_slot_everyday(monkeypatch):
                     tzinfo=pytz.utc
                 ),
             )
-            assert s.is_allowed()
+            assert s.is_allowed()  # nosec - pytest
 
 
 def test_slot_every_weekday(monkeypatch):
@@ -81,14 +81,14 @@ def test_slot_every_weekday(monkeypatch):
             "now",
             lambda: datetime(2018, 11, 5 + i, 1, 5).replace(tzinfo=pytz.utc),
         )
-        assert s.is_allowed()
+        assert s.is_allowed()  # nosec - pytest
     for i in range(5, 7):
         monkeypatch.setattr(
             timezone,
             "now",
             lambda: datetime(2018, 11, 5 + i, 1, 5).replace(tzinfo=pytz.utc),
         )
-        assert not s.is_allowed()
+        assert not s.is_allowed()  # nosec - pytest
 
 
 def test_slot_every_weekend(monkeypatch):
@@ -101,14 +101,14 @@ def test_slot_every_weekend(monkeypatch):
             "now",
             lambda: datetime(2018, 11, 5 + i, 1, 5).replace(tzinfo=pytz.utc),
         )
-        assert not s.is_allowed()
+        assert not s.is_allowed()  # nosec - pytest
     for i in range(5, 7):
         monkeypatch.setattr(
             timezone,
             "now",
             lambda: datetime(2018, 11, 5 + i, 1, 5).replace(tzinfo=pytz.utc),
         )
-        assert s.is_allowed()
+        assert s.is_allowed()  # nosec - pytest
 
 
 def test_remaining_time(monkeypatch):
@@ -119,8 +119,8 @@ def test_remaining_time(monkeypatch):
     s = Slot(
         {"every": "monday", "starting": "1:00", "timezone": "UTC", "duration": "2h25m"}
     )
-    assert s.is_allowed()
-    assert s.remaining_time() == 2 * 3600 + 25 * 60 - 5 * 60
+    assert s.is_allowed()  # nosec - pytest
+    assert s.remaining_time() == 2 * 3600 + 25 * 60 - 5 * 60  # nosec - pytest
 
     # On a Monday with a different timezone (one hour ahead)
     s = Slot(
@@ -131,8 +131,8 @@ def test_remaining_time(monkeypatch):
             "duration": "2h25m",
         }
     )
-    assert s.is_allowed()
-    assert s.remaining_time() == 1 * 3600 + 25 * 60 - 5 * 60
+    assert s.is_allowed()  # nosec - pytest
+    assert s.remaining_time() == 1 * 3600 + 25 * 60 - 5 * 60  # nosec - pytest
 
     # Les than 1h
     s = Slot(
@@ -143,8 +143,8 @@ def test_remaining_time(monkeypatch):
             "duration": "2h25m",
         }
     )
-    assert s.is_allowed()
-    assert s.remaining_time() == 25 * 60 - 5 * 60
+    assert s.is_allowed()  # nosec - pytest
+    assert s.remaining_time() == 25 * 60 - 5 * 60  # nosec - pytest
 
     # time is over
     s = Slot(
@@ -155,8 +155,8 @@ def test_remaining_time(monkeypatch):
             "duration": "25m",
         }
     )
-    assert not s.is_allowed()
-    assert s.remaining_time() == 0
+    assert not s.is_allowed()  # nosec - pytest
+    assert s.remaining_time() == 0  # nosec - pytest
 
     # next Monday
     monkeypatch.setattr(
@@ -170,24 +170,24 @@ def test_remaining_time(monkeypatch):
             "duration": "2h25m",
         }
     )
-    assert s.is_allowed()
-    assert s.remaining_time() == 1 * 3600 + 25 * 60 - 5 * 60
+    assert s.is_allowed()  # nosec - pytest
+    assert s.remaining_time() == 1 * 3600 + 25 * 60 - 5 * 60  # nosec - pytest
 
 
 def test_build_docker_version():
-    assert (
+    assert (  # nosec - pytest
         build_docker_version("2018.10.42.g8e7c50edb+stretch")
         == "2018.10.42.g8e7c50edb-master"
     )
-    assert (
+    assert (  # nosec - pytest
         build_docker_version("2018.10.42.g8e7c50edb+buster")
         == "2018.10.42.g8e7c50edb-master"
     )
-    assert build_docker_version("2018.10+stretch") == "2018.10"
-    assert build_docker_version("2018.10+buster") == "2018.10"
-    assert build_docker_version("2018.10") == "2018.10"
+    assert build_docker_version("2018.10+stretch") == "2018.10"  # nosec - pytest
+    assert build_docker_version("2018.10+buster") == "2018.10"  # nosec - pytest
+    assert build_docker_version("2018.10") == "2018.10"  # nosec - pytest
     with pytest.raises(Exception):
-        assert build_docker_version("2018")
+        assert build_docker_version("2018")  # nosec - pytest
 
 
 def test_suppress():
