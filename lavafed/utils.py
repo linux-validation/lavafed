@@ -227,7 +227,8 @@ def copy_device(device, master, lab, logger):
 
 
 def render_template(f_template, base_dir, **kwargs):
-    env = jinja2.Environment(
+    env = jinja2.Environment(  # nosec - rendering yaml
+        autoescape=False,
         loader=jinja2.FileSystemLoader([str(base_dir)]),
         undefined=jinja2.StrictUndefined,
     )

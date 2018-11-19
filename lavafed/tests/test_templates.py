@@ -58,9 +58,9 @@ def test_lava_slave():
     )
 
     assert data["device_type"] == "docker"  # nosec - pytest
-    assert (
+    assert (  # nosec - pytest
         data["job_name"] == "[lavafed master-2018.10-0018-g08ea617a4] lava-slave"
-    )  # nosec - pytest
+    )
     assert data["timeouts"] == {"job": {"seconds": 100}}  # nosec - pytest
     assert data["visibility"] == "personal"  # nosec - pytest
     assert "tags" not in data  # nosec - pytest
@@ -147,9 +147,9 @@ def test_jobs():
         assert data["metadata"]["job.type"] == "test"  # nosec - pytest
         assert data["metadata"]["lab.name"] == "lava.example.com"  # nosec - pytest
         assert data["metadata"]["slave.arch"] == "amd64"  # nosec - pytest
-        assert (
+        assert (  # nosec - pytest
             data["metadata"]["slave.version"] == "master-2018.10-0018-g08ea617a4"
-        )  # nosec - pytest
+        )
 
         assert data["notify"] == {  # nosec - pytest
             "criteria": {"status": "finished"},
