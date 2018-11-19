@@ -28,8 +28,8 @@ RUN echo "INSTALLED_APPS.append(\"lavafed\")" >> /app/fedweb/settings.py && \
 
 # Migrate and collect static files
 WORKDIR /app/
-RUN python3 manage.py migrate
-RUN python3 manage.py collectstatic
+RUN python3 manage.py migrate --noinput
+RUN python3 manage.py collectstatic --noinput
 
 ADD share/apache2.conf /etc/apache2/sites-enabled/lavafed.conf
 
