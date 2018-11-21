@@ -34,7 +34,7 @@ from .models import Device, DeviceType, Job, Lab, Token, Version
 def api_v0_1_jobs(request):
     # Grab the token
     try:
-        token = Token.objects.get(token=request.META.get("Authorization"))
+        token = Token.objects.get(token=request.META.get("HTTP_AUTHORIZATION"))
     except Token.DoesNotExist:
         return HttpResponseForbidden("Missing token or unknown token")
 
