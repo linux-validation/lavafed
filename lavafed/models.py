@@ -107,7 +107,6 @@ class Job(models.Model):
         "Incomplete": HEALTH_INCOMPLETE,
         "Canceled": HEALTH_CANCELED,
     }
-
     health = models.IntegerField(choices=HEALTH_CHOICES, default=HEALTH_UNKNOWN)
 
     def __str__(self):

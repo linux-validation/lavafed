@@ -34,4 +34,9 @@ urlpatterns = [
     url(r"^versions/$", v.versions, name="versions"),
     url(r"^versions/(?P<version>[^/]+)/$", v.version_show, name="versions.show"),
     url(r"^api/v0.1/jobs/$", v.api_v0_1_jobs, name="api.v0.1.jobs"),
+    url(
+        r"^api/v0.1/versions/(?P<version>[^/]+)/$",
+        v.api_v0_1_versions_show,
+        name="api.v0.1.verions.show",
+    ),
 ]

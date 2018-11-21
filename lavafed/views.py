@@ -21,10 +21,10 @@ import json
 import yaml
 
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
-from django.http import HttpResponse, HttpResponseForbidden
+from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.csrf import csrf_exempt
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from .models import Device, DeviceType, Job, Lab, Token, Version
 
@@ -77,6 +77,27 @@ def api_v0_1_jobs(request):
     # TODO: save the job logs, results, ...
 
     return HttpResponse("ok")
+
+
+@csrf_exempt
+@require_GET
+def api_v0_1_versions_show(request, version):
+    version = get_object_or_404(Version, version=version)
+    jobs = version.job_set.order_by("device__name", "device__lab__name", "name")
+    data = [
+        {
+            "name": job.name,
+            "device": job.device.name,
+            "device_type": job.device.dt.name,
+            "lab": job.device.lab.name,
+            "lava": job.lava,
+            "arch": job.get_arch_display(),
+            "type": job.get_type_display(),
+            "health": job.get_health_display(),
+        }
+        for job in jobs
+    ]
+    return JsonResponse(data, safe=False)
 
 
 def home(request):
