@@ -62,7 +62,7 @@ def test_post_test(client):
         reverse("api.v0.1.jobs"),
         content_type="application/json",
         data=json.dumps(data),
-        Authorization=token.token,
+        HTTP_AUTHORIZATION=token.token,
     )
     assert ret.status_code == 200  # nosec - pytest
 
