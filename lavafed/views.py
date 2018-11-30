@@ -32,10 +32,9 @@ from .models import Device, DeviceType, Job, Lab, Token, Version
 @csrf_exempt
 @require_POST
 def api_v0_1_jobs(request):
-    # Grab the token
-    try:
-        token = Token.objects.get(token=request.META.get("HTTP_AUTHORIZATION"))
-    except Token.DoesNotExist:
+    # Check that a token does match
+    token = request.META.get("HTTP_AUTHORIZATION")
+    if not Token.objects.filter(token=token).exists():
         return HttpResponseForbidden("Missing token or unknown token")
 
     data = json.loads(request.body.decode("utf-8"))
@@ -45,8 +44,11 @@ def api_v0_1_jobs(request):
 
     # Find the right object
     lab, _ = Lab.objects.get_or_create(name=metadata["lab.name"])
-    # Check the token agains the lab
-    if token.lab != lab:
+
+    # Check that the token is right for this lab
+    try:
+        Token.objects.get(token=token, lab=lab)
+    except Token.DoesNoeExist:
         return HttpResponseForbidden("Wrong token")
 
     dt, _ = DeviceType.objects.get_or_create(name=metadata["device.type"])

@@ -124,9 +124,12 @@ class Lab(models.Model):
 
 
 class Token(models.Model):
-    token = models.CharField(max_length=64, unique=True, default=_make_secret)
+    token = models.CharField(max_length=64, default=_make_secret)
     description = models.CharField(blank=True, null=True, max_length=150)
     lab = models.ForeignKey(Lab)
+
+    class Meta:
+        unique_together = ("token", "lab")
 
     def __str__(self):
         return "%s - %s" % (self.lab.name, self.description)
