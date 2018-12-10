@@ -21,7 +21,7 @@ import json
 import pytest
 import yaml
 
-from django.core.urlresolvers import reverse
+from django.urls import reverse
 
 from lavafed.models import Device, DeviceType, Job, Lab, Token, Version
 
