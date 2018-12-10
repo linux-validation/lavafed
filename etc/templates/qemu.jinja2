@@ -1,6 +1,6 @@
 {% extends "base.jinja2" %}
 
-{% set device_type = "qemu" %}
+{% set device_type = device_type|default("qemu") %}
 {% set job_name = "qemu - health-check" %}
 {% set job_timeout = job_timeout|default(360) %}
 
