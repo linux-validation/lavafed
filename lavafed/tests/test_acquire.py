@@ -27,6 +27,7 @@ from django.core.management import call_command
 import pytest
 
 from lavafed import constants, utils
+from lavafed.models import Job
 
 
 BASE_DIR = pathlib.Path(__file__).parent.parent.parent.absolute()
@@ -92,7 +93,7 @@ api:
     data = """url: https://lava.test/RPC2
 username: lava_lab_user
 token: lava_lab_token
-arch: amd64
+arch: aarch64
 slot:
   every: day
   starting: 01:00
@@ -235,11 +236,30 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
         ("lavafed", 20, "- device-01"),
         ("lavafed", 20, "[master] submit:"),
         ("lavafed", 20, "- device-01"),
-        ("lavafed", 20, "--> hc.jinja2"),
+        (
+            "lavafed",
+            20,
+            "--> hc.jinja2 ([lavafed 2018.10.0032.g0f7a7ec8f-master] qemu - health-check)",
+        ),
         ("lavafed", 10, "---> 42"),
         ("lavafed", 20, "[lab] waiting for jobs to end:"),
         ("lavafed", 20, "--> [master] acquire 'device-01@lava.test'"),
     ]
+
+    assert Job.objects.count() == 2
+    (j1, j2) = Job.objects.all()
+    assert j1.name == "lava-slave"
+    assert j1.device.name == "lava-slave"
+    assert j1.version.version == "2018.10.0032.g0f7a7ec8f-master"
+    assert j1.get_arch_display() == "aarch64"
+    assert j1.get_type_display() == "SLAVE"
+    assert j1.get_health_display() == "Unknown"
+    assert j1.lava == 1
+    assert j2.get_arch_display() == "aarch64"
+    assert j2.version.version == "2018.10.0032.g0f7a7ec8f-master"
+    assert j2.get_type_display() == "FED"
+    assert j2.get_health_display() == "Unknown"
+    assert j2.lava == 42
 
 
 @pytest.mark.django_db

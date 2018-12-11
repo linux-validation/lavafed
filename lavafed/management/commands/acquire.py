@@ -113,6 +113,7 @@ class Command(LAVAFedCommand):
             version=version,
             type=Job.TYPE_SLAVE,
             lava=job_id,
+            arch=Job.ARCH_REVERSE[self.lab_cfg["arch"]],
         )
 
     def handle(self, *args, **kwargs):
@@ -242,10 +243,6 @@ class Command(LAVAFedCommand):
                 )
             )
             for job in sorted(jobs):
-                self.logger.info("--> %s", job.name)
-                if job.name in submitted_jobs:
-                    self.logger.info("---> already submitted")
-                    continue
                 context = {
                     "tags": [kwargs["lab"]],
                     "lab_name": kwargs["lab"],
@@ -258,11 +255,24 @@ class Command(LAVAFedCommand):
                 job_def = render_template(
                     job, kwargs["config"] / "templates", **context
                 )
+
+                # Load job name from job definition
+                job_name = yaml.safe_load(job_def)["job_name"]
+
+                self.logger.info("--> %s (%s)", job.name, job_name)
+                if job_name in submitted_jobs:
+                    self.logger.info("---> already submitted")
+                    continue
+
                 job_id = self.master.scheduler.jobs.submit(job_def)
                 self.logger.debug("---> %s", job_id)
                 # record the job
                 Job.objects.create(
-                    name=job.name, lava=job_id, device=device, version=version
+                    name=job_name,
+                    lava=job_id,
+                    device=device,
+                    version=version,
+                    arch=Job.ARCH_REVERSE[self.lab_cfg["arch"]],
                 )
 
         self.logger.info("[lab] waiting for jobs to end:")
