@@ -257,7 +257,7 @@ class Command(LAVAFedCommand):
                 )
 
                 # Load job name from job definition
-                job_name = yaml.safe_load(job_def)["job_name"]
+                job_name = yaml.safe_load(job_def)["metadata"]["job.name"]
 
                 self.logger.info("--> %s (%s)", job.name, job_name)
                 if job_name in submitted_jobs:

@@ -236,11 +236,7 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
         ("lavafed", 20, "- device-01"),
         ("lavafed", 20, "[master] submit:"),
         ("lavafed", 20, "- device-01"),
-        (
-            "lavafed",
-            20,
-            "--> hc.jinja2 ([lavafed 2018.10.0032.g0f7a7ec8f-master] qemu - health-check)",
-        ),
+        ("lavafed", 20, "--> hc.jinja2 (qemu - health-check)"),
         ("lavafed", 10, "---> 42"),
         ("lavafed", 20, "[lab] waiting for jobs to end:"),
         ("lavafed", 20, "--> [master] acquire 'device-01@lava.test'"),
@@ -255,6 +251,7 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
     assert j1.get_type_display() == "SLAVE"
     assert j1.get_health_display() == "Unknown"
     assert j1.lava == 1
+    assert j2.name == "qemu - health-check"
     assert j2.get_arch_display() == "aarch64"
     assert j2.version.version == "2018.10.0032.g0f7a7ec8f-master"
     assert j2.get_type_display() == "FED"
