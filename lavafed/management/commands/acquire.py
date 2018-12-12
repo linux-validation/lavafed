@@ -98,7 +98,7 @@ class Command(LAVAFedCommand):
             "slave_public_key": self.lab_cfg["certificates"]["public"],
             "slave_private_key": self.lab_cfg["certificates"]["private"],
             "slave_version": version.version,
-            "timeout": max(30, remaining_time - 30),
+            "timeout": max(30, remaining_time - 120),  # TODO this should be automatic
         }
         job_def = render_template(
             options["config"] / "labs" / options["lab"] / "jobs" / "lava-slave.jinja2",
