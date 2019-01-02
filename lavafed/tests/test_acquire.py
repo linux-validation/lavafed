@@ -242,21 +242,21 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
         ("lavafed", 20, "--> [master] acquire 'device-01@lava.test'"),
     ]
 
-    assert Job.objects.count() == 2
+    assert Job.objects.count() == 2  # nosec - pytest
     (j1, j2) = Job.objects.all()
-    assert j1.name == "lava-slave"
-    assert j1.device.name == "lava-slave"
-    assert j1.version.version == "2018.10.0032.g0f7a7ec8f-master"
-    assert j1.get_arch_display() == "aarch64"
-    assert j1.get_type_display() == "SLAVE"
-    assert j1.get_health_display() == "Unknown"
-    assert j1.lava == 1
-    assert j2.name == "qemu - health-check"
-    assert j2.get_arch_display() == "aarch64"
-    assert j2.version.version == "2018.10.0032.g0f7a7ec8f-master"
-    assert j2.get_type_display() == "FED"
-    assert j2.get_health_display() == "Unknown"
-    assert j2.lava == 42
+    assert j1.name == "lava-slave"  # nosec - pytest
+    assert j1.device.name == "lava-slave"  # nosec - pytest
+    assert j1.version.version == "2018.10.0032.g0f7a7ec8f-master"  # nosec - pytest
+    assert j1.get_arch_display() == "aarch64"  # nosec - pytest
+    assert j1.get_type_display() == "SLAVE"  # nosec - pytest
+    assert j1.get_health_display() == "Unknown"  # nosec - pytest
+    assert j1.lava == 1  # nosec - pytest
+    assert j2.name == "qemu - health-check"  # nosec - pytest
+    assert j2.get_arch_display() == "aarch64"  # nosec - pytest
+    assert j2.version.version == "2018.10.0032.g0f7a7ec8f-master"  # nosec - pytest
+    assert j2.get_type_display() == "FED"  # nosec - pytest
+    assert j2.get_health_display() == "Unknown"  # nosec - pytest
+    assert j2.lava == 42  # nosec - pytest
 
 
 @pytest.mark.django_db
