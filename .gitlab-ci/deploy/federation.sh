@@ -25,6 +25,7 @@ else
       --restart always \
       -p 9001:80 \
       -v "/home/lavafed/federation/db.sqlite3:/app/db.sqlite3" \
-      -v "/home/lavafed/federation/etc/:/app/etc/" \
+      -v "/home/lavafed/federation/etc/labs/:/app/etc/labs/" \
+      -v "/home/lavafed/federation/etc/master.yaml:/app/etc/master.yaml" \
       "$CI_REGISTRY_IMAGE:latest"
 fi
