@@ -22,9 +22,9 @@
           <td>{{ device.name }}</td>
           <td><a href="{% url "labs.show" device.lab.name %}">{{ device.lab.name }}</a></td>
           {% if device.acquired %}
-          <td><i class="text-success far fa-check-circle"></i></dt>
+          <td title="Acquired"><i class="text-success far fa-check-circle"></i></dt>
           {% else %}
-          <td><i class="text-danger far fa-circle"></i></dt>
+          <td title="Released"><i class="text-danger far fa-circle"></i></dt>
           {% endif %}
         </tr>
         {% endfor %}
@@ -49,13 +49,17 @@
           <td>{{ job.name }}</td>
           <td>{{ job.device.name }}</td>
           <td><a href="{% url 'versions.show' job.version.version %}">{{ job.version.version }}</a></td>
-          {% if job.get_health_display == "Complete" %}
-          <td><i class=" text-success fas fa-check-circle"></i></td>
-          {% elif job.get_health_display == "Incomplete" %}
-          <td><i class="text-danger fas fa-exclamation-circle"></i></td>
-          {% else %}
-          <td title="{{ job.get_health_display }}"><i class="text-warning far fa-question-circle"></i></td>
-          {% endif %}
+          <td title="{{ job.get_health_display }}">
+            {% if job.get_health_display == "Unknown" %}
+            <i class="text-secondary far fa-question-circle"></i>
+            {% elif job.get_health_display == "Complete" %}
+            <i class=" text-success fas fa-check-circle"></i>
+            {% elif job.get_health_display == "Incomplete" %}
+            <i class="text-danger fas fa-exclamation-circle"></i>
+            {% else %}
+            <i class="text-warning fas fa-ban"></i>
+            {% endif %}
+          </td>
           <td>{{ job.get_arch_display }}</td>
           <td>{{ job.get_type_display }}</td>
         </tr>
