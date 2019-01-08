@@ -256,6 +256,10 @@ class Command(LAVAFedCommand):
                     job, kwargs["config"] / "templates", **context
                 )
 
+                if job_def is None:
+                    self.logger.error("--> Unable to render template '%s'", job)
+                    continue
+
                 # Load job name from job definition
                 job_name = yaml.safe_load(job_def)["metadata"]["job.name"]
 

@@ -234,7 +234,10 @@ def render_template(f_template, base_dir, **kwargs):
     )
     data = f_template.read_text(encoding="utf-8")
     template = env.from_string(data)
-    return template.render(**kwargs)
+    try:
+        return template.render(**kwargs)
+    except jinja2.TemplateNotFound:
+        return None
 
 
 def wait_for_devices(proxy, logger, devices, release):
