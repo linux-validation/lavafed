@@ -1,25 +1,39 @@
 {% extends 'lavafed/base.html' %}
+{% load static %}
 
 {% block title %} - labs{% endblock %}
 
 {% block nav_labs %}active{% endblock %}
 
+{% block style %}
+  .canvas {
+    width: 50%;
+  }
+{% endblock %}
+
 {% block body %}
 <div class="row">
   <div class="col">
     <h1>Labs</h1>
+
+    <div class="mx-auto canvas">
+        <canvas id="canvas"></canvas>
+    </div>
+
     <table class="table">
       <thead class="thead-light">
         <tr>
           <th>name</th>
           <th>devices</th>
+          <th>jobs</th>
         </tr>
       </thead>
       <tbody>
         {% for lab in labs %}
         <tr>
           <td><a href="{% url "labs.show" lab.name %}">{{ lab.name }}</a></td>
-          <td>{{ lab.device_set.count }}</td>
+          <td>{{ lab.devices.count }}</td>
+          <td>{{ lab.jobs.count }}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -28,3 +42,38 @@
 </div>
 
 {% endblock body %}
+
+{% block scripts %}
+<script src="{% get_static_prefix %}lavafed/js/chart-v2.7.2.min.js"></script>
+<script>
+  var config = {
+    type: 'doughnut',
+    data: {
+      labels: [{% for lab in labs %}"{{ lab.name }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
+      datasets: [{
+        data: [{% for lab in labs %}{{ lab.jobs.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+        {% with labs.count as count %}
+        backgroundColor: [{% for lab in labs %}"hsl(" + String(({{ forloop.counter }} / {{ count }}) * 100) + ", 75%, 40%)"{% if not forloop.last %}, {%endif %}{% endfor %}],
+        {% endwith %}
+      }]
+    },
+    options: {
+      responsive: true,
+      layout: {
+        padding: 5,
+      },
+      tooltips: {
+        mode: 'index',
+      },
+      hover: {
+        mode: 'index'
+      },
+    }
+  };
+
+  window.onload = function() {
+    var ctx = document.getElementById('canvas').getContext('2d');
+    window.myLine = new Chart(ctx, config);
+  };
+</script>
+{% endblock %}

@@ -13,6 +13,7 @@
         <tr>
           <th>name</th>
           <th>devices</th>
+          <th>jobs</th>
         </tr>
       </thead>
       <tbody>
@@ -20,6 +21,7 @@
         <tr>
           <td><a href="{% url "device_types.show" dt.name %}">{{ dt.name }}</a></td>
           <td>{{ dt.device_set.count }}</td>
+          <td>{{ dt.jobs.count }}</td>
         </tr>
         {% endfor %}
       </tbody>

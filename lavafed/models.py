@@ -78,6 +78,9 @@ class DeviceType(models.Model):
     def __str__(self):
         return "%s" % self.name
 
+    def jobs(self):
+        return Job.objects.filter(device__dt=self)
+
 
 class Job(models.Model):
     name = models.CharField(blank=False, max_length=255)
@@ -121,6 +124,9 @@ class Lab(models.Model):
 
     def devices(self):
         return self.device_set.order_by("name")
+
+    def jobs(self):
+        return Job.objects.filter(device__lab=self)
 
 
 class Token(models.Model):
