@@ -118,6 +118,7 @@ class Job(models.Model):
 
 class Lab(models.Model):
     name = models.CharField(primary_key=True, max_length=200)
+    url = models.URLField()
 
     def __str__(self):
         return "%s" % self.name

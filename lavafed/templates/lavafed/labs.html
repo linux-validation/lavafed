@@ -32,7 +32,7 @@
       <tbody>
         {% for lab in labs %}
         <tr>
-          <td><a href="{% url "labs.show" lab.name %}">{{ lab.name }}</a></td>
+          <td><a href="{% url "labs.show" lab.name %}">{{ lab.name }}</a> <a href="{{ lab.url }}"><i class="fas fa-link"></i></a></td>
           {% with lab.last_slave.get_health_display as last_health %}
           <td title="last_health">
             {% if last_health == "Unknown" %}
