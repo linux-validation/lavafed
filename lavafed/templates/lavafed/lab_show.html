@@ -22,9 +22,9 @@
           <td>{{ device.name }}</td>
           <td><a href="{% url "device_types.show" device.dt.name %}">{{ device.dt.name }}</a></td>
           {% if device.acquired %}
-          <td title="Acquired"><i class="text-success far fa-check-circle"></i></dt>
+          <td title="Acquired"><i class="text-success far fa-check-circle"></i></td>
           {% else %}
-          <td title="Released"><i class="text-danger far fa-circle"></i></dt>
+          <td title="Released"><i class="text-danger far fa-circle"></i></td>
           {% endif %}
         </tr>
         {% endfor %}
