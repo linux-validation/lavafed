@@ -9,6 +9,9 @@
   .canvas {
     width: 80%;
   }
+  .disabled {
+    opacity: 0.1;
+  }
 {% endblock %}
 
 {% block body %}
@@ -47,10 +50,10 @@
           <td>{{ version.device_types|length }}</td>
           <td>{{ version.job_set.count }}</td>
           <td>
-            <span class="badge badge-pill badge-success">{{ res.complete }}</span> /
-            <span class="badge badge-pill badge-danger">{{ res.incomplete }}</span> /
-            <span class="badge badge-pill badge-warning">{{ res.canceled }}</span> /
-            <span class="badge badge-pill badge-secondary">{{ res.unknown }}</span>
+            <span class="badge badge-pill badge-success{% if not res.complete %} disabled{% endif %}">{{ res.complete }}</span> /
+            <span class="badge badge-pill badge-danger{% if not res.incomplete %} disabled{% endif %}">{{ res.incomplete }}</span> /
+            <span class="badge badge-pill badge-warning{% if not res.canceled %} disabled{% endif %}">{{ res.canceled }}</span> /
+            <span class="badge badge-pill badge-secondary{% if not res.unknown %} disabled{% endif %}">{{ res.unknown }}</span>
           </td>
         </tr>
         {% endwith %}
