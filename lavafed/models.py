@@ -128,6 +128,12 @@ class Lab(models.Model):
     def jobs(self):
         return Job.objects.filter(device__lab=self)
 
+    def last_slave(self):
+        ret = self.jobs().filter(type=Job.TYPE_SLAVE).order_by("version").last()
+        if ret:
+            return ret
+        return self.jobs().filter(type=Job.TYPE_META).order_by("version").last()
+
 
 class Token(models.Model):
     token = models.CharField(max_length=64, default=_make_secret)

@@ -24,6 +24,7 @@
       <thead class="thead-light">
         <tr>
           <th>name</th>
+          <th>health</th>
           <th>devices</th>
           <th>jobs</th>
         </tr>
@@ -32,6 +33,19 @@
         {% for lab in labs %}
         <tr>
           <td><a href="{% url "labs.show" lab.name %}">{{ lab.name }}</a></td>
+          {% with lab.last_slave.get_health_display as last_health %}
+          <td title="last_health">
+            {% if last_health == "Unknown" %}
+            <i class="text-secondary far fa-question-circle"></i>
+            {% elif last_health == "Complete" %}
+            <i class=" text-success fas fa-check-circle"></i>
+            {% elif last_health == "Incomplete" %}
+            <i class="text-danger fas fa-exclamation-circle"></i>
+            {% else %}
+            <i class="text-warning fas fa-ban"></i>
+            {% endif %}
+          </td>
+          {% endwith %}
           <td>{{ lab.devices.count }}</td>
           <td>{{ lab.jobs.count }}</td>
         </tr>
