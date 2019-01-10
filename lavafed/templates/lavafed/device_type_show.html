@@ -45,6 +45,12 @@
       </thead>
       <tbody>
         {% for job in jobs %}
+        {% ifchanged job.version.version %}
+        {% if not forloop.first %}
+      </tbody>
+      <tbody>
+        {% endif %}
+        {% endifchanged %}
         <tr>
           <td>{{ job.name }}</td>
           <td>{{ job.device.name }}</td>
