@@ -17,25 +17,12 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
-from voluptuous import Any, Match, MultipleInvalid, Required, Schema, Url
+from voluptuous import Any, Match, MultipleInvalid, Optional, Required, Schema, Url
 
 from .constants import CFG_DURATION_RE, CFG_STARTING_RE
 
 
 def lab_schema():
-    every = Any(
-        "day",
-        "weekday",
-        "weekend",
-        "monday",
-        "tuesday",
-        "wednesday",
-        "thursday",
-        "friday",
-        "saturday",
-        "sunday",
-    )
-
     return Schema(
         {
             Required("url"): Url(),
@@ -43,19 +30,29 @@ def lab_schema():
             Required("token"): str,
             Required("arch"): Any("aarch64", "amd64"),
             # TODO: improve starting and duration parsing
-            Required("slot"): Schema(
-                {
-                    Required("every"): every,
-                    Required("starting"): Match(CFG_STARTING_RE),
-                    Required("timezone"): str,
-                    Required("duration"): Match(CFG_DURATION_RE),
-                }
-            ),
-            Required("certificates"): Schema(
-                {Required("public"): str, Required("private"): str}
-            ),
-            "dispatcher": dict,
-            Required("devices"): Schema([str]),
+            Required("slot"): {
+                Required("every"): Any(
+                    "day",
+                    "weekday",
+                    "weekend",
+                    "monday",
+                    "tuesday",
+                    "wednesday",
+                    "thursday",
+                    "friday",
+                    "saturday",
+                    "sunday",
+                ),
+                Required("starting"): Match(CFG_STARTING_RE),
+                Required("timezone"): str,
+                Required("duration"): Match(CFG_DURATION_RE),
+            },
+            Required("certificates"): {
+                Required("public"): str,
+                Required("private"): str,
+            },
+            Optional("dispatcher"): dict,
+            Required("devices"): [str],
         }
     )
 
@@ -69,7 +66,7 @@ def master_schema():
             Required("token"): str,
             Required("master"): Url(),
             Required("logs"): Url(),
-            Required("certificates"): Schema({Required("public"): str}),
-            Required("api"): Schema({Required("url"): Url(), Required("token"): str}),
+            Required("certificates"): {Required("public"): str},
+            Required("api"): {Required("url"): Url(), Required("token"): str},
         }
     )
