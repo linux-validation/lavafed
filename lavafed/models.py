@@ -34,8 +34,8 @@ class Device(models.Model):
         indexes = [models.Index(fields=["name", "lab"])]
 
     name = models.CharField(blank=False, max_length=200)
-    dt = models.ForeignKey("DeviceType")
-    lab = models.ForeignKey("Lab")
+    dt = models.ForeignKey("DeviceType", on_delete=models.CASCADE)
+    lab = models.ForeignKey("Lab", on_delete=models.CASCADE)
     acquired = models.BooleanField(blank=False, default=False)
 
     HEALTH_GOOD, HEALTH_UNKNOWN, HEALTH_LOOPING, HEALTH_BAD, HEALTH_MAINTENANCE, HEALTH_RETIRED = range(
@@ -84,8 +84,8 @@ class DeviceType(models.Model):
 
 class Job(models.Model):
     name = models.CharField(blank=False, max_length=255)
-    device = models.ForeignKey("Device")
-    version = models.ForeignKey("Version")
+    device = models.ForeignKey("Device", on_delete=models.CASCADE)
+    version = models.ForeignKey("Version", on_delete=models.CASCADE)
     lava = models.IntegerField(blank=False, verbose_name="Lava job id")
 
     ARCH_AMD64, ARCH_AARCH64 = range(2)
@@ -139,7 +139,7 @@ class Lab(models.Model):
 class Token(models.Model):
     token = models.CharField(max_length=64, default=_make_secret)
     description = models.CharField(blank=True, null=True, max_length=150)
-    lab = models.ForeignKey(Lab)
+    lab = models.ForeignKey(Lab, on_delete=models.CASCADE)
 
     class Meta:
         unique_together = ("token", "lab")
