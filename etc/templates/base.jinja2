@@ -22,7 +22,7 @@ metadata:
     job.type: {{ job_type|default("test") }}
     lab.name: {{ lab_name }}
     slave.arch: {{ slave_arch }}
-    slave.version: {{ slave_version }}
+    slave.version: "{{ slave_version }}"
 
 notify:
   criteria:
