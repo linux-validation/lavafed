@@ -19,15 +19,27 @@
 
 from datetime import datetime
 import jinja2
+import logging
 import pathlib
 import pytest
 import pytz
 import xmlrpc.client
 import yaml
 
+from django.core.management import call_command
 from django.utils import timezone
 
-from lavafed.utils import build_docker_version, Slot, suppress404
+from lavafed.models import Device, DeviceType, Job, Lab, Token, Version
+from lavafed.utils import (
+    build_docker_version,
+    build_proxy,
+    build_uri,
+    copy_device,
+    Slot,
+    suppress404,
+)
+
+from .conftest import RecordingProxyFactory
 
 
 def test_slot_every_day(monkeypatch):
@@ -188,6 +200,106 @@ def test_build_docker_version():
     assert build_docker_version("2018.10") == "2018.10"  # nosec - pytest
     with pytest.raises(Exception):
         assert build_docker_version("2018")  # nosec - pytest
+
+
+def test_build_uri():
+    assert build_uri("https://example.com/RPC2", "user", "token") == (
+        "https",
+        "https://user:token@example.com/RPC2",
+    )
+    assert build_uri("http://example.com/RPC2", "user", "token") == (
+        "http",
+        "http://user:token@example.com/RPC2",
+    )
+    assert build_uri("https://example.com:8443/RPC2", "user", "token") == (
+        "https",
+        "https://user:token@example.com:8443/RPC2",
+    )
+
+
+@pytest.mark.django_db
+def test_copy_device(caplog, monkeypatch):
+    monkeypatch.setattr(xmlrpc.client, "ServerProxy", RecordingProxyFactory())
+    caplog.set_level(logging.DEBUG)
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "master",
+        [
+            {"request": "scheduler.device_types.list", "args": (), "ret": []},
+            {
+                "request": "scheduler.device_types.add",
+                "args": ("dt-01", "", True, False, 24, "hours"),
+                "ret": None,
+            },
+            {"request": "scheduler.devices.list", "args": (), "ret": []},
+            {
+                "request": "scheduler.devices.add",
+                "args": (
+                    "device-01@lab.test",
+                    "dt-01",
+                    "lab.test",
+                    None,
+                    None,
+                    True,
+                    "MAINTENANCE",
+                    None,
+                ),
+                "ret": [],
+            },
+            {
+                "request": "scheduler.devices.tags.add",
+                "args": ("device-01@lab.test", "lab.test"),
+                "ret": [],
+            },
+            {
+                "request": "scheduler.devices.set_dictionary",
+                "args": ("device-01@lab.test", "{% extends 'dt-01.jinja2' %}"),
+                "ret": [],
+            },
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "lab",
+        [
+            {
+                "request": "scheduler.devices.show",
+                "args": ("device-01",),
+                "ret": {"health": "Good", "device_type": "dt-01"},
+            },
+            {
+                "request": "scheduler.devices.get_dictionary",
+                "args": ("device-01", False),
+                "ret": "{% extends 'dt-01.jinja2' %}",
+            },
+        ],
+    )
+    lab = Lab.objects.create(name="lab.test", url="http://lab.test.org")
+    dt = DeviceType.objects.create(name="dt-01")
+    device = Device.objects.create(name="device-01", dt=dt, lab=lab, acquired=False)
+    lab_proxy = build_proxy(
+        {
+            "url": "https://lava.test/RPC2",
+            "username": "lava_lab_user",
+            "token": "lava_lab_token",
+        }
+    )
+    master_proxy = build_proxy(
+        {
+            "url": "https://federation.lavasoftware.org/lava/RPC2/",
+            "username": "lava_master_user",
+            "token": "lava_master_token",
+        }
+    )
+    copy_device(device, master_proxy, lab_proxy, logging.getLogger())
+    assert xmlrpc.client.ServerProxy.master == []
+    assert xmlrpc.client.ServerProxy.lab == []
+    assert caplog.record_tuples == [  # nosec - pytest
+        ("root", 10, "--> create device-type 'dt-01'"),
+        ("root", 10, "--> add device as 'device-01@lab.test'"),
+        ("root", 10, "--> add tag 'lab.test'"),
+        ("root", 10, "--> update device dict"),
+    ]
 
 
 def test_suppress():
