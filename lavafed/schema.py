@@ -52,7 +52,12 @@ def lab_schema():
                 Required("private"): str,
             },
             Optional("dispatcher"): dict,
-            Required("devices"): [str],
+            Required("devices"): [
+                {
+                    Required("name"): str,
+                    Optional("patches"): [{Required("from"): str, Required("to"): str}],
+                }
+            ],
         }
     )
 

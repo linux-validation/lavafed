@@ -200,7 +200,13 @@ def build_uri(url, username, token):
     return (p.scheme, uri)
 
 
-def copy_device(device, master, lab, logger):
+def get_device_config(lab_config, name):
+    for d in lab_config:
+        if d["name"] == name:
+            return d
+
+
+def copy_device(device, master, lab, devices_config, logger):
     # TODO: lab_name worker should exists before calling this!
     device_config = lab.scheduler.devices.show(device.name)
     device_dict = str(lab.scheduler.devices.get_dictionary(device.name, False))
@@ -223,6 +229,11 @@ def copy_device(device, master, lab, logger):
     logger.debug("--> add tag '%s'", device.lab.name)
     master.scheduler.devices.tags.add(d_name, device.lab.name)
     logger.debug("--> update device dict")
+
+    # Patch device dict if needed
+    device_cfg = get_device_config(devices_config, device.name)
+    for patch in device_cfg.get("patches", []):
+        device_dict = device_dict.replace(patch["from"], patch["to"])
     master.scheduler.devices.set_dictionary(d_name, device_dict)
 
 

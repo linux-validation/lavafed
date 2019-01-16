@@ -23,5 +23,5 @@ certificates:
 #  prefix: lavafed
 
 devices:
-- <device_01>
-- <device_02>
+- name: <device_01>
+- name: <device_02>
