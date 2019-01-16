@@ -126,6 +126,8 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
         ],
     )
     call_command("acquire", "lava.test", "--config", tmpdir)
+    assert xmlrpc.client.ServerProxy.master == []
+    assert xmlrpc.client.ServerProxy.lab == []
     assert caplog.record_tuples == [  # nosec - pytest
         ("lavafed", 20, "[INIT] Loading config '%s'" % tmpdir),
         ("lavafed", 10, "[INIT] * master.yaml"),
@@ -248,7 +250,8 @@ def test_acquire_not_in_slot(caplog, monkeypatch, setup, tmpdir):
     )
 
     call_command("acquire", "lava.test", "--config", tmpdir)
-    print(caplog.record_tuples)
+    assert xmlrpc.client.ServerProxy.master == []
+    assert xmlrpc.client.ServerProxy.lab == []
     assert caplog.record_tuples == [  # nosec - pytest
         ("lavafed", 20, "[INIT] Loading config '%s'" % tmpdir),
         ("lavafed", 10, "[INIT] * master.yaml"),
