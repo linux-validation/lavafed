@@ -35,6 +35,7 @@ from lavafed.utils import (
     build_proxy,
     build_uri,
     copy_device,
+    get_device_config,
     Slot,
     suppress404,
 )
@@ -291,7 +292,11 @@ def test_copy_device(caplog, monkeypatch):
             "token": "lava_master_token",
         }
     )
-    copy_device(device, master_proxy, lab_proxy, logging.getLogger())
+    devices_cfg = [
+        {"name": "device-01"},
+        {"name": "device-02", "patches": [{"from": "localhost", "to": "external"}]},
+    ]
+    copy_device(device, master_proxy, lab_proxy, devices_cfg, logging.getLogger())
     assert xmlrpc.client.ServerProxy.master == []
     assert xmlrpc.client.ServerProxy.lab == []
     assert caplog.record_tuples == [  # nosec - pytest
@@ -300,6 +305,110 @@ def test_copy_device(caplog, monkeypatch):
         ("root", 10, "--> add tag 'lab.test'"),
         ("root", 10, "--> update device dict"),
     ]
+
+
+@pytest.mark.django_db
+def test_copy_device_patch(caplog, monkeypatch):
+    monkeypatch.setattr(xmlrpc.client, "ServerProxy", RecordingProxyFactory())
+    caplog.set_level(logging.DEBUG)
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "master",
+        [
+            {"request": "scheduler.device_types.list", "args": (), "ret": []},
+            {
+                "request": "scheduler.device_types.add",
+                "args": ("dt-01", "", True, False, 24, "hours"),
+                "ret": None,
+            },
+            {"request": "scheduler.devices.list", "args": (), "ret": []},
+            {
+                "request": "scheduler.devices.add",
+                "args": (
+                    "device-02@lab.test",
+                    "dt-01",
+                    "lab.test",
+                    None,
+                    None,
+                    True,
+                    "MAINTENANCE",
+                    None,
+                ),
+                "ret": [],
+            },
+            {
+                "request": "scheduler.devices.tags.add",
+                "args": ("device-02@lab.test", "lab.test"),
+                "ret": [],
+            },
+            {
+                "request": "scheduler.devices.set_dictionary",
+                "args": (
+                    "device-02@lab.test",
+                    "{% extends 'dt-01.jinja2' %}\n{% set power_on = \"telnet 10.1.1.2 7501\" %}",
+                ),
+                "ret": [],
+            },
+        ],
+    )
+    monkeypatch.setattr(
+        xmlrpc.client.ServerProxy,
+        "lab",
+        [
+            {
+                "request": "scheduler.devices.show",
+                "args": ("device-02",),
+                "ret": {"health": "Good", "device_type": "dt-01"},
+            },
+            {
+                "request": "scheduler.devices.get_dictionary",
+                "args": ("device-02", False),
+                "ret": "{% extends 'dt-01.jinja2' %}\n{% set power_on = \"telnet localhost 7501\" %}",
+            },
+        ],
+    )
+    lab = Lab.objects.create(name="lab.test", url="http://lab.test.org")
+    dt = DeviceType.objects.create(name="dt-01")
+    device = Device.objects.create(name="device-02", dt=dt, lab=lab, acquired=False)
+    lab_proxy = build_proxy(
+        {
+            "url": "https://lava.test/RPC2",
+            "username": "lava_lab_user",
+            "token": "lava_lab_token",
+        }
+    )
+    master_proxy = build_proxy(
+        {
+            "url": "https://federation.lavasoftware.org/lava/RPC2/",
+            "username": "lava_master_user",
+            "token": "lava_master_token",
+        }
+    )
+    devices_cfg = [
+        {"name": "device-01"},
+        {
+            "name": "device-02",
+            "patches": [{"from": "telnet localhost", "to": "telnet 10.1.1.2"}],
+        },
+    ]
+    copy_device(device, master_proxy, lab_proxy, devices_cfg, logging.getLogger())
+    assert xmlrpc.client.ServerProxy.master == []
+    assert xmlrpc.client.ServerProxy.lab == []
+    assert caplog.record_tuples == [  # nosec - pytest
+        ("root", 10, "--> create device-type 'dt-01'"),
+        ("root", 10, "--> add device as 'device-02@lab.test'"),
+        ("root", 10, "--> add tag 'lab.test'"),
+        ("root", 10, "--> update device dict"),
+    ]
+
+
+def test_get_device_config():
+    assert get_device_config(
+        [{"name": "device-01"}, {"name": "device-02", "patches": []}], "device-01"
+    ) == {"name": "device-01"}
+    assert get_device_config(
+        [{"name": "device-01"}, {"name": "device-02", "patches": []}], "device-02"
+    ) == {"name": "device-02", "patches": []}
 
 
 def test_suppress():

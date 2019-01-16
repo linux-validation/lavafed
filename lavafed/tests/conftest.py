@@ -97,8 +97,8 @@ certificates:
   private: "lab_priv_cert"
   public: "lab_pub_cert"
 devices:
-- device-01
-- device-02
+- name: device-01
+- name: device-02
 """
     tmpdir.mkdir("labs")
     (tmpdir / "labs").mkdir("lava.test")

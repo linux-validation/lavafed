@@ -37,9 +37,10 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
     caplog.set_level(logging.DEBUG)
 
     # This should be tested in another test
-    def fake_copy_device(device, master, lab, log):
+    def fake_copy_device(device, master, lab, devices_cfg, log):
         assert device.name == "device-01"  # nosec - pytest
         assert device.dt.name == "dt-01"  # nosec - pytest
+        assert devices_cfg == [{"name": "device-01"}, {"name": "device-02"}]
 
     monkeypatch.setattr(utils, "copy_device", fake_copy_device)
 

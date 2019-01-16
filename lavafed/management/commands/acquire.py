@@ -195,7 +195,8 @@ class Command(LAVAFedCommand):
             .exclude(dt__name="lava-slave")
             .values_list("name", flat=True)
         )
-        for device_name in self.lab_cfg["devices"]:
+        for device in self.lab_cfg["devices"]:
+            device_name = device["name"]
             if device_name in acquired:
                 self.logger.info("- %s [already added]", device_name)
                 continue
@@ -228,7 +229,9 @@ class Command(LAVAFedCommand):
             dt__name="lava-slave"
         ):
             self.logger.info("- %s", device.name)
-            copy_device(device, self.master, self.lab, self.logger)
+            copy_device(
+                device, self.master, self.lab, self.lab_cfg["devices"], self.logger
+            )
 
         self.logger.info("[master] submit:")
         lab_dir = kwargs["config"] / "labs" / kwargs["lab"]
