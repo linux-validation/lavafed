@@ -6,7 +6,7 @@
 {% set job_type = "slave" %}
 {% set job_visibility = "personal" %}
 {% set metadata_dt = "lava-slave" %}
-{% set tags = [] %}
+{% set tags = tags|default([]) %}
 
 {% block actions %}
 - deploy:
