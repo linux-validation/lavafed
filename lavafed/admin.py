@@ -32,6 +32,10 @@ class JobAdmin(admin.ModelAdmin):
     list_filter = ("type", "health", "version")
 
 
+class LabAdmin(admin.ModelAdmin):
+    list_display = ("name", "url")
+
+
 class TokenAdmin(admin.ModelAdmin):
     list_display = ("lab", "description")
     list_filter = ("lab",)
@@ -40,6 +44,6 @@ class TokenAdmin(admin.ModelAdmin):
 admin.site.register(Device, DeviceAdmin)
 admin.site.register(DeviceType)
 admin.site.register(Job, JobAdmin)
-admin.site.register(Lab)
+admin.site.register(Lab, LabAdmin)
 admin.site.register(Token, TokenAdmin)
 admin.site.register(Version)
