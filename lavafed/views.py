@@ -67,8 +67,10 @@ def api_v0_1_jobs(request):
     # Save the job type
     if metadata["job.type"] == "slave":
         job.type = Job.TYPE_SLAVE
-    elif metadata["job.type"] == "meta" or metadata["job.type"] == "package":
+    elif metadata["job.type"] == "meta":
         job.type = Job.TYPE_META
+    elif metadata["job.type"] == "package":
+        job.type = Job.TYPE_PACKAGE
     else:
         job.type = Job.TYPE_FED
 

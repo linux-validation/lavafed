@@ -86,15 +86,21 @@ class Job(models.Model):
     name = models.CharField(blank=False, max_length=255)
     device = models.ForeignKey("Device", on_delete=models.CASCADE)
     version = models.ForeignKey("Version", on_delete=models.CASCADE)
-    lava = models.IntegerField(blank=False, verbose_name="Lava job id")
+    lava = models.IntegerField(default=0, verbose_name="Lava job id")
+    created = models.DateTimeField(auto_now=False, auto_now_add=True)
 
     ARCH_AMD64, ARCH_AARCH64 = range(2)
     ARCH_CHOICES = ((ARCH_AMD64, "amd64"), (ARCH_AARCH64, "aarch64"))
     ARCH_REVERSE = {"amd64": ARCH_AMD64, "aarch64": ARCH_AARCH64}
     arch = models.IntegerField(choices=ARCH_CHOICES, default=ARCH_AMD64)
 
-    TYPE_FED, TYPE_SLAVE, TYPE_META = range(3)
-    TYPE_CHOICES = ((TYPE_FED, "FED"), (TYPE_SLAVE, "SLAVE"), (TYPE_META, "META"))
+    TYPE_FED, TYPE_SLAVE, TYPE_META, TYPE_PACKAGE = range(4)
+    TYPE_CHOICES = (
+        (TYPE_FED, "FED"),
+        (TYPE_SLAVE, "SLAVE"),
+        (TYPE_META, "META"),
+        (TYPE_PACKAGE, "PACKAGE"),
+    )
     type = models.IntegerField(choices=TYPE_CHOICES, default=TYPE_FED)
 
     HEALTH_UNKNOWN, HEALTH_COMPLETE, HEALTH_INCOMPLETE, HEALTH_CANCELED = range(4)
