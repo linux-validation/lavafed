@@ -58,16 +58,16 @@ def api_v0_1_jobs(request):
     version, _ = Version.objects.get_or_create(version=metadata["slave.version"])
     job, _ = Job.objects.get_or_create(
         device=device,
-        lava=job_id,
         name=metadata["job.name"],
         version=version,
         arch=Job.ARCH_REVERSE[metadata["slave.arch"]],
     )
+    job.lava = job_id
 
     # Save the job type
     if metadata["job.type"] == "slave":
         job.type = Job.TYPE_SLAVE
-    elif metadata["job.type"] == "meta":
+    elif metadata["job.type"] == "meta" or metadata["job.type"] == "package":
         job.type = Job.TYPE_META
     else:
         job.type = Job.TYPE_FED
