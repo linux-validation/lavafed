@@ -111,7 +111,15 @@ def home(request):
 def device_show(request, lab, device):
     lab = get_object_or_404(Lab, name=lab)
     device = get_object_or_404(Device, name=device, lab=lab)
-    jobs = device.job_set.order_by("-version__version")
+    data = device.job_set.order_by("-version__version")
+    paginator = Paginator(data, min(int(request.GET.get("per_pages", 20)), 100))
+    try:
+        jobs = paginator.page(request.GET.get("page"))
+    except PageNotAnInteger:
+        jobs = paginator.page(1)
+    except EmptyPage:
+        jobs = paginator.page(paginator.num_pages)
+
     return render(
         request,
         "lavafed/device_show.html",

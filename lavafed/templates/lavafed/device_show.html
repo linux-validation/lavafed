@@ -46,6 +46,12 @@
         {% endfor %}
       </tbody>
     </table>
+  {% if jobs.has_previous %}
+    <a href=".?page={{ jobs.previous_page_number }}{% if "per_pages" in request.GET %}&per_pages={{ request.GET.per_pages }}{% endif %}" class="btn btn-info"><i class="fas fa-backward"></i> Previous</a>
+  {% endif %}
+  {% if jobs.has_next %}
+    <a href=".?page={{ jobs.next_page_number }}{% if "per_pages" in request.GET %}&per_pages={{ request.GET.per_pages }}{% endif %}" class="btn btn-info float-right">Next <i class="fas fa-forward"></i></a>
+  {% endif %}
   </div>
 </div>
 
