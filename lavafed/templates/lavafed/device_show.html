@@ -1,0 +1,52 @@
+{% extends 'lavafed/base.html' %}
+
+{% block title %} - devices{% endblock %}
+
+{% block nav_devices %}active{% endblock %}
+
+{% block body %}
+<div class="row">
+  <div class="col">
+    <h4>Device {{ device.name }}@{{ lab.name }}</h4>
+    <table class="table">
+      <thead class="thead-light">
+        <tr>
+          <th>name</th>
+          <th>version</th>
+          <th>lava</th>
+          <th>end time</th>
+          <th>health</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in jobs %}
+        {% ifchanged job.version.version %}
+        {% if not forloop.first %}
+      </tbody>
+      <tbody>
+        {% endif %}
+        {% endifchanged %}
+        <tr>
+          <td>{{ job.name }}</td>
+          <td><a href="{% url 'versions.show' job.version.version %}">{{ job.version.version }}</a></td>
+          <td>{{ job.lava }}</td>
+          <td title="{{ job.created }}">{{ job.created|timesince }}</td>
+          <td title="{{ job.get_health_display }}">
+            {% if job.get_health_display == "Unknown" %}
+            <i class="text-secondary far fa-question-circle"></i>
+            {% elif job.get_health_display == "Complete" %}
+            <i class=" text-success fas fa-check-circle"></i>
+            {% elif job.get_health_display == "Incomplete" %}
+            <i class="text-danger fas fa-exclamation-circle"></i>
+            {% else %}
+            <i class="text-warning fas fa-ban"></i>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock body %}
