@@ -24,7 +24,7 @@
         {% for job in jobs %}
         <tr>
           <td>{{ job.name }}</td>
-          <td>{{ job.device.name }}</td>
+          <td><a href="{% url "device.show" job.device.lab.name job.device.name %}">{{ job.device.name }}</a></td>
           <td><a href="{% url "device_types.show" job.device.dt.name %}">{{ job.device.dt.name }}</a></td>
           <td><a href="{% url "labs.show" job.device.lab.name %}">{{ job.device.lab.name }}</a></td>
           <td title="{{ job.get_health_display }}">

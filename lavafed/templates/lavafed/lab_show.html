@@ -19,7 +19,7 @@
       <tbody>
         {% for device in lab.devices %}
         <tr>
-          <td>{{ device.name }}</td>
+          <td><a href="{% url "device.show" device.lab.name device.name %}">{{ device.name }}</a></td>
           <td><a href="{% url "device_types.show" device.dt.name %}">{{ device.dt.name }}</a></td>
           {% if device.acquired %}
           <td title="Acquired"><i class="text-success far fa-check-circle"></i></td>
@@ -52,7 +52,7 @@
           {% endifchanged %}
         <tr>
           <td>{{ job.name }}</td>
-          <td>{{ job.device.name }}</td>
+          <td><a href="{% url "device.show" job.device.lab.name job.device.name %}">{{ job.device.name }}</a></td>
           <td><a href="{% url 'versions.show' job.version.version %}">{{ job.version.version }}</a></td>
           <td title="{{ job.get_health_display }}">
             {% if job.get_health_display == "Unknown" %}

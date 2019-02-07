@@ -108,8 +108,22 @@ def home(request):
     return render(request, "lavafed/home.html", {})
 
 
-def devices(request):
+def device_show(request, lab, device):
+    lab = get_object_or_404(Lab, name=lab)
+    device = get_object_or_404(Device, name=device, lab=lab)
+    jobs = device.job_set.order_by("-version__version")
+    return render(
+        request,
+        "lavafed/device_show.html",
+        {"device": device, "lab": lab, "jobs": jobs},
+    )
+
+
+def devices(request, lab=None):
     q = Device.objects.all().order_by("name", "lab__name")
+    if lab is not None:
+        get_object_or_404(Lab, name=lab)
+        q = q.filter(lab__name=lab)
     devices = q.exclude(dt__name="lava-slave")
     lava_slaves = q.filter(dt__name="lava-slave")
     return render(

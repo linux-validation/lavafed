@@ -21,7 +21,7 @@
       <tbody>
         {% for device in devices %}
         <tr>
-          <td>{{ device.name }}</td>
+          <td><a href="{% url "device.show" device.lab.name device.name %}">{{ device.name }}</a></td>
           <td><a href="{% url "device_types.show" device.dt.name %}">{{ device.dt.name }}</a></td>
           <td><a href="{% url "labs.show" device.lab.name %}">{{ device.lab.name }}</a></td>
           <td>{{ device.job_set.count }}</td>
@@ -48,7 +48,7 @@
       <tbody>
         {% for device in lava_slaves %}
         <tr>
-          <td>{{ device.name }}</td>
+          <td><a href="{% url "device.show" device.lab.name device.name %}">{{ device.name }}</a></td>
           <td><a href="{% url "device_types.show" device.dt.name %}">{{ device.dt.name }}</a></td>
           <td><a href="{% url "labs.show" device.lab.name %}">{{ device.lab.name }}</a></td>
           <td>{{ device.job_set.count }}</td>
