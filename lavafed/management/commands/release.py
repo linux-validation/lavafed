@@ -115,9 +115,16 @@ class Command(LAVAFedCommand):
             type=Job.TYPE_FED,
             health=Job.HEALTH_UNKNOWN,
         ):
-            with suppress404(self.logger):
+            try:
                 self.logger.info("- %s (%d)", job.name, job.lava)
                 self.master.scheduler.jobs.cancel(job.lava)
+            except xmlrpc.client.Fault as exc:
+                if exc.faultCode == 404:
+                    self.logger.warning("--> not found")
+                else:
+                    # TODO: return the error code
+                    self.logger.error("--> unable to cancel")
+                    self.logger.exception(exc)
 
         self.logger.info("[master] release devices:")
         for device in Device.objects.filter(lab=lab, acquired=True).exclude(
