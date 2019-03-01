@@ -128,25 +128,29 @@ def test_jobs():
     }
 
     for f in TEMPLATE_DIR.glob("*.jinja2"):
+        # TODO: test lava-slave template
         if f.name in ["base.jinja2", "lava-slave.jinja2"]:
             continue
-        # TODO: fix the tests
-        if "cubietruck" in f.name:
-            continue
+        f_stem = f.stem
+        if f.name in ["cubietruck-nfs.jinja2", "cubietruck-ramdisk.jinja2"]:
+            f_stem = "cubietruck"
+        elif f.name == "qemu-armv7.jinja2":
+            f_stem = "qemu"
+
         ctx = base_ctx.copy()
-        ctx["device_name"] = f.stem + "-01"
+        ctx["device_name"] = f_stem + "-01"
         data = yaml.safe_load(render_template(f, TEMPLATE_DIR, **ctx))
 
-        assert data["device_type"] == f.stem  # nosec - pytest
+        assert data["device_type"] == f_stem  # nosec - pytest
         assert data["job_name"].startswith(  # nosec - pytest
-            "[lavafed master-2018.10-0018-g08ea617a4] " + f.stem
+            "[lavafed master-2018.10-0018-g08ea617a4] " + f_stem
         )
         assert data["timeouts"] == {"job": {"seconds": 100}}  # nosec - pytest
         assert data["visibility"] == "public"  # nosec - pytest
         assert data["tags"] == ["hello", "tag"]  # nosec - pytest
 
-        assert data["metadata"]["device.name"] == f.stem + "-01"  # nosec - pytest
-        assert data["metadata"]["device.type"] == f.stem  # nosec - pytest
+        assert data["metadata"]["device.name"] == f_stem + "-01"  # nosec - pytest
+        assert data["metadata"]["device.type"] == f_stem  # nosec - pytest
         assert data["metadata"]["job.type"] == "test"  # nosec - pytest
         assert data["metadata"]["lab.name"] == "lava.example.com"  # nosec - pytest
         assert data["metadata"]["slave.arch"] == "amd64"  # nosec - pytest
