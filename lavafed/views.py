@@ -21,12 +21,17 @@ import json
 import yaml
 
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
-from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
+from django.http import (
+    HttpResponse,
+    HttpResponseBadRequest,
+    HttpResponseForbidden,
+    JsonResponse,
+)
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
-from .models import Device, DeviceType, Job, Lab, Token, Version
+from .models import Device, DeviceType, Feature, Job, Lab, Token, Version
 
 
 @csrf_exempt
@@ -77,6 +82,16 @@ def api_v0_1_jobs(request):
     # Save the job health
     job.health = Job.HEALTH_REVERSE[data["health_string"]]
     job.save()
+
+    # Save the job features
+    for f_data in metadata.get("features", []):
+        (feature, _) = Feature.objects.get_or_create(name=f_data["name"])
+        feature.description = f_data["description"]
+        feature.type = Feature.reverse_type(f_data["type"])
+        if feature.type is None:
+            return HttpResponseBadRequest("Missing token or unknown token")
+        feature.save()
+        job.features.add(feature)
 
     # TODO: save the job logs, results, ...
 

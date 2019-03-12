@@ -82,12 +82,33 @@ class DeviceType(models.Model):
         return Job.objects.filter(device__dt=self)
 
 
+class Feature(models.Model):
+    name = models.CharField(primary_key=True, max_length=200)
+    description = models.TextField(null=True, blank=True)
+
+    TYPE_GENERIC, TYPE_DEVICE = range(2)
+    TYPE_CHOICES = ((TYPE_GENERIC, "Generic"), (TYPE_DEVICE, "Device"))
+    type = models.IntegerField(choices=TYPE_CHOICES, default=TYPE_GENERIC)
+
+    def __str__(self):
+        return "%s" % self.name
+
+    @classmethod
+    def reverse_type(cls, type_str):
+        type_str = type_str.lower()
+        for (t, s) in cls.TYPE_CHOICES:
+            if type_str == s.lower():
+                return t
+        return None
+
+
 class Job(models.Model):
     name = models.CharField(blank=False, max_length=255)
     device = models.ForeignKey("Device", on_delete=models.CASCADE)
     version = models.ForeignKey("Version", on_delete=models.CASCADE)
     lava = models.IntegerField(default=0, verbose_name="Lava job id")
     created = models.DateTimeField(auto_now=False, auto_now_add=True)
+    features = models.ManyToManyField(Feature, blank=True)
 
     ARCH_AMD64, ARCH_AARCH64 = range(2)
     ARCH_CHOICES = ((ARCH_AMD64, "amd64"), (ARCH_AARCH64, "aarch64"))

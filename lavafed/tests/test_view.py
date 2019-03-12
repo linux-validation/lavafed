@@ -23,7 +23,7 @@ import yaml
 
 from django.urls import reverse
 
-from lavafed.models import Device, DeviceType, Job, Lab, Token, Version
+from lavafed.models import Device, DeviceType, Feature, Job, Lab, Token, Version
 
 
 @pytest.mark.django_db
@@ -50,7 +50,18 @@ def test_post_test(client):
             "job.type": "test",
             "slave.version": "2018.10.0040.gac0097c42-master",
             "slave.arch": "aarch64",
-            "": "",
+            "features": [
+                {
+                    "name": "health-check",
+                    "type": "device",
+                    "description": "Device is able to boot",
+                },
+                {
+                    "name": "aarch64",
+                    "type": "generic",
+                    "description": "example feature",
+                },
+            ],
         }
     }
     data = {
@@ -82,4 +93,12 @@ def test_post_test(client):
     assert Version.objects.count() == 1  # nosec - pytest
     assert (  # nosec - pytest
         Version.objects.last().version == "2018.10.0040.gac0097c42-master"
+    )
+    assert Feature.objects.count() == 2  # nosec - pytest
+    assert (  # nosec - pytest
+        Feature.objects.get(name="health-check", type=1).description
+        == "Device is able to boot"
+    )
+    assert (  # nosec - pytest
+        Feature.objects.get(name="aarch64", type=0).description == "example feature"
     )
