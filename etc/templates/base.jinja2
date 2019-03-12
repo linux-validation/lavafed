@@ -15,6 +15,10 @@ tags:
 {% endfor %}
 {% endif -%}
 
+{% set available_features = {
+    "health-check": {"name": "health-check", "type": "device", "description": "Device can boot"},
+} -%}
+
 metadata:
     device.name: {{ device_name }}
     device.type: {{ metadata_dt|default(device_type) }}
@@ -23,6 +27,13 @@ metadata:
     lab.name: {{ lab_name }}
     slave.arch: {{ slave_arch }}
     slave.version: "{{ slave_version }}"
+{%- if features|default([]) %}
+{%- for feature in features %}
+    features.{{ loop.index0 }}.name: "{{ available_features[feature]["name"] }}"
+    features.{{ loop.index0 }}.type: "{{ available_features[feature]["type"] }}"
+    features.{{ loop.index0 }}.description: "{{ available_features[feature]["description"] }}"
+{%- endfor %}
+{%- endif %}
 
 notify:
   criteria:
