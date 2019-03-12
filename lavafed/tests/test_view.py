@@ -50,18 +50,12 @@ def test_post_test(client):
             "job.type": "test",
             "slave.version": "2018.10.0040.gac0097c42-master",
             "slave.arch": "aarch64",
-            "features": [
-                {
-                    "name": "health-check",
-                    "type": "device",
-                    "description": "Device is able to boot",
-                },
-                {
-                    "name": "aarch64",
-                    "type": "generic",
-                    "description": "example feature",
-                },
-            ],
+            "feature.0.name": "health-check",
+            "feature.0.type": "device",
+            "feature.0.description": "Device is able to boot",
+            "feature.1.name": "aarch64",
+            "feature.1.type": "generic",
+            "feature.1.description": "example feature",
         }
     }
     data = {
