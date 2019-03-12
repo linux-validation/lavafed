@@ -1,13 +1,13 @@
-{% extends "base.jinja2" %}
+{% extends "health-check.jinja2" %}
 
-{% set device_type = device_type|default("panda") %}
-{% set job_name = job_name|default("panda - health-check") %}
+{% set device_type = device_type|default("beaglebone-black") %}
+{% set job_name = job_name|default("beaglebone-black - health-check") %}
 {% set job_timeout = job_timeout|default(600) %}
 
 {% block actions %}
 - deploy:
     timeout:
-      minutes: 3
+      minutes: 4
     to: tftp
     kernel:
       url: http://images.validation.linaro.org/snapshots.linaro.org/components/lava/standard/debian/jessie/armhf/4/vmlinuz
@@ -20,25 +20,28 @@
     modules:
       url: http://images.validation.linaro.org/snapshots.linaro.org/components/lava/standard/debian/jessie/armhf/4/modules.tar.gz
       compression: gz
-    # despite this being a Debian initramfs, it is not a complete Debian rootfs, so use oe compatibility
-    os: oe
+    nfsrootfs:
+      url: http://images.validation.linaro.org/snapshots.linaro.org/components/lava/standard/debian/jessie/armhf/4/jessie-armhf-nfs.tar.gz
+      compression: gz
+    os: debian
     dtb:
-      url: http://images.validation.linaro.org/snapshots.linaro.org/components/lava/standard/debian/jessie/armhf/4/dtbs/omap4-panda.dtb
+      url: http://images.validation.linaro.org/snapshots.linaro.org/components/lava/standard/debian/jessie/armhf/4/dtbs/am335x-boneblack.dtb
 - boot:
     method: u-boot
-    commands: ramdisk
+    commands: nfs
+    auto_login:
+      login_prompt: 'login:'
+      username: root
     prompts:
-    # escape the brackets to ensure that the prompt does not match
-    # kernel debug lines which may mention initramfs
-    - '\(initramfs\)'
+    - 'root@jessie:'
     timeout:
       minutes: 4
 - test:
     timeout:
-      minutes: 5
+      minutes: 3
     definitions:
     - repository: http://git.linaro.org/lava-team/lava-functional-tests.git
       from: git
       path: lava-test-shell/smoke-tests-basic.yaml
-      name: smoke-tests 
+      name: smoke-tests
 {% endblock actions %}

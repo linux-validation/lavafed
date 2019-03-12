@@ -109,7 +109,7 @@ devices:
         data, encoding="utf-8"
     )
     (tmpdir / "labs" / "lava.test" / "jobs").mkdir("device-01")
-    data = '{% extends "qemu.jinja2" %}'
+    data = '{% extends "health-checks/qemu.jinja2" %}'
     (tmpdir / "labs" / "lava.test" / "jobs" / "device-01" / "hc.jinja2").write_text(
         data, encoding="utf-8"
     )

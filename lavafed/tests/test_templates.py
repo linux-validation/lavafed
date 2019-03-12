@@ -129,7 +129,7 @@ def test_jobs():
 
     for f in TEMPLATE_DIR.glob("*.jinja2"):
         # TODO: test lava-slave template
-        if f.name in ["base.jinja2", "lava-slave.jinja2"]:
+        if f.name in ["base.jinja2", "health-check.jinja2", "lava-slave.jinja2"]:
             continue
         f_stem = f.stem
         if f.name in ["cubietruck-nfs.jinja2", "cubietruck-ramdisk.jinja2"]:
