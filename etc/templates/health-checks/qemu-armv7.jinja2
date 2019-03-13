@@ -1,5 +1,7 @@
 {% extends "health-check.jinja2" %}
 
+{% set features = ["deploy.tmpfs", "boot.qemu", "health-check"] %}
+
 {% set device_type = device_type|default("qemu") %}
 {% set job_name = job_name|default("qemu-armv7 - health-check") %}
 {% set job_timeout = job_timeout|default(600) %}

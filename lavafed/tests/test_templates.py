@@ -73,6 +73,9 @@ def test_lava_slave():
         "lab.name": "lava.example.com",
         "slave.arch": "amd64",
         "slave.version": "master-2018.10-0018-g08ea617a4",
+        "features.0.name": "master-slave",
+        "features.0.type": "generic",
+        "features.0.description": "master-slave protocol",
     }
 
     assert data["notify"] == {  # nosec - pytest

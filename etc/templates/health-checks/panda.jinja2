@@ -1,5 +1,7 @@
 {% extends "health-check.jinja2" %}
 
+{% set features = ["deploy.tftp", "boot.u-boot.ramdisk", "health-check"] %}
+
 {% set device_type = device_type|default("panda") %}
 {% set job_name = job_name|default("panda - health-check") %}
 {% set job_timeout = job_timeout|default(600) %}

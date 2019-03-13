@@ -1,3 +1,3 @@
 {% extends "base.jinja2" %}
 
-{% set features = ["health-check"] %}
+{% set features = features|default(["health-check"]) %}

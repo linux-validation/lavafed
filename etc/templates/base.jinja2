@@ -16,7 +16,15 @@ tags:
 {% endif -%}
 
 {% set available_features = {
+    "deploy.tftp": {"name": "deploy.tftp", "type": "device", "description": "Deploy to tftp"},
+    "deploy.tmpfs": {"name": "deploy.tmpfs", "type": "device", "description": "Deploy to tmpfs"},
+    "boot.grub.ramdisk": {"name": "boot.grub.ramdisk", "type": "device", "description": "Boot from grub with a ramdisk"},
+    "boot.ipxe.ramdisk": {"name": "boot.ipxe.ramdisk", "type": "device", "description": "Boot from ipxe with a ramdisk"},
+    "boot.qemu": {"name": "boot.qemu", "type": "device", "description": "Boot qemu"},
+    "boot.u-boot.nfs": {"name": "boot.u-boot.nfs", "type": "device", "description": "Boot from u-boot with an nfs rootfs"},
+    "boot.u-boot.ramdisk": {"name": "boot.u-boot.ramdisk", "type": "device", "description": "Boot from u-boot with a ramdisk"},
     "health-check": {"name": "health-check", "type": "device", "description": "Device can boot"},
+    "master-slave": {"name": "master-slave", "type": "generic", "description": "master-slave protocol"},
 } -%}
 
 metadata:

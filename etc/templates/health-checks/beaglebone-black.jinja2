@@ -1,5 +1,7 @@
 {% extends "health-check.jinja2" %}
 
+{% set features = ["deploy.tftp", "boot.u-boot.nfs", "health-check"] %}
+
 {% set device_type = device_type|default("beaglebone-black") %}
 {% set job_name = job_name|default("beaglebone-black - health-check") %}
 {% set job_timeout = job_timeout|default(600) %}
