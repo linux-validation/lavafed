@@ -85,9 +85,7 @@ def test_post_test(client):
     assert Lab.objects.count() == 1  # nosec - pytest
     assert Lab.objects.last().name == "example.com"  # nosec - pytest
     assert Version.objects.count() == 1  # nosec - pytest
-    assert (  # nosec - pytest
-        Version.objects.last().version == "2018.10.0040.gac0097c42"
-    )
+    assert Version.objects.last().version == "2018.10.0040.gac0097c42"  # nosec - pytest
     assert Feature.objects.count() == 2  # nosec - pytest
     assert (  # nosec - pytest
         Feature.objects.get(name="health-check", type=1).description
