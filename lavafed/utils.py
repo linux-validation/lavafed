@@ -177,8 +177,7 @@ def build_docker_version(version):
     match = re.compile(VERSION_RE).match(version)
     if match is not None:
         data = match.groupdict()
-        # TODO: allow for other branches
-        return "%s.%s.g%s-master" % (data["tag"], data["commits"], data["hash"])
+        return "%s.%s.g%s" % (data["tag"], data["commits"], data["hash"])
 
     match = re.compile(VERSION_TAGS_RE).match(version)
     if match is not None:

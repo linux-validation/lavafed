@@ -190,11 +190,11 @@ def test_remaining_time(monkeypatch):
 def test_build_docker_version():
     assert (  # nosec - pytest
         build_docker_version("2018.10.42.g8e7c50edb+stretch")
-        == "2018.10.42.g8e7c50edb-master"
+        == "2018.10.42.g8e7c50edb"
     )
     assert (  # nosec - pytest
         build_docker_version("2018.10.42.g8e7c50edb+buster")
-        == "2018.10.42.g8e7c50edb-master"
+        == "2018.10.42.g8e7c50edb"
     )
     assert build_docker_version("2018.10+stretch") == "2018.10"  # nosec - pytest
     assert build_docker_version("2018.10+buster") == "2018.10"  # nosec - pytest

@@ -69,7 +69,7 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
             },
             {
                 "request": "scheduler.jobs.submit",
-                "args": 'device_type: qemu\njob_name: "[lavafed 2018.10.0032.g0f7a7ec8f-master] qemu - health-check"',
+                "args": 'device_type: qemu\njob_name: "[lavafed 2018.10.0032.g0f7a7ec8f] qemu - health-check"',
                 "ret": 42,
                 "approx": True,
             },
@@ -156,14 +156,14 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
     (j1, j2) = Job.objects.all()
     assert j1.name == "lava-slave"  # nosec - pytest
     assert j1.device.name == "lava-slave"  # nosec - pytest
-    assert j1.version.version == "2018.10.0032.g0f7a7ec8f-master"  # nosec - pytest
+    assert j1.version.version == "2018.10.0032.g0f7a7ec8f"  # nosec - pytest
     assert j1.get_arch_display() == "aarch64"  # nosec - pytest
     assert j1.get_type_display() == "SLAVE"  # nosec - pytest
     assert j1.get_health_display() == "Unknown"  # nosec - pytest
     assert j1.lava == 1  # nosec - pytest
     assert j2.name == "qemu - health-check"  # nosec - pytest
     assert j2.get_arch_display() == "aarch64"  # nosec - pytest
-    assert j2.version.version == "2018.10.0032.g0f7a7ec8f-master"  # nosec - pytest
+    assert j2.version.version == "2018.10.0032.g0f7a7ec8f"  # nosec - pytest
     assert j2.get_type_display() == "FED"  # nosec - pytest
     assert j2.get_health_display() == "Unknown"  # nosec - pytest
     assert j2.lava == 42  # nosec - pytest
