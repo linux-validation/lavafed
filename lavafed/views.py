@@ -85,12 +85,16 @@ def api_v0_1_jobs(request):
 
     # Save the job features
     features_count = len(
-        [k for k in metadata.keys() if k.startswith("feature.") and k.endswith(".name")]
+        [
+            k
+            for k in metadata.keys()
+            if k.startswith("features.") and k.endswith(".name")
+        ]
     )
     for index in range(0, features_count):
-        f_name = metadata["feature." + str(index) + ".name"]
-        f_type = metadata["feature." + str(index) + ".type"]
-        f_description = metadata["feature." + str(index) + ".description"]
+        f_name = metadata["features." + str(index) + ".name"]
+        f_type = metadata["features." + str(index) + ".type"]
+        f_description = metadata["features." + str(index) + ".description"]
         (feature, _) = Feature.objects.get_or_create(name=f_name)
         feature.description = f_description
         feature.type = Feature.reverse_type(f_type)
