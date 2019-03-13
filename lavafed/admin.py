@@ -28,8 +28,8 @@ class DeviceAdmin(admin.ModelAdmin):
 
 
 class FeatureAdmin(admin.ModelAdmin):
-    list_display = ("name", "description", "type")
-    list_filter = ("name", "type")
+    list_display = ("name", "description", "type", "action")
+    list_filter = ("name", "type", "action")
 
 
 class JobAdmin(admin.ModelAdmin):
