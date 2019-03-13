@@ -95,11 +95,15 @@ def api_v0_1_jobs(request):
         f_name = metadata["features." + str(index) + ".name"]
         f_type = metadata["features." + str(index) + ".type"]
         f_description = metadata["features." + str(index) + ".description"]
+        f_action = metadata["features." + str(index) + ".action"]
         (feature, _) = Feature.objects.get_or_create(name=f_name)
         feature.description = f_description
         feature.type = Feature.reverse_type(f_type)
         if feature.type is None:
-            return HttpResponseBadRequest("Missing token or unknown token")
+            return HttpResponseBadRequest("Invalid feature type")
+        feature.action = Feature.reverse_action(f_action)
+        if feature.action is None:
+            return HttpResponseBadRequest("Invalid feature action")
         feature.save()
         job.features.add(feature)
 

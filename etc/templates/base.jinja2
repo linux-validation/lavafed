@@ -16,15 +16,15 @@ tags:
 {% endif -%}
 
 {% set available_features = {
-    "deploy.tftp": {"name": "deploy.tftp", "type": "device", "description": "Deploy to tftp"},
-    "deploy.tmpfs": {"name": "deploy.tmpfs", "type": "device", "description": "Deploy to tmpfs"},
-    "boot.grub.ramdisk": {"name": "boot.grub.ramdisk", "type": "device", "description": "Boot from grub with a ramdisk"},
-    "boot.ipxe.ramdisk": {"name": "boot.ipxe.ramdisk", "type": "device", "description": "Boot from ipxe with a ramdisk"},
-    "boot.qemu": {"name": "boot.qemu", "type": "device", "description": "Boot qemu"},
-    "boot.u-boot.nfs": {"name": "boot.u-boot.nfs", "type": "device", "description": "Boot from u-boot with an nfs rootfs"},
-    "boot.u-boot.ramdisk": {"name": "boot.u-boot.ramdisk", "type": "device", "description": "Boot from u-boot with a ramdisk"},
-    "health-check": {"name": "health-check", "type": "device", "description": "Device can boot"},
-    "master-slave": {"name": "master-slave", "type": "generic", "description": "master-slave protocol"},
+    "deploy.tftp": {"name": "deploy.tftp", "type": "device", "description": "Deploy to tftp", "action": "deploy"},
+    "deploy.tmpfs": {"name": "deploy.tmpfs", "type": "device", "description": "Deploy to tmpfs", "action": "deploy"},
+    "boot.grub.ramdisk": {"name": "boot.grub.ramdisk", "type": "device", "description": "Boot from grub with a ramdisk", "action": "boot"},
+    "boot.ipxe.ramdisk": {"name": "boot.ipxe.ramdisk", "type": "device", "description": "Boot from ipxe with a ramdisk", "action": "boot"},
+    "boot.qemu": {"name": "boot.qemu", "type": "device", "description": "Boot qemu", "action": "boot"},
+    "boot.u-boot.nfs": {"name": "boot.u-boot.nfs", "type": "device", "description": "Boot from u-boot with an nfs rootfs", "action": "boot"},
+    "boot.u-boot.ramdisk": {"name": "boot.u-boot.ramdisk", "type": "device", "description": "Boot from u-boot with a ramdisk", "action": "boot"},
+    "health-check": {"name": "health-check", "type": "device", "description": "Device can boot", "action": "None"},
+    "master-slave": {"name": "master-slave", "type": "generic", "description": "master-slave protocol", "action": "None"},
 } -%}
 
 metadata:
@@ -40,6 +40,7 @@ metadata:
     features.{{ loop.index0 }}.name: "{{ available_features[feature]["name"] }}"
     features.{{ loop.index0 }}.type: "{{ available_features[feature]["type"] }}"
     features.{{ loop.index0 }}.description: "{{ available_features[feature]["description"] }}"
+    features.{{ loop.index0 }}.action: "{{ available_features[feature]["action"] }}"
 {%- endfor %}
 {%- endif %}
 

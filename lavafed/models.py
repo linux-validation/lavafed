@@ -90,8 +90,25 @@ class Feature(models.Model):
     TYPE_CHOICES = ((TYPE_GENERIC, "Generic"), (TYPE_DEVICE, "Device"))
     type = models.IntegerField(choices=TYPE_CHOICES, default=TYPE_GENERIC)
 
+    ACTION_NONE, ACTION_DEPLOY, ACTION_BOOT, ACTION_TEST = range(4)
+    ACTION_CHOICES = (
+        (ACTION_NONE, "None"),
+        (ACTION_DEPLOY, "Deploy"),
+        (ACTION_BOOT, "Boot"),
+        (ACTION_TEST, "Test"),
+    )
+    action = models.IntegerField(choices=ACTION_CHOICES, default=ACTION_NONE)
+
     def __str__(self):
         return "%s" % self.name
+
+    @classmethod
+    def reverse_action(cls, action_str):
+        action_str = action_str.lower()
+        for (a, s) in cls.ACTION_CHOICES:
+            if action_str == s.lower():
+                return a
+        return None
 
     @classmethod
     def reverse_type(cls, type_str):

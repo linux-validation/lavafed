@@ -51,11 +51,13 @@ def test_post_test(client):
             "slave.version": "2018.10.0040.gac0097c42",
             "slave.arch": "aarch64",
             "features.0.name": "health-check",
-            "features.0.type": "device",
+            "features.0.type": "generic",
             "features.0.description": "Device is able to boot",
-            "features.1.name": "aarch64",
-            "features.1.type": "generic",
-            "features.1.description": "example feature",
+            "features.0.action": "None",
+            "features.1.name": "deploy.tftp",
+            "features.1.type": "device",
+            "features.1.description": "Deploy on tftp",
+            "features.1.action": "deploy",
         }
     }
     data = {
@@ -88,9 +90,9 @@ def test_post_test(client):
     assert Version.objects.last().version == "2018.10.0040.gac0097c42"  # nosec - pytest
     assert Feature.objects.count() == 2  # nosec - pytest
     assert (  # nosec - pytest
-        Feature.objects.get(name="health-check", type=1).description
+        Feature.objects.get(name="health-check", type=0).description
         == "Device is able to boot"
     )
     assert (  # nosec - pytest
-        Feature.objects.get(name="aarch64", type=0).description == "example feature"
+        Feature.objects.get(name="deploy.tftp", type=1).description == "Deploy on tftp"
     )
