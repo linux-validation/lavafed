@@ -31,7 +31,11 @@ WORKDIR /app/
 RUN python3 manage.py migrate --noinput
 RUN python3 manage.py collectstatic --noinput
 
+# Activate the apache2 configuration and modules
 ADD share/apache2.conf /etc/apache2/sites-enabled/lavafed.conf
+RUN a2dissite 000-default && \
+    a2enmod expires && \
+    a2enmod headers
 
 ADD share/entrypoint.sh /entrypoint.sh
 ENTRYPOINT ["/entrypoint.sh"]
