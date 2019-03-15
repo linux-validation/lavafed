@@ -12,7 +12,6 @@ RUN apt-get update -q && \
 
 # Create the django project
 RUN mkdir /app && \
-    chgrp www-data /app && \
     chmod 775 /app
 RUN django-admin startproject fedweb /app
 
