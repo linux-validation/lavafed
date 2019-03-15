@@ -40,7 +40,10 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
     def fake_copy_device(device, master, lab, devices_cfg, log):
         assert device.name == "device-01"  # nosec - pytest
         assert device.dt.name == "dt-01"  # nosec - pytest
-        assert devices_cfg == [{"name": "device-01"}, {"name": "device-02"}]
+        assert devices_cfg == [  # nosec - pytest
+            {"name": "device-01"},
+            {"name": "device-02"},
+        ]
 
     monkeypatch.setattr(utils, "copy_device", fake_copy_device)
 
@@ -127,8 +130,8 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
         ],
     )
     call_command("acquire", "lava.test", "--config", tmpdir)
-    assert xmlrpc.client.ServerProxy.master == []
-    assert xmlrpc.client.ServerProxy.lab == []
+    assert xmlrpc.client.ServerProxy.master == []  # nosec - pytest
+    assert xmlrpc.client.ServerProxy.lab == []  # nosec - pytest
     assert caplog.record_tuples == [  # nosec - pytest
         ("lavafed", 20, "[INIT] Loading config '%s'" % tmpdir),
         ("lavafed", 10, "[INIT] * master.yaml"),
@@ -251,8 +254,8 @@ def test_acquire_not_in_slot(caplog, monkeypatch, setup, tmpdir):
     )
 
     call_command("acquire", "lava.test", "--config", tmpdir)
-    assert xmlrpc.client.ServerProxy.master == []
-    assert xmlrpc.client.ServerProxy.lab == []
+    assert xmlrpc.client.ServerProxy.master == []  # nosec - pytest
+    assert xmlrpc.client.ServerProxy.lab == []  # nosec - pytest
     assert caplog.record_tuples == [  # nosec - pytest
         ("lavafed", 20, "[INIT] Loading config '%s'" % tmpdir),
         ("lavafed", 10, "[INIT] * master.yaml"),

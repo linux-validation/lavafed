@@ -202,18 +202,17 @@ def test_build_docker_version():
 
 
 def test_build_uri():
-    assert build_uri("https://example.com/RPC2", "user", "token") == (
+    assert build_uri("https://example.com/RPC2", "user", "token") == (  # nosec - pytest
         "https",
         "https://user:token@example.com/RPC2",
     )
-    assert build_uri("http://example.com/RPC2", "user", "token") == (
+    assert build_uri("http://example.com/RPC2", "user", "token") == (  # nosec - pytest
         "http",
         "http://user:token@example.com/RPC2",
     )
-    assert build_uri("https://example.com:8443/RPC2", "user", "token") == (
-        "https",
-        "https://user:token@example.com:8443/RPC2",
-    )
+    assert build_uri(  # nosec - pytest
+        "https://example.com:8443/RPC2", "user", "token"
+    ) == ("https", "https://user:token@example.com:8443/RPC2")
 
 
 @pytest.mark.django_db
@@ -295,8 +294,8 @@ def test_copy_device(caplog, monkeypatch):
         {"name": "device-02", "patches": [{"from": "localhost", "to": "external"}]},
     ]
     copy_device(device, master_proxy, lab_proxy, devices_cfg, logging.getLogger())
-    assert xmlrpc.client.ServerProxy.master == []
-    assert xmlrpc.client.ServerProxy.lab == []
+    assert xmlrpc.client.ServerProxy.master == []  # nosec - pytest
+    assert xmlrpc.client.ServerProxy.lab == []  # nosec - pytest
     assert caplog.record_tuples == [  # nosec - pytest
         ("root", 10, "--> create device-type 'dt-01'"),
         ("root", 10, "--> add device as 'device-01@lab.test'"),
@@ -390,8 +389,8 @@ def test_copy_device_patch(caplog, monkeypatch):
         },
     ]
     copy_device(device, master_proxy, lab_proxy, devices_cfg, logging.getLogger())
-    assert xmlrpc.client.ServerProxy.master == []
-    assert xmlrpc.client.ServerProxy.lab == []
+    assert xmlrpc.client.ServerProxy.master == []  # nosec - pytest
+    assert xmlrpc.client.ServerProxy.lab == []  # nosec - pytest
     assert caplog.record_tuples == [  # nosec - pytest
         ("root", 10, "--> create device-type 'dt-01'"),
         ("root", 10, "--> add device as 'device-02@lab.test'"),
@@ -401,10 +400,10 @@ def test_copy_device_patch(caplog, monkeypatch):
 
 
 def test_get_device_config():
-    assert get_device_config(
+    assert get_device_config(  # nosec - pytest
         [{"name": "device-01"}, {"name": "device-02", "patches": []}], "device-01"
     ) == {"name": "device-01"}
-    assert get_device_config(
+    assert get_device_config(  # nosec - pytest
         [{"name": "device-01"}, {"name": "device-02", "patches": []}], "device-02"
     ) == {"name": "device-02", "patches": []}
 
