@@ -4,31 +4,30 @@ LABEL maintainer="Rémi Duraffort <remi.duraffort@linaro.org>"
 
 ENV DEBIAN_FRONTEND noninteractive
 
+WORKDIR /app/
+
+COPY share/entrypoint.sh /entrypoint.sh
+# Add lavafed sources
+COPY etc /app/etc
+COPY lavafed /app/lavafed
+COPY share/settings.py /app/fedweb/custom_settings.py
+COPY share/urls.py /app/fedweb/urls.py.orig
 
 # Install dependencies
-RUN apt-get update -q && \
-    apt-get install --no-install-recommends --yes gunicorn3 libjs-jquery python3 python3-django python3-jinja2 python3-requests python3-tz python3-voluptuous python3-yaml python3-whitenoise && \
-    apt-get clean
+RUN apt-get update -q ;\
+    apt-get install --no-install-recommends --yes gunicorn3 libjs-jquery python3 python3-django python3-jinja2 python3-requests python3-tz python3-voluptuous python3-yaml python3-whitenoise ;\
+    # Create the django project
+    chmod 775 /app ;\
+    django-admin startproject fedweb /app ;\
+    mv /app/fedweb/urls.py.orig /app/fedweb/urls.py ;\
+    # Setup lavafed application
+    echo "INSTALLED_APPS.append(\"lavafed\")" >> /app/fedweb/settings.py ;\
+    echo "from fedweb.custom_settings import *" >> /app/fedweb/settings.py ;\
+    # Migrate and collect static files
+    python3 manage.py migrate --noinput ;\
+    python3 manage.py collectstatic --noinput ;\
+    # Cleanup
+    apt-get clean ;\
+    rm -rf /var/lib/apt/lists/*
 
-# Create the django project
-RUN mkdir /app && \
-    chmod 775 /app
-RUN django-admin startproject fedweb /app
-
-# Add lavafed sources
-ADD etc /app/etc
-ADD lavafed /app/lavafed
-
-# Setup lavafed application
-ADD share/settings.py /app/fedweb/custom_settings.py
-ADD share/urls.py /app/fedweb/urls.py
-RUN echo "INSTALLED_APPS.append(\"lavafed\")" >> /app/fedweb/settings.py && \
-    echo "from fedweb.custom_settings import *" >> /app/fedweb/settings.py
-
-# Migrate and collect static files
-WORKDIR /app/
-RUN python3 manage.py migrate --noinput
-RUN python3 manage.py collectstatic --noinput
-
-ADD share/entrypoint.sh /entrypoint.sh
 ENTRYPOINT ["/entrypoint.sh"]
