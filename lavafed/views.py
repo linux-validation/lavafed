@@ -230,6 +230,15 @@ def versions(request):
 def version_show(request, version):
     version = get_object_or_404(Version, version=version)
     jobs = version.job_set.order_by("device__name", "device__lab__name", "name")
+    dts = (
+        DeviceType.objects.filter(
+            device__job__version=version, device__job__type=Job.TYPE_FED
+        )
+        .distinct()
+        .order_by("name")
+    )
     return render(
-        request, "lavafed/version_show.html", {"jobs": jobs, "version": version}
+        request,
+        "lavafed/version_show.html",
+        {"dts": dts, "jobs": jobs, "Feature": Feature, "version": version},
     )

@@ -1,4 +1,5 @@
 {% extends 'lavafed/base.html' %}
+{% load features %}
 
 {% block title %} - version - {{ version.version }}{% endblock %}
 
@@ -7,7 +8,50 @@
 {% block body %}
 <div class="row">
   <div class="col">
-    <h1>{{ version.version }}</h1>
+    <h4>Features</h4>
+
+    <table class="table">
+      <thead class="thead-light">
+        <tr>
+          <th>name</th>
+          <th>deploy</th>
+          <th>boot</th>
+          <th>test</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for dt in dts %}
+        {% features dt version True "Device" "Deploy" as deploy_features_pass %}
+        {% features dt version True "Device" "Boot" as boot_features_pass %}
+        {% features dt version True "Device" "Test" as test_features_pass %}
+        {% features dt version False "Device" "Deploy" as deploy_features_fail %}
+        {% features dt version False "Device" "Boot" as boot_features_fail %}
+        {% features dt version False "Device" "Test" as test_features_fail %}
+        <tr>
+          <td>{{ dt.name }}</td>
+          <td>{% if deploy_features_pass %}
+                <i class=" text-success fas fa-check-circle"></i> {% for f in deploy_features_pass %}<abbr title="{{ f.description }}">{{ f.name|slice:"7:" }}</abbr>{% if not forloop.last %}, {% endif %}{% endfor %}
+              {% endif %}</br>{% if deploy_features_fail %}
+                <i class=" text-danger fas fa-exclamation-circle"></i> {% for f in deploy_features_fail %}<abbr title="{{ f.description }}">{{ f.name|slice:"7:" }}</abbr>{% if not forloop.last %}, {% endif %}{% endfor %}
+              {% endif %}</td>
+          <td>{% if boot_features_pass %}
+                <i class=" text-success fas fa-check-circle"></i> {% for f in boot_features_pass %}<abbr title="{{ f.description }}">{{ f.name|slice:"5:" }}</abbr>{% if not forloop.last %}, {% endif %}{% endfor %}
+              {% endif %}</br>{% if boot_features_fail %}
+                <i class=" text-danger fas fa-exclamation-circle"></i> {% for f in boot_features_fail %}<abbr title="{{ f.description }}">{{ f.name|slice:"5:" }}</abbr>{% if not forloop.last %}, {% endif %}{% endfor %}
+              {% endif %}</td>
+          <td>{% if test_features_pass %}
+                <i class=" text-success fas fa-check-circle"></i> {% for f in test_features_pass %}<abbr title="{{ f.description }}">{{ f.name|slice:"5:" }}</abbr>{% if not forloop.last %}, {% endif %}{% endfor %}
+              {% endif %}</br>{% if test_features_fail %}
+                <i class=" text-danger fas fa-exclamation-circle"></i> {% for f in test_features_fail %}<abbr title="{{ f.description }}">{{ f.name|slice:"5:" }}</abbr>{% if not forloop.last %}, {% endif %}{% endfor %}
+              {% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+
+
+    <h4>Jobs</h4>
     <table class="table">
       <thead class="thead-light">
         <tr>
