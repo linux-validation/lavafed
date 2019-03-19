@@ -140,7 +140,7 @@ def home(request):
 def device_show(request, lab, device):
     lab = get_object_or_404(Lab, name=lab)
     device = get_object_or_404(Device, name=device, lab=lab)
-    data = device.job_set.order_by("-version__version")
+    data = device.job_set.select_related("version").order_by("-version__version")
     paginator = Paginator(data, min(int(request.GET.get("per_pages", 20)), 100))
     try:
         jobs = paginator.page(request.GET.get("page"))
@@ -157,7 +157,7 @@ def device_show(request, lab, device):
 
 
 def devices(request, lab=None):
-    q = Device.objects.all().order_by("name", "lab__name")
+    q = Device.objects.all().select_related("dt", "lab").order_by("name", "lab__name")
     if lab is not None:
         get_object_or_404(Lab, name=lab)
         q = q.filter(lab__name=lab)
@@ -177,7 +177,11 @@ def device_types(request):
 
 def device_type_show(request, name):
     dt = get_object_or_404(DeviceType, name=name)
-    data = Job.objects.filter(device__dt=dt).order_by("-version__version")
+    data = (
+        Job.objects.filter(device__dt=dt)
+        .select_related("device", "device__lab", "version")
+        .order_by("-version__version")
+    )
     paginator = Paginator(data, min(int(request.GET.get("per_pages", 20)), 100))
     try:
         jobs = paginator.page(request.GET.get("page"))
@@ -191,7 +195,9 @@ def device_type_show(request, name):
         "lavafed/device_type_show.html",
         {
             "dt": dt,
-            "devices": dt.device_set.order_by("name", "lab__name"),
+            "devices": dt.device_set.select_related("lab").order_by(
+                "name", "lab__name"
+            ),
             "jobs": jobs,
         },
     )
@@ -204,7 +210,11 @@ def labs(request):
 
 def lab_show(request, lab):
     lab = get_object_or_404(Lab, name=lab)
-    data = Job.objects.filter(device__lab=lab).order_by("-version__version")
+    data = (
+        Job.objects.filter(device__lab=lab)
+        .select_related("device", "device__lab", "version")
+        .order_by("-version__version")
+    )
     paginator = Paginator(data, min(int(request.GET.get("per_pages", 20)), 100))
     try:
         jobs = paginator.page(request.GET.get("page"))
@@ -216,7 +226,7 @@ def lab_show(request, lab):
 
 
 def versions(request):
-    data = Version.objects.all().order_by("-version")
+    data = Version.objects.all().prefetch_related("job_set").order_by("-version")
     paginator = Paginator(data, min(int(request.GET.get("per_pages", 20)), 100))
     try:
         versions = paginator.page(request.GET.get("page"))
@@ -229,7 +239,9 @@ def versions(request):
 
 def version_show(request, version):
     version = get_object_or_404(Version, version=version)
-    jobs = version.job_set.order_by("device__name", "device__lab__name", "name")
+    jobs = version.job_set.select_related(
+        "device", "device__dt", "device__lab"
+    ).order_by("device__name", "device__lab__name", "name")
     dts = (
         DeviceType.objects.filter(
             device__job__version=version, device__job__type=Job.TYPE_FED
