@@ -35,28 +35,26 @@
       </thead>
       <tbody>
         {% for version in versions.object_list %}
-        {% with version.results as res %}
         <tr>
           <td><a href="{% url 'versions.show' version.version %}">{{ version.version }}</a></td>
-          {% if res.incomplete %}
+          {% if version.incomplete %}
           <td title="Incomplete"><i class="text-danger fas fa-exclamation-circle"></i></td>
-          {% elif res.canceled %}
+          {% elif version.canceled %}
           <td title="Canceled"><i class="text-warning fas fa-ban"></i></td>
-          {% elif res.unknown %}
+          {% elif version.unknown %}
           <td title="Unknown"><i class="text-secondary far fa-question-circle"></i></td>
           {% else %}
           <td title="Success"><i class=" text-success fas fa-check-circle"></i></td>
           {% endif %}
-          <td>{{ version.device_types|length }}</td>
+          <td>{{ version.job__device__dt__count }}</td>
           <td>{{ version.job_set.count }}</td>
           <td>
-            <span class="badge badge-pill badge-success{% if not res.complete %} disabled{% endif %}">{{ res.complete }}</span> /
-            <span class="badge badge-pill badge-danger{% if not res.incomplete %} disabled{% endif %}">{{ res.incomplete }}</span> /
-            <span class="badge badge-pill badge-warning{% if not res.canceled %} disabled{% endif %}">{{ res.canceled }}</span> /
-            <span class="badge badge-pill badge-secondary{% if not res.unknown %} disabled{% endif %}">{{ res.unknown }}</span>
+            <span class="badge badge-pill badge-success{% if not version.complete %} disabled{% endif %}">{{ version.complete }}</span> /
+            <span class="badge badge-pill badge-danger{% if not version.incomplete %} disabled{% endif %}">{{ version.incomplete }}</span> /
+            <span class="badge badge-pill badge-warning{% if not vesion.canceled %} disabled{% endif %}">{{ version.canceled }}</span> /
+            <span class="badge badge-pill badge-secondary{% if not version.unknown %} disabled{% endif %}">{{ version.unknown }}</span>
           </td>
         </tr>
-        {% endwith %}
         {% endfor %}
       </tbody>
     </table>
@@ -82,22 +80,22 @@
         label: 'Complete',
         borderColor: "#28a745",
         backgroundColor: "#28a745",
-        data: [{% for version in versions reversed %}"{{ version.results.complete }}"{% if not forloop.last %}, {% endif %}{% endfor %}]
+        data: [{% for version in versions reversed %}"{{ version.complete }}"{% if not forloop.last %}, {% endif %}{% endfor %}]
       }, {
         label: 'Incomplete',
         borderColor: "#dc3545",
         backgroundColor: "#dc3545",
-        data: [{% for version in versions reversed %}"{{ version.results.incomplete }}"{% if not forloop.last %}, {% endif %}{% endfor %}]
+        data: [{% for version in versions reversed %}"{{ version.incomplete }}"{% if not forloop.last %}, {% endif %}{% endfor %}]
       }, {
         label: 'Canceled',
         borderColor: "#ffc107",
         backgroundColor: "#ffc107",
-        data: [{% for version in versions reversed %}"{{ version.results.canceled }}"{% if not forloop.last %}, {% endif %}{% endfor %}]
+        data: [{% for version in versions reversed %}"{{ version.canceled }}"{% if not forloop.last %}, {% endif %}{% endfor %}]
       }, {
         label: 'Unknown',
         borderColor: "#cccccc",
         backgroundColor: "#cccccc",
-        data: [{% for version in versions reversed %}"{{ version.results.unknown }}"{% if not forloop.last %}, {% endif %}{% endfor %}]
+        data: [{% for version in versions reversed %}"{{ version.unknown }}"{% if not forloop.last %}, {% endif %}{% endfor %}]
       }]
     },
     options: {

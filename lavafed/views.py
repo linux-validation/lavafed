@@ -20,7 +20,7 @@
 import json
 import yaml
 
-from django.db.models import Count
+from django.db.models import Case, Count, IntegerField, Sum, When
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.http import (
     HttpResponse,
@@ -233,6 +233,37 @@ def lab_show(request, lab):
 
 def versions(request):
     data = Version.objects.all().prefetch_related("job_set").order_by("-version")
+    data = data.annotate(
+        Count("job__device__dt", distinct=True),
+        unknown=Sum(
+            Case(
+                When(job__health=Job.HEALTH_UNKNOWN, then=1),
+                default=0,
+                output_field=IntegerField(),
+            )
+        ),
+        complete=Sum(
+            Case(
+                When(job__health=Job.HEALTH_COMPLETE, then=1),
+                default=0,
+                output_field=IntegerField(),
+            )
+        ),
+        incomplete=Sum(
+            Case(
+                When(job__health=Job.HEALTH_INCOMPLETE, then=1),
+                default=0,
+                output_field=IntegerField(),
+            )
+        ),
+        canceled=Sum(
+            Case(
+                When(job__health=Job.HEALTH_CANCELED, then=1),
+                default=0,
+                output_field=IntegerField(),
+            )
+        ),
+    )
     paginator = Paginator(data, min(int(request.GET.get("per_pages", 20)), 100))
     try:
         versions = paginator.page(request.GET.get("page"))
