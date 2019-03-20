@@ -20,6 +20,7 @@
 import json
 import yaml
 
+from django.db.models import Count
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.http import (
     HttpResponse,
@@ -158,6 +159,7 @@ def device_show(request, lab, device):
 
 def devices(request, lab=None):
     q = Device.objects.all().select_related("dt", "lab").order_by("name", "lab__name")
+    q = q.annotate(Count("job"))
     if lab is not None:
         get_object_or_404(Lab, name=lab)
         q = q.filter(lab__name=lab)
@@ -172,6 +174,8 @@ def devices(request, lab=None):
 
 def device_types(request):
     dts = DeviceType.objects.all().order_by("name")
+    dts = dts.annotate(Count("device", distinct=True))
+    dts = dts.annotate(Count("device__job", distinct=True))
     return render(request, "lavafed/device_types.html", {"dts": dts})
 
 
@@ -205,6 +209,8 @@ def device_type_show(request, name):
 
 def labs(request):
     labs = Lab.objects.all().order_by("name")
+    labs = labs.annotate(Count("device", distinct=True))
+    labs = labs.annotate(Count("device__job", distinct=True))
     return render(request, "lavafed/labs.html", {"labs": labs})
 
 

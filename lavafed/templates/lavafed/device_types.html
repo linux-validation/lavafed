@@ -20,8 +20,8 @@
         {% for dt in dts %}
         <tr>
           <td><a href="{% url "device_types.show" dt.name %}">{{ dt.name }}</a></td>
-          <td>{{ dt.device_set.count }}</td>
-          <td>{{ dt.jobs.count }}</td>
+          <td>{{ dt.device__count }}</td>
+          <td>{{ dt.device__job__count }}</td>
         </tr>
         {% endfor %}
       </tbody>

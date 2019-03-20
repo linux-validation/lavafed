@@ -47,8 +47,8 @@
             {% endif %}
           </td>
           {% endwith %}
-          <td>{{ lab.devices.count }}</td>
-          <td>{{ lab.jobs.count }}</td>
+          <td>{{ lab.device__count }}</td>
+          <td>{{ lab.device__job__count }}</td>
           <td><a href="{{ lab.url }}"><i class="fas fa-link"></i></a></td>
         </tr>
         {% endfor %}
@@ -67,7 +67,7 @@
     data: {
       labels: [{% for lab in labs %}"{{ lab.name }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
       datasets: [{
-        data: [{% for lab in labs %}{{ lab.jobs.count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+        data: [{% for lab in labs %}{{ lab.device__job__count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
         {% with labs.count as count %}
         backgroundColor: [{% for lab in labs %}"hsl(" + String(({{ forloop.counter }} / {{ count }}) * 100) + ", 75%, 40%)"{% if not forloop.last %}, {%endif %}{% endfor %}],
         {% endwith %}

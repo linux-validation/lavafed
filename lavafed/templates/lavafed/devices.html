@@ -24,7 +24,7 @@
           <td><a href="{% url "device.show" device.lab.name device.name %}">{{ device.name }}</a></td>
           <td><a href="{% url "device_types.show" device.dt.name %}">{{ device.dt.name }}</a></td>
           <td><a href="{% url "labs.show" device.lab.name %}">{{ device.lab.name }}</a></td>
-          <td>{{ device.job_set.count }}</td>
+          <td>{{ device.job__count }}</td>
           {% if device.acquired %}
           <td title="Acquired"><i class="text-success far fa-check-circle"></i></td>
           {% else %}
@@ -51,7 +51,7 @@
           <td><a href="{% url "device.show" device.lab.name device.name %}">{{ device.name }}</a></td>
           <td><a href="{% url "device_types.show" device.dt.name %}">{{ device.dt.name }}</a></td>
           <td><a href="{% url "labs.show" device.lab.name %}">{{ device.lab.name }}</a></td>
-          <td>{{ device.job_set.count }}</td>
+          <td>{{ device.job__count }}</td>
           {% if device.acquired %}
           <td title="Acquired"><i class="text-success far fa-check-circle"></i></td>
           {% else %}
