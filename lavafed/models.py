@@ -164,11 +164,15 @@ class Lab(models.Model):
     def __str__(self):
         return "%s" % self.name
 
+    def devices(self):
+        return self.device_set.select_related("dt").order_by("name")
+
     def last_slave(self):
-        ret = self.jobs().filter(type=Job.TYPE_SLAVE).order_by("version").last()
+        jobs = Job.objects.filter(device__lab=self)
+        ret = jobs.filter(type=Job.TYPE_SLAVE).order_by("version").last()
         if ret:
             return ret
-        return self.jobs().filter(type=Job.TYPE_META).order_by("version").last()
+        return jobs.filter(type=Job.TYPE_META).order_by("version").last()
 
 
 class Token(models.Model):
