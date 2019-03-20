@@ -78,9 +78,6 @@ class DeviceType(models.Model):
     def __str__(self):
         return "%s" % self.name
 
-    def jobs(self):
-        return Job.objects.filter(device__dt=self)
-
 
 class Feature(models.Model):
     name = models.CharField(primary_key=True, max_length=200)
@@ -166,12 +163,6 @@ class Lab(models.Model):
 
     def __str__(self):
         return "%s" % self.name
-
-    def devices(self):
-        return self.device_set.select_related("dt").order_by("name")
-
-    def jobs(self):
-        return Job.objects.filter(device__lab=self)
 
     def last_slave(self):
         ret = self.jobs().filter(type=Job.TYPE_SLAVE).order_by("version").last()
