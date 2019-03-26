@@ -286,8 +286,16 @@ def version_show(request, version):
         .distinct()
         .order_by("name")
     )
+    global_features = Feature.objects.filter(
+        job__version=version, type=Feature.TYPE_GENERIC
+    )
     return render(
         request,
         "lavafed/version_show.html",
-        {"dts": dts, "jobs": jobs, "Feature": Feature, "version": version},
+        {
+            "dts": dts,
+            "jobs": jobs,
+            "global_features": global_features,
+            "version": version,
+        },
     )

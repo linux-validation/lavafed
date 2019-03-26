@@ -9,6 +9,43 @@
 <div class="row">
   <div class="col">
     <h4>Features</h4>
+    <table class="table">
+      <thead class="thead-light">
+        <tr>
+          <th>name</th>
+          <th>description</th>
+          <th>result</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for feature in global_features %}
+        {% feature_results feature version as feature_jobs %}
+        <tr>
+          <td>{{ feature.name }}</td>
+          <td>{{ feature.description }}</td>
+          <td>
+          {% for job in feature_jobs %}
+            {% if job.health == job.HEALTH_UNKNOWN %}
+            <i class="text-secondary far fa-question-circle" title="{{ job.name }}"></i>
+            {% elif job.health == job.HEALTH_COMPLETE %}
+            <i class=" text-success fas fa-check-circle" title="{{ job.name }}"></i>
+            {% elif job.health == job.HEALTH_INCOMPLETE %}
+            <i class="text-danger fas fa-exclamation-circle" title="{{ job.lava }}">
+            {% else %}
+            <i class="text-warning fas fa-ban" title="{{ job.name }}">
+            {% endif %}
+          {% endfor %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td><i>...</i></td>
+          <td><i>...</i></td>
+          <td><i>...</i></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
 
     <table class="table">
       <thead class="thead-light">
@@ -44,6 +81,13 @@
               {% endif %}{% if test_features_fail %}
                 <i class=" text-danger fas fa-exclamation-circle"></i> {% for f in test_features_fail %}<abbr title="{{ f.description }}">{{ f.name|slice:"5:" }}</abbr>{% if not forloop.last %}, {% endif %}{% endfor %}
               {% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td><i>...</i></td>
+          <td><i>...</i></td>
+          <td><i>...</i></td>
+          <td><i>...</i></td>
         </tr>
         {% endfor %}
       </tbody>

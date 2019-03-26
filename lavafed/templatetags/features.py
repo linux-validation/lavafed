@@ -37,3 +37,8 @@ def features(dt, version, complete, type_str, action_str):
         type=Feature.reverse_type(type_str),
         action=Feature.reverse_action(action_str),
     ).distinct()
+
+
+@register.simple_tag
+def feature_results(feature, version):
+    return feature.job_set.filter(version=version)
