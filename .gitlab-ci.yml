@@ -55,13 +55,16 @@ codestyle:
   stage: analyze
   image: hub.lavasoftware.org/lava/ci-images/amd64/codestyle
 
+include:
+  template: SAST.gitlab-ci.yml
 sast:
-  <<: *dind
+  tags:
+  - amd64
+  - dind
   stage: analyze
-  allow_failure: true
-  artifacts:
-    reports:
-      sast: gl-sast-report.json
+  variables:
+    DOCKER_DRIVER: overlay2
+    SAST_DEFAULT_ANALYZERS: "bandit"
 
 #########
 # Build #
