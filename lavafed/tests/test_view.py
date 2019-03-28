@@ -80,7 +80,7 @@ def test_post_test(client):
     assert Job.objects.count() == 1  # nosec - pytest
     job = Job.objects.last()
     assert job.device.name == "qemu-02"  # nosec - pytest
-    assert job.lava == "4212"  # nosec - pytest
+    assert job.lava == 4212  # nosec - pytest
     assert job.name == "qemu - health-check"  # nosec - pytest
     assert job.version.version == "2018.10.0040.gac0097c42"  # nosec - pytest
     assert job.arch == Job.ARCH_AARCH64  # nosec - pytest

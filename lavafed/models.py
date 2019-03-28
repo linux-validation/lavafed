@@ -120,7 +120,7 @@ class Job(models.Model):
     name = models.CharField(blank=False, max_length=255)
     device = models.ForeignKey("Device", on_delete=models.CASCADE)
     version = models.ForeignKey("Version", on_delete=models.CASCADE)
-    lava = models.CharField(blank=True, null=True, max_length=255)
+    lava = models.IntegerField(default=0, verbose_name="Lava job id")
     created = models.DateTimeField(auto_now=False, auto_now_add=True)
     features = models.ManyToManyField(Feature, blank=True)
 
