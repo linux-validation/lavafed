@@ -1,6 +1,6 @@
 {% extends "base.jinja2" %}
 
-{% set features = ["deploy.tftp", "boot.u-boot.nfs", "health-check"] %}
+{% set features = ["deploy.tftp", "boot.u-boot.nfs", "test.definition.git"] %}
 
 {% set device_type = device_type|default("beaglebone-black") %}
 {% set job_name = job_name|default("beaglebone-black - health-check") %}

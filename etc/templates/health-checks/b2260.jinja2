@@ -1,6 +1,6 @@
 {% extends "base.jinja2" %}
 
-{% set features = ["deploy.tftp", "boot.u-boot.ramdisk", "health-check"] %}
+{% set features = ["deploy.tftp", "boot.u-boot.ramdisk", "test.definition.git"] %}
 
 {% set device_type = device_type|default("b2260") %}
 {% set job_name = job_name|default("b2260 - health-check") %}

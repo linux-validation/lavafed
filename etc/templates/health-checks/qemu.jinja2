@@ -1,6 +1,6 @@
 {% extends "base.jinja2" %}
 
-{% set features = ["deploy.tmpfs", "boot.qemu", "health-check"] %}
+{% set features = ["deploy.tmpfs", "boot.qemu", "test.definition.git", "test.definition.inline"] %}
 
 {% set device_type = device_type|default("qemu") %}
 {% set job_name = job_name|default("qemu - health-check") %}

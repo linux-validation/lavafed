@@ -1,6 +1,6 @@
 {% extends "base.jinja2" %}
 
-{% set features = ["deploy.tftp", "boot.grub.ramdisk", "health-check"] %}
+{% set features = ["deploy.tftp", "boot.grub.ramdisk"] %}
 
 {% set device_type = device_type|default("synquacer-dtb") %}
 {% set job_name = job_name|default("synquacer-dtb - health-check") %}

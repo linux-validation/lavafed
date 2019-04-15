@@ -1,6 +1,6 @@
 {% extends "base.jinja2" %}
 
-{% set features = ["deploy.tftp", "boot.u-boot.ramdisk", "health-check"] %}
+{% set features = ["deploy.tftp", "boot.u-boot.ramdisk"] %}
 
 {% set device_type = device_type|default("jetson-tk1") %}
 {% set job_name = job_name|default("jetson-tk1 - health-check") %}
