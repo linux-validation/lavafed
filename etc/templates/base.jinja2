@@ -6,7 +6,13 @@ timeouts:
   job:
     seconds: {{ job_timeout }}
 {% block action_timeouts %}{% endblock %}
-visibility: {{ job_visibility|default("public") }}
+{%- if job_visibility|default(None) %}
+visibility:
+  group:
+  - {{ job_visibility }}
+{% else %}
+visibility: public
+{% endif %}
 
 {% if tags -%}
 tags:

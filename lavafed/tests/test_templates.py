@@ -62,7 +62,7 @@ def test_lava_slave():
         data["job_name"] == "[lavafed master-2018.10-0018-g08ea617a4] lava-slave"
     )
     assert data["timeouts"] == {"job": {"seconds": 100}}  # nosec - pytest
-    assert data["visibility"] == "personal"  # nosec - pytest
+    assert data["visibility"] == {"group": ["lavafed"]}  # nosec - pytest
     assert "tags" not in data  # nosec - pytest
 
     assert data["metadata"] == {  # nosec - pytest
