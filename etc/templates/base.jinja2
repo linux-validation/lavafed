@@ -37,6 +37,7 @@ tags:
 metadata:
     device.name: {{ device_name }}
     device.type: {{ metadata_dt|default(device_type) }}
+    job.url: "{{ job_url }}"
     job.name: {{ job_name }}
     job.type: {{ job_type|default("test") }}
     lab.name: {{ lab_name }}

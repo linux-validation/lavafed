@@ -69,6 +69,7 @@ def api_v0_1_jobs(request):
         arch=Job.ARCH_REVERSE[metadata["slave.arch"]],
     )
     job.lava = job_id
+    job.url = metadata["job.url"].format(id=job_id)
 
     # Save the job type
     if metadata["job.type"] == "slave":

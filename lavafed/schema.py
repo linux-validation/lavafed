@@ -26,6 +26,7 @@ def lab_schema():
     return Schema(
         {
             Required("url"): Url(),
+            Required("job_url"): Url(),
             Required("username"): str,
             Required("token"): str,
             Required("arch"): Any("aarch64", "amd64"),
@@ -65,7 +66,7 @@ def lab_schema():
 def master_schema():
     return Schema(
         {
-            Required("base_url"): Url(),
+            Required("job_url"): Url(),
             Required("url"): Url(),
             Required("username"): str,
             Required("token"): str,

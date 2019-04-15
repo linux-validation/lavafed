@@ -88,6 +88,7 @@ class Command(LAVAFedCommand):
         context = {
             "api_url": self.master_cfg["api"]["url"],
             "api_token": self.master_cfg["api"]["token"],
+            "job_url": self.lab_cfg["job_url"],
             "docker_version": docker_version,
             "job_timeout": remaining_time,
             "lab_name": options["lab"],
@@ -254,6 +255,7 @@ class Command(LAVAFedCommand):
                     "slave_version": version.version,
                     "api_url": self.master_cfg["api"]["url"],
                     "api_token": self.master_cfg["api"]["token"],
+                    "job_url": self.master_cfg["job_url"],
                 }
                 job_def = render_template(
                     job, kwargs["config"] / "templates", **context

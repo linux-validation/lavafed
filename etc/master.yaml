@@ -1,5 +1,5 @@
 # base url of the web interface
-base_url: https://federation.lavasoftware.org/lava/
+job_url: https://federation.lavasoftware.org/lava/scheduler/job/{id}
 
 # xmlrpc configuration
 # The user should be able to administrate devices and submit jobs

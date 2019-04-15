@@ -30,6 +30,7 @@ def test_lab_schema():
     schema(
         {
             "url": "http://example.com",
+            "job_url": "http://example.com/scheduler/job/{id}",
             "username": "self",
             "token": "my_token",
             "arch": "amd64",
@@ -46,6 +47,7 @@ def test_lab_schema():
     schema(
         {
             "url": "http://example.com",
+            "job_url": "http://example.com/scheduler/job/{id}",
             "username": "self",
             "token": "my_token",
             "arch": "amd64",
@@ -88,7 +90,7 @@ def test_master_schema():
 
     schema(
         {
-            "base_url": "http://example.com/lava",
+            "job_url": "http://example.com/lava/scheduler/job/{id}",
             "url": "http://example.com",
             "username": "self",
             "token": "my_token",
@@ -103,7 +105,7 @@ def test_master_schema():
         schema(
             {
                 "a new key": "not allowed",
-                "base_url": "http://example.com/lava",
+                "job_url": "http://example.com/lava/scheduler/job/{id}",
                 "url": "http://example.com",
                 "username": "self",
                 "token": "my_token",

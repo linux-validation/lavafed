@@ -46,6 +46,7 @@ def test_post_test(client):
             "lab.name": "example.com",
             "device.type": "qemu-aarch64",
             "device.name": "qemu-02",
+            "job.url": "https://lava.com/scheduler/job/{id}",
             "job.name": "qemu - health-check",
             "job.type": "test",
             "slave.version": "2018.10.0040.gac0097c42",
@@ -82,6 +83,7 @@ def test_post_test(client):
     assert job.device.name == "qemu-02"  # nosec - pytest
     assert job.lava == 4212  # nosec - pytest
     assert job.name == "qemu - health-check"  # nosec - pytest
+    assert job.url == "https://lava.com/scheduler/job/4212"  # nosec - pytest
     assert job.version.version == "2018.10.0040.gac0097c42"  # nosec - pytest
     assert job.arch == Job.ARCH_AARCH64  # nosec - pytest
     assert Lab.objects.count() == 1  # nosec - pytest

@@ -56,7 +56,11 @@ class RecordingProxyFactory:
                 assert request == data["request"]  # nosec - pytest
                 if data.get("approx", False):
                     for a, b in zip(data["args"], args):
-                        assert a in b  # nosec - pytest
+                        if isinstance(a, list):
+                            for c in a:
+                                assert c in b  # nosec - pytest
+                        else:
+                            assert a in b  # nosec - pytest
                 else:
                     assert args == data["args"]  # nosec - pytest
                 return data["ret"]
@@ -70,7 +74,7 @@ class RecordingProxyFactory:
 
 @pytest.fixture
 def setup(monkeypatch, tmpdir):
-    data = """base_url: https://federation.lavasoftware.org/lava/
+    data = """job_url: https://federation.lavasoftware.org/lava/scheduler/job/{id}
 url: https://federation.lavasoftware.org/lava/RPC2/
 username: lava_master_user
 token: lava_master_token
@@ -84,7 +88,8 @@ api:
 """
     (tmpdir / "master.yaml").write_text(data, encoding="utf-8")
 
-    data = """url: https://lava.test/RPC2
+    data = """job_url: https://lava.test/scheduler/job/{id}
+url: https://lava.test/RPC2
 username: lava_lab_user
 token: lava_lab_token
 arch: aarch64

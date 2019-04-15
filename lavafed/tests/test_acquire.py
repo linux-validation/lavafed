@@ -72,7 +72,32 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
             },
             {
                 "request": "scheduler.jobs.submit",
-                "args": 'device_type: qemu\njob_name: "[lavafed 2018.10.0032.g0f7a7ec8f] qemu - health-check"',
+                "args": (
+                    [
+                        "device_type: qemu",
+                        'job_name: "[lavafed 2018.10.0032.g0f7a7ec8f] qemu - health-check"',
+                        "device.name: device-01",
+                        "device.type: qemu",
+                        'job.url: "https://federation.lavasoftware.org/lava/scheduler/job/{id}"',
+                        "job.name: qemu - health-check",
+                        "job.type: test",
+                        "lab.name: lava.test",
+                        "slave.arch: aarch64",
+                        'slave.version: "2018.10.0032.g0f7a7ec8f"',
+                        'features.0.name: "deploy.tmpfs"',
+                        'features.0.type: "device"',
+                        'features.0.description: "Deploy to tmpfs"',
+                        'features.0.action: "deploy"',
+                        'features.1.name: "boot.qemu"',
+                        'features.1.type: "device"',
+                        'features.1.description: "Boot qemu"',
+                        'features.1.action: "boot"',
+                        'features.2.name: "health-check"',
+                        'features.2.type: "device"',
+                        'features.2.description: "Device can boot"',
+                        'features.2.action: "None"',
+                    ],
+                ),
                 "ret": 42,
                 "approx": True,
             },
@@ -103,7 +128,23 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
             {"request": "system.version", "args": (), "ret": "2018.10.0032.g0f7a7ec8f"},
             {
                 "request": "scheduler.jobs.submit",
-                "args": ('job_name: "[lavafed 2018.10.0032.g0f7a7ec8f',),
+                "args": (
+                    [
+                        'job_name: "[lavafed 2018.10.0032.g0f7a7ec8f',
+                        "device.name: lava-slave",
+                        "device.type: lava-slave",
+                        'job.url: "https://lava.test/scheduler/job/{id}"',
+                        "job.name: lava-slave",
+                        "job.type: slave",
+                        "lab.name: lava.test",
+                        "slave.arch: aarch64",
+                        'slave.version: "2018.10.0032.g0f7a7ec8f"',
+                        'features.0.name: "master-slave"',
+                        'features.0.type: "generic"',
+                        'features.0.description: "master-slave protocol"',
+                        'features.0.action: "None"',
+                    ],
+                ),
                 "ret": 1,
                 "approx": True,
             },
@@ -164,12 +205,14 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
     assert j1.get_type_display() == "SLAVE"  # nosec - pytest
     assert j1.get_health_display() == "Unknown"  # nosec - pytest
     assert j1.lava == 1  # nosec - pytest
+    assert j1.url == ""  # nosec - pytest
     assert j2.name == "qemu - health-check"  # nosec - pytest
     assert j2.get_arch_display() == "aarch64"  # nosec - pytest
     assert j2.version.version == "2018.10.0032.g0f7a7ec8f"  # nosec - pytest
     assert j2.get_type_display() == "FED"  # nosec - pytest
     assert j2.get_health_display() == "Unknown"  # nosec - pytest
     assert j2.lava == 42  # nosec - pytest
+    assert j2.url == ""  # nosec - pytest
 
 
 @pytest.mark.django_db
