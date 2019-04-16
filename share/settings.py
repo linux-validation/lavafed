@@ -1,4 +1,6 @@
-# DEBUG = False
+import os
+
+DEBUG = os.environ.get("DEBUG", False)
 ALLOWED_HOSTS = ["*"]
 STATIC_ROOT = "/app/static"
 
