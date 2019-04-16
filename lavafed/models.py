@@ -166,7 +166,7 @@ class Lab(models.Model):
         return "%s" % self.name
 
     def devices(self):
-        return self.device_set.select_related("dt").order_by("name")
+        return self.device_set.select_related("dt").order_by("dt__name")
 
     def last_slave(self):
         jobs = Job.objects.filter(device__lab=self)

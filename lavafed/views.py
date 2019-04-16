@@ -220,7 +220,7 @@ def lab_show(request, lab):
     data = (
         Job.objects.filter(device__lab=lab)
         .select_related("device", "device__lab", "version")
-        .order_by("-version__version")
+        .order_by("-version__version", "device__name")
     )
     paginator = Paginator(data, min(int(request.GET.get("per_pages", 20)), 100))
     try:
@@ -279,7 +279,7 @@ def version_show(request, version):
     version = get_object_or_404(Version, version=version)
     jobs = version.job_set.select_related(
         "device", "device__dt", "device__lab"
-    ).order_by("device__name", "device__lab__name", "name")
+    ).order_by("device__dt__name", "device__lab__name", "name")
     dts = (
         DeviceType.objects.filter(
             device__job__version=version, device__job__type=Job.TYPE_FED
@@ -295,7 +295,8 @@ def version_show(request, version):
         "lavafed/version_show.html",
         {
             "dts": dts,
-            "jobs": jobs,
+            "global_jobs": jobs.exclude(type=Job.TYPE_FED),
+            "device_jobs": jobs.filter(type=Job.TYPE_FED),
             "global_features": global_features,
             "version": version,
         },
