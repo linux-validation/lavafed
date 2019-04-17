@@ -1,6 +1,6 @@
 {% extends "base.jinja2" %}
 
-{% set features = ["deploy.tmpfs", "boot.qemu", "boot.kexec"] %}
+{% set features = ["deploy.tmpfs", "boot.qemu", "boot.kexec", "test.definition.inline"] %}
 
 {% set device_type = device_type|default("qemu") %}
 {% set job_name = job_name|default("qemu - kexec") %}
