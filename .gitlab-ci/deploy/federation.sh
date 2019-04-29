@@ -6,12 +6,12 @@ if [ "$1" = "setup" ]
 then
   true
 else
-  set -x
-
   # Pull the image
+  echo "Pulling $CI_REGISTRY_IMAGE:latest"
   docker pull "$CI_REGISTRY_IMAGE:latest"
 
   # Check if the container is running
+  echo "Is a container called \"$LAVAFED_CONTAINER_NAME\" running?"
   version=$(docker container ls --filter name="$LAVAFED_CONTAINER_NAME" --format "{{.Image}}")
   if [ -n "$version" ]
   then
@@ -20,6 +20,7 @@ else
     docker container rm "$LAVAFED_CONTAINER_NAME"
   fi
 
+  echo "Starting \"$LAVAFED_CONTAINER_NAME\""
   cd "$LAVAFED_PATH"
   docker container run --name "$LAVAFED_CONTAINER_NAME" -d \
       --restart always \
