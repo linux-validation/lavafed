@@ -24,6 +24,7 @@ else
   docker container run --name "$LAVAFED_CONTAINER_NAME" -d \
       --restart always \
       -p 9001:80 \
+      -e SENTRY_DSN="$SENTRY_DSN" \
       -v "/home/lavafed/federation/db.sqlite3:/app/db.sqlite3" \
       -v "/home/lavafed/federation/etc/labs/:/app/etc/labs/" \
       -v "/home/lavafed/federation/etc/master.yaml:/app/etc/master.yaml" \
