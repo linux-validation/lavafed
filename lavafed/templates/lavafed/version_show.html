@@ -81,17 +81,17 @@
                     <i class=" text-success fas fa-check-circle"></i> {% for f in deploy_features_pass %}<abbr title="{{ f.description }}">{{ f.name|slice:"7:" }}</abbr>{% if not forloop.last %}, {% endif %}{% endfor %}<br />
                   {% endif %}{% if deploy_features_fail %}
                     <i class=" text-danger fas fa-exclamation-circle"></i> {% for f in deploy_features_fail %}<abbr title="{{ f.description }}">{{ f.name|slice:"7:" }}</abbr>{% if not forloop.last %}, {% endif %}{% endfor %}
-                  {% endif %}</td>
+                  {% endif %}{% if not deploy_features_pass and not deploy_features_fail %}<i>...</i>{% endif %}</td>
               <td>{% if boot_features_pass %}
                     <i class=" text-success fas fa-check-circle"></i> {% for f in boot_features_pass %}<abbr title="{{ f.description }}">{{ f.name|slice:"5:" }}</abbr>{% if not forloop.last %}, {% endif %}{% endfor %}<br />
                   {% endif %}{% if boot_features_fail %}
                     <i class=" text-danger fas fa-exclamation-circle"></i> {% for f in boot_features_fail %}<abbr title="{{ f.description }}">{{ f.name|slice:"5:" }}</abbr>{% if not forloop.last %}, {% endif %}{% endfor %}
-                  {% endif %}</td>
+                  {% endif %}{% if not boot_features_pass and not boot_features_fail %}<i>...</i>{% endif %}</td>
               <td>{% if test_features_pass %}
                     <i class=" text-success fas fa-check-circle"></i> {% for f in test_features_pass %}<abbr title="{{ f.description }}">{{ f.name|slice:"5:" }}</abbr>{% if not forloop.last %}, {% endif %}{% endfor %}<br />
                   {% endif %}{% if test_features_fail %}
                     <i class=" text-danger fas fa-exclamation-circle"></i> {% for f in test_features_fail %}<abbr title="{{ f.description }}">{{ f.name|slice:"5:" }}</abbr>{% if not forloop.last %}, {% endif %}{% endfor %}
-                  {% endif %}</td>
+                  {% endif %}{% if not test_features_pass and not test_features_fail %}<i>...</i>{% endif %}</td>
             </tr>
             {% empty %}
             <tr>
