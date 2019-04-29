@@ -54,7 +54,7 @@ def api_v0_1_jobs(request):
     # Check that the token is right for this lab
     try:
         Token.objects.get(token=token, lab=lab)
-    except Token.DoesNoeExist:
+    except Token.DoesNotExist:
         return HttpResponseForbidden("Wrong token")
 
     dt, _ = DeviceType.objects.get_or_create(name=metadata["device.type"])
