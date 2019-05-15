@@ -24,6 +24,7 @@ tags:
 {% set available_features = {
     "deploy.tftp": {"name": "deploy.tftp", "type": "device", "description": "Deploy to tftp", "action": "deploy"},
     "deploy.tmpfs": {"name": "deploy.tmpfs", "type": "device", "description": "Deploy to tmpfs", "action": "deploy"},
+    "boot.bootloader.u-boot": {"name": "boot.bootloader.u-boot", "type": "device", "description": "Boot to u-boot", "action": "boot"},
     "boot.grub.ramdisk": {"name": "boot.grub.ramdisk", "type": "device", "description": "Boot from grub with a ramdisk", "action": "boot"},
     "boot.ipxe.ramdisk": {"name": "boot.ipxe.ramdisk", "type": "device", "description": "Boot from ipxe with a ramdisk", "action": "boot"},
     "boot.kexec": {"name": "boot.kexec", "type": "device", "description": "Boot after a kexec call", "action": "boot"},
@@ -32,6 +33,7 @@ tags:
     "boot.u-boot.ramdisk": {"name": "boot.u-boot.ramdisk", "type": "device", "description": "Boot from u-boot with a ramdisk", "action": "boot"},
     "test.definition.git": {"name": "test.definition.git", "type": "device", "description": "Test definition from git", "action": "test"},
     "test.definition.inline": {"name": "test.definition.inline", "type": "device", "description": "Inline test definition", "action": "test"},
+    "test.interactive": {"name": "test.interactive", "type": "device", "description": "Interactive test", "action": "test"},
     "master-slave": {"name": "master-slave", "type": "generic", "description": "master-slave protocol", "action": "None"},
 } -%}
 
