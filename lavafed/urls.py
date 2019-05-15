@@ -38,7 +38,16 @@ urlpatterns = [
     url(r"^labs/$", v.labs, name="labs"),
     url(r"^labs/(?P<lab>[^/]+)/$", v.lab_show, name="labs.show"),
     url(r"^versions/$", v.versions, name="versions"),
+    url(r"^versions/latest/$", v.version_show_latest, name="versions.show_latest"),
     url(r"^versions/(?P<version>[^/]+)/$", v.version_show, name="versions.show"),
+    url(
+        r"^versions/latest/badge/$",
+        v.version_badge_latest,
+        name="versions.badge_latest",
+    ),
+    url(
+        r"^versions/(?P<version>[^/]+)/badge/$", v.version_badge, name="versions.badge"
+    ),
     url(r"^api/v0.1/jobs/$", v.api_v0_1_jobs, name="api.v0.1.jobs"),
     url(
         r"^api/v0.1/versions/(?P<version>[^/]+)/$",

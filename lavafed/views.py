@@ -18,6 +18,7 @@
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
 import json
+import svgwrite
 import yaml
 
 from django.db.models import Case, Count, IntegerField, Sum, When
@@ -26,9 +27,12 @@ from django.http import (
     HttpResponse,
     HttpResponseBadRequest,
     HttpResponseForbidden,
+    HttpResponseNotFound,
+    HttpResponseRedirect,
     JsonResponse,
 )
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
@@ -301,3 +305,155 @@ def version_show(request, version):
             "version": version,
         },
     )
+
+
+def version_show_latest(request):
+    try:
+        version = Version.objects.order_by("version").last()
+        return HttpResponseRedirect(reverse("versions.show", args=[version.version]))
+    except Version.DoesNotExist:
+        return HttpResponseNotFound("No Version matches the given query.")
+
+
+def version_badge(request, version):
+    version = get_object_or_404(Version, version=version)
+    jobs = version.job_set.all()
+    jobs = jobs.aggregate(
+        success=Sum(
+            Case(
+                When(health=Job.HEALTH_COMPLETE, then=1),
+                default=0,
+                output_field=IntegerField(),
+            )
+        ),
+        failure=Sum(
+            Case(
+                When(
+                    health__in=[
+                        Job.HEALTH_UNKNOWN,
+                        Job.HEALTH_INCOMPLETE,
+                        Job.HEALTH_CANCELED,
+                    ],
+                    then=1,
+                ),
+                default=0,
+                output_field=IntegerField(),
+            )
+        ),
+    )
+
+    success = jobs["success"]
+    failure = jobs["failure"]
+    ratio = success / (success + failure) * 100
+    title_text = version.version
+    badge_text = "%d%%" % ratio
+    if ratio == 100:
+        badge_colour = "#5cb85c"
+    elif ratio >= 80:
+        badge_colour = "#f0ad4e"
+    else:
+        badge_colour = "#d9534f"
+
+    font_size = 110
+    character_width = font_size / 2
+    padding_width = character_width
+    title_width = len(title_text) * character_width + 2 * padding_width
+    title_x = title_width / 2 + padding_width
+    badge_width = len(badge_text) * character_width + 50
+    badge_x = badge_width / 2 + 3 * padding_width + title_width
+    total_width = (title_width + badge_width + 4 * padding_width) / 10
+
+    dwg = svgwrite.Drawing("version_badge.svg", (total_width, 20))
+    a = dwg.add(dwg.clipPath())
+    a.add(dwg.rect(rx=3, size=(total_width, 20), fill="#fff"))
+    b = dwg.add(dwg.linearGradient(end=(0, 1), id="b"))
+    b.add_stop_color(0, "#bbb", 0.1)
+    b.add_stop_color(1, None, 0.1)
+    g1 = dwg.add(dwg.g(clip_path=a.get_funciri()))
+    g1.add(
+        dwg.path(
+            fill="#555",
+            d=[
+                "M0",
+                "0h",
+                "%sv" % ((2 * padding_width + title_width) / 10),
+                "20H",
+                "0z",
+            ],
+        )
+    )
+    g1.add(
+        dwg.path(
+            fill=badge_colour,
+            d=[
+                "M%s" % ((2 * padding_width + title_width) / 10),
+                "0h",
+                "%sv" % ((2 * padding_width + badge_width) / 10),
+                "20H",
+                "%sz" % ((2 * padding_width + title_width) / 10),
+            ],
+        )
+    )
+    g1.add(
+        dwg.path(fill=b.get_funciri(), d=["M0", "0h", "%sv" % total_width, "20H", "0z"])
+    )
+
+    g2 = dwg.add(
+        dwg.g(
+            fill="#fff",
+            text_anchor="middle",
+            font_family="monospace",
+            font_size=font_size,
+        )
+    )
+    g2.add(
+        dwg.text(
+            title_text,
+            x=[title_x],
+            y=[150],
+            fill="#010101",
+            fill_opacity=".3",
+            transform="scale(.1)",
+            textLength=title_width,
+        )
+    )
+    g2.add(
+        dwg.text(
+            title_text,
+            x=[title_x],
+            y=[140],
+            transform="scale(.1)",
+            textLength=title_width,
+        )
+    )
+    g2.add(
+        dwg.text(
+            badge_text,
+            x=[badge_x],
+            y=[150],
+            fill="#010101",
+            fill_opacity=".3",
+            transform="scale(.1)",
+            textLength=badge_width,
+        )
+    )
+    g2.add(
+        dwg.text(
+            badge_text,
+            x=[badge_x],
+            y=[140],
+            transform="scale(.1)",
+            textLength=badge_width,
+        )
+    )
+    badge = dwg.tostring()
+
+    return HttpResponse(badge, content_type="image/svg+xml")
+
+
+def version_badge_latest(request):
+    try:
+        version = Version.objects.order_by("version").last()
+        return HttpResponseRedirect(reverse("versions.badge", args=[version.version]))
+    except Version.DoesNotExist:
+        return HttpResponseNotFound("No Version matches the given query.")
