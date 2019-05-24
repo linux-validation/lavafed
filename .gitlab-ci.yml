@@ -73,6 +73,14 @@ docker:
   <<: *dind
   stage: build
 
+doc:
+  <<: *job
+  stage: build
+  image: debian:9
+  artifacts:
+    paths:
+    - doc/_build/html
+
 ##########
 # Deploy #
 ##########
@@ -86,3 +94,16 @@ federation:
   environment:
     name: federation
     url: https://federation.lavasoftware.org/
+
+doc-deploy:
+  <<: *job
+  stage: deploy
+  tags: [deploy]
+  only:
+    refs:
+    - tags
+  dependencies:
+  - doc
+  environment:
+    name: doc
+    url: https://docs.lavasoftware.org/lava/lavafed
