@@ -15,3 +15,4 @@ Table of Contents
    :caption: Contents:
 
    install
+   configuration
