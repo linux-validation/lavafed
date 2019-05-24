@@ -99,9 +99,9 @@ doc-deploy:
   <<: *job
   stage: deploy
   tags: [deploy]
-  only:
-    refs:
-    - tags
+  #only:
+  #  refs:
+  #  - tags
   dependencies:
   - doc
   environment:
