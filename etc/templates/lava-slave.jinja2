@@ -35,7 +35,7 @@
         run:
           steps:
 {%- if pre_run_commands|default([]) %}
-          - "{{ pre_run_commands|join(' || lava-test-raise setup failed"\n          - "') }}
+          - "{{ pre_run_commands|join(' || lava-test-raise setup failed"\n          - "') }}"
 {%- endif %}
           - ". ../../../secrets"
           - "/bin/echo -e \"metadata\ncurve\n    public-key = '$SLAVE_PUBLIC'\n    secret-key = '$SLAVE_PRIVATE'\" > slave.key_secret"
