@@ -139,3 +139,71 @@ A new token should be created in the `token admin page
     token: <auto generated>
     description: lavafed token for linaro lab
     lab: validation.linaro.org
+
+
+Configuration files
+===================
+
+master config
+-------------
+
+The lavafed master configuration in `etc/master.yaml` should look like:
+
+.. code-block:: yaml
+
+    # job url of the web interface
+    job_url: https://federation.lavasoftware.org/lava/scheduler/job/{id}
+
+    # xmlrpc configuration
+    # The user should be able to administrate devices and submit jobs
+    url: https://federation.lavasoftware.org/lava/RPC2/
+    username: lavafed
+    token: "{{ lavafed-token@lava_server }}"
+
+    # zmq urls to the lava-master and lava-slave
+    master: tcp://federation.lavasoftware.org:6556
+    logs: tcp://federation.lavasoftware.org:6555
+    certificates:
+      public: "{{ lava_master_zmq_public_certificate }}"
+
+    # api configuration
+    api:
+      url: https://federation.lavasoftware.org/api/v0.1/jobs/
+      token: federation.lavasoftware.org
+
+
+lab config
+----------
+
+The lab configuration should be
+
+.. code-block:: yaml
+
+    # xmlrpc configuration
+    # The user should be able to administrate devices
+    url: https://{{ lava_remote_lab_dns }} /RPC2/
+    job_url: https://{{ lava_remote_lab_dns }}/scheduler/job/{id}
+    username: lavafed
+    token: "{{ lava_remote_lab_lavafed_user_token_ }}"
+    arch: amd64
+
+    # Time slot
+    slot:
+      every: day
+      starting: "09:00"
+      timezone: UTC
+      duration: 1h
+
+    # zmq certificates
+    certificates:
+      private: "{{ lava_remote_lab_private_zmq_certificate }}"
+      public: "{{ lava_remote_lab_prublic_zmq_certificate }}"
+
+    # If needed, set the dispatcher configuration
+    dispatcher:
+      dispatcher_ip: "{{ dispatcher_ip }}"
+      prefix: lavafed-
+
+    # List of devices to borrow
+    devices:
+    - name: "{{ device_name }}"
