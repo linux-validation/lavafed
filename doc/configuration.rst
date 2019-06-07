@@ -151,7 +151,7 @@ The lavafed master configuration in `etc/master.yaml` should look like:
 
 .. code-block:: yaml
 
-    # job url of the web interface
+    # base job url of the web interface
     job_url: https://federation.lavasoftware.org/lava/scheduler/job/{id}
 
     # xmlrpc configuration
@@ -175,7 +175,7 @@ The lavafed master configuration in `etc/master.yaml` should look like:
 lab config
 ----------
 
-The lab configuration should be
+The lab configuration in `etc/labs/remote.lab/master.yaml` should look like:
 
 .. code-block:: yaml
 
