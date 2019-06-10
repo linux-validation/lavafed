@@ -25,11 +25,17 @@ from .models import Device, DeviceType, Feature, Job, Lab, Token, Version
 class DeviceAdmin(admin.ModelAdmin):
     list_display = ("name", "dt", "lab", "acquired", "health")
     list_filter = ("acquired", "health")
+    ordering = ["name", "lab__name"]
+
+
+class DeviceTypeAdmin(admin.ModelAdmin):
+    ordering = ["name"]
 
 
 class FeatureAdmin(admin.ModelAdmin):
     list_display = ("name", "description", "type", "action")
     list_filter = ("name", "type", "action")
+    ordering = ["name"]
 
 
 class JobAdmin(admin.ModelAdmin):
@@ -39,15 +45,17 @@ class JobAdmin(admin.ModelAdmin):
 
 class LabAdmin(admin.ModelAdmin):
     list_display = ("name", "url")
+    ordering = ["name"]
 
 
 class TokenAdmin(admin.ModelAdmin):
     list_display = ("lab", "description")
     list_filter = ("lab",)
+    ordering = ["lab__name"]
 
 
 admin.site.register(Device, DeviceAdmin)
-admin.site.register(DeviceType)
+admin.site.register(DeviceType, DeviceTypeAdmin)
 admin.site.register(Feature, FeatureAdmin)
 admin.site.register(Job, JobAdmin)
 admin.site.register(Lab, LabAdmin)
