@@ -23,6 +23,8 @@ tags:
 
 {% set available_features = {
     "deploy.docker": {"name": "deploy.docker", "type": "device", "description": "Deploy to docker", "action": "deploy"},
+    "deploy.flasher": {"name": "deploy.flasher", "type": "device", "description": "Deploy using a flashing tool", "action": "deploy"},
+    "deploy.transfer_overlay": {"name": "deploy.transfer_overlay", "type": "device", "description": "Use transfer_overlay command", "action": "deploy"},
     "deploy.tftp": {"name": "deploy.tftp", "type": "device", "description": "Deploy to tftp", "action": "deploy"},
     "deploy.tmpfs": {"name": "deploy.tmpfs", "type": "device", "description": "Deploy to tmpfs", "action": "deploy"},
     "boot.bootloader.u-boot": {"name": "boot.bootloader.u-boot", "type": "device", "description": "Boot to u-boot", "action": "boot"},
@@ -30,6 +32,7 @@ tags:
     "boot.grub.ramdisk": {"name": "boot.grub.ramdisk", "type": "device", "description": "Boot from grub with a ramdisk", "action": "boot"},
     "boot.ipxe.ramdisk": {"name": "boot.ipxe.ramdisk", "type": "device", "description": "Boot from ipxe with a ramdisk", "action": "boot"},
     "boot.kexec": {"name": "boot.kexec", "type": "device", "description": "Boot after a kexec call", "action": "boot"},
+    "boot.minimal": {"name": "boot.minimal", "type": "device", "description": "Non-interactive boot", "action": "boot"},
     "boot.qemu": {"name": "boot.qemu", "type": "device", "description": "Boot qemu", "action": "boot"},
     "boot.u-boot.fit": {"name": "boot.u-boot.fit", "type": "device", "description": "Boot from u-boot with a fit image", "action": "boot"},
     "boot.u-boot.nfs": {"name": "boot.u-boot.nfs", "type": "device", "description": "Boot from u-boot with an nfs rootfs", "action": "boot"},
