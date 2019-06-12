@@ -40,7 +40,7 @@
           - ". ../../../secrets"
           - "/bin/echo -e \"metadata\ncurve\n    public-key = '$SLAVE_PUBLIC'\n    secret-key = '$SLAVE_PRIVATE'\" > slave.key_secret"
           - "/bin/echo -e \"metadata\ncurve\n    public-key = '$MASTER_PUBLIC'\" > master.key"
-          - "lava-test-case lava-slave --shell /usr/bin/timeout --preserve-status {{ timeout }} /usr/bin/lava-slave --hostname {{ lab_name }} --log-file - --level DEBUG --master {{ master_url }} --socket-addr {{ logs_url }} --encrypt --master-cert master.key --slave-cert slave.key_secret"
+          - "lava-test-case lava-slave --shell /usr/bin/timeout --preserve-status {{ timeout }} /usr/bin/lava-slave --hostname {{ lab_name }} --log-file - --level DEBUG {%if socks_proxy|default('') %} --socks-proxy {{ socks_proxy }}{% endif %} --master {{ master_url }} --socket-addr {{ logs_url }} --encrypt --master-cert master.key --slave-cert slave.key_secret"
     timeout:
       seconds: {{ job_timeout }}
 
