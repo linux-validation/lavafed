@@ -293,7 +293,7 @@ def version_show(request, version):
     )
     global_features = Feature.objects.filter(
         job__version=version, type=Feature.TYPE_GENERIC
-    )
+    ).distinct()
     return render(
         request,
         "lavafed/version_show.html",
