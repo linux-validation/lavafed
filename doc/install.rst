@@ -113,6 +113,7 @@ This is translating to the following permissions:
     lava_scheduler_app | device | Can change device
     lava_scheduler_app | device type | Can add device type
     lava_scheduler_app | device type | Can change device type
+    lava_scheduler_app | tag | Can add tag
     lava_scheduler_app | test job | Can add test job
     lava_scheduler_app | test job | Can cancel/resubmit job
     lava_scheduler_app | worker | Can change worker
