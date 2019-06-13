@@ -25,3 +25,6 @@ certificates:
 devices:
 - name: <device_01>
 - name: <device_02>
+  patches:
+  - from: "telnet localhost"
+    to: "telnet dispatcher01"
