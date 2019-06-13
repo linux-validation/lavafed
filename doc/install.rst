@@ -89,12 +89,21 @@ to this container.
 Configuration
 #############
 
-User and Group
-==============
+lavafed
+=======
 
-The federated lava admin should create a user that will be used by the
-`acquire` and `release` commands. This user should have the rights to create
-device-types and devices and to submit jobs.
+XXXX
+
+federated lava server
+=====================
+
+User
+----
+
+The federated lava admin should create a user (called ``lavafed`` in this
+document) that will be used by the `acquire` and `release` commands. This user
+should have the rights to create device-types, devices and workers and to
+submit jobs.
 
 This is translating to the following permissions:
 
@@ -105,10 +114,11 @@ This is translating to the following permissions:
     lava_scheduler_app | device type | Can add device type
     lava_scheduler_app | device type | Can change device type
     lava_scheduler_app | test job | Can add test job
-    lava_scheduler_app | test job | Can cancel or resubmit test jobs
+    lava_scheduler_app | test job | Can cancel/resubmit job
+    lava_scheduler_app | worker | Can change worker
 
-Token
------
+Tokens
+------
 
 The `acquire` and `release` commands need a token to authenticate as the
 lavafed user for the XMLRPC API. Federated lava Admin can create such token in
@@ -116,6 +126,16 @@ the lava admin interface.
 
 This token will be called ``lava_server_lavafed_token`` in the rest of the
 documentation.
+
+A second token should be created to hold the lavafed api token used by the
+federated lava server when submitting results to the lavafed api.
+
+.. code-block:: yaml
+
+    description: federation.lavasoftware.org
+    secret: {{ federated_lavafed_api_token }}
+
+.. note:: this token should be created when a first remote lab is added.
 
 zmq certificates
 ----------------

@@ -16,4 +16,4 @@ Table of Contents
 
    design
    install
-   configuration
+   remote
