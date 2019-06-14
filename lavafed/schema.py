@@ -57,6 +57,7 @@ def lab_schema():
                 {
                     Required("name"): str,
                     Optional("patches"): [{Required("from"): str, Required("to"): str}],
+                    Optional("device-type"): str,
                 }
             ],
         }

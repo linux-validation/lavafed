@@ -27,7 +27,7 @@ from django.core.management import call_command
 import pytest
 
 from lavafed import constants, utils
-from lavafed.models import Job
+from lavafed.models import Device, DeviceType, Job
 
 
 @pytest.mark.django_db
@@ -38,11 +38,15 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
 
     # This should be tested in another test
     def fake_copy_device(device, master, lab, devices_cfg, log):
-        assert device.name == "device-01"  # nosec - pytest
-        assert device.dt.name == "dt-01"  # nosec - pytest
+        assert device.name in ["device-01", "device-03"]  # nosec - pytest
+        if device.name == "device-01":
+            assert device.dt.name == "dt-01"  # nosec - pytest
+        if device.name == "device-03":
+            assert device.dt.name == "dt-lava-03"  # nosec - pytest
         assert devices_cfg == [  # nosec - pytest
             {"name": "device-01"},
             {"name": "device-02"},
+            {"name": "device-03", "device-type": "dt-lava-03"},
         ]
 
     monkeypatch.setattr(utils, "copy_device", fake_copy_device)
@@ -50,9 +54,11 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
     # This should be tested in another test
     def fake_wait_for_devices(proxy, log, devices, b):
         assert b is False  # nosec - pytest
-        assert len(devices) == 1  # nosec - pytest
+        assert len(devices) == 2  # nosec - pytest
         assert devices[0].name == "device-01"  # nosec - pytest
         yield devices[0]
+        assert devices[1].name == "device-03"  # nosec - pytest
+        yield devices[1]
 
     monkeypatch.setattr(utils, "wait_for_devices", fake_wait_for_devices)
     monkeypatch.setattr(
@@ -123,6 +129,24 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
                 ),
                 "ret": None,
             },
+            {
+                "request": "scheduler.devices.show",
+                "args": ("device-03@lava.test",),
+                "ret": {"health": "Maintenance"},
+            },
+            {
+                "request": "scheduler.devices.update",
+                "args": (
+                    "device-03@lava.test",
+                    None,
+                    None,
+                    None,
+                    None,
+                    "UNKNOWN",
+                    None,
+                ),
+                "ret": None,
+            },
         ],
     )
     monkeypatch.setattr(
@@ -172,6 +196,16 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
                 "args": ("device-02",),
                 "ret": {"health": "Maintenance"},
             },
+            {
+                "request": "scheduler.devices.show",
+                "args": ("device-03",),
+                "ret": {"health": "Unknown", "device_type": "dt-03"},
+            },
+            {
+                "request": "scheduler.devices.update",
+                "args": ("device-03", None, None, None, None, "MAINTENANCE", None),
+                "ret": None,
+            },
         ],
     )
     call_command("acquire", "lava.test", "--config", tmpdir)
@@ -190,14 +224,18 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
         ("lavafed", 20, "- device-01"),
         ("lavafed", 20, "- device-02"),
         ("lavafed", 30, "--> health is not good, skip (Maintenance)"),
+        ("lavafed", 20, "- device-03"),
         ("lavafed", 20, "[master] add in maintenance:"),
         ("lavafed", 20, "- device-01"),
+        ("lavafed", 20, "- device-03"),
         ("lavafed", 20, "[master] submit:"),
         ("lavafed", 20, "- device-01"),
         ("lavafed", 20, "--> hc.jinja2 (qemu - health-check)"),
         ("lavafed", 10, "---> 42"),
+        ("lavafed", 20, "- device-03"),
         ("lavafed", 20, "[lab] waiting for jobs to end:"),
         ("lavafed", 20, "--> [master] acquire 'device-01@lava.test'"),
+        ("lavafed", 20, "--> [master] acquire 'device-03@lava.test'"),
     ]
 
     assert Job.objects.count() == 2  # nosec - pytest
@@ -217,6 +255,20 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
     assert j2.get_health_display() == "Unknown"  # nosec - pytest
     assert j2.lava == 42  # nosec - pytest
     assert j2.url == ""  # nosec - pytest
+
+    assert Device.objects.count() == 3
+    (d1, d2, d3) = Device.objects.all()
+    assert d1.name == "lava-slave"
+    assert d2.name == "device-01"
+    assert d2.dt.name == "dt-01"
+    assert d2.lab.name == "lava.test"
+    assert d2.acquired
+    assert d2.health == Device.HEALTH_GOOD
+    assert d3.name == "device-03"
+    assert d3.dt.name == "dt-lava-03"
+    assert d3.lab.name == "lava.test"
+    assert d3.acquired
+    assert d3.health == Device.HEALTH_UNKNOWN
 
 
 @pytest.mark.django_db

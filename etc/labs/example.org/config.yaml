@@ -28,3 +28,5 @@ devices:
   patches:
   - from: "telnet localhost"
     to: "telnet dispatcher01"
+- name: <device_03>
+  device-type: official-device-type

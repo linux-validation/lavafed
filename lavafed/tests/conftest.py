@@ -104,6 +104,8 @@ certificates:
 devices:
 - name: device-01
 - name: device-02
+- name: device-03
+  device-type: dt-lava-03
 """
     tmpdir.mkdir("labs")
     (tmpdir / "labs").mkdir("lava.test")

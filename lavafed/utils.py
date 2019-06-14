@@ -210,9 +210,13 @@ def copy_device(device, master, lab, devices_config, logger):
     device_config = lab.scheduler.devices.show(device.name)
     device_dict = str(lab.scheduler.devices.get_dictionary(device.name, False))
     d_name = device.master_name()
+    device_cfg = get_device_config(devices_config, device.name)
 
     # Check that the device-type exist
-    dt = device_config["device_type"]
+    # If "device-type" is specified in the device config use it and defaults to
+    # the name coming from the api.
+    dt = device_cfg.get("device-type", device_config["device_type"])
+
     if dt not in [d["name"] for d in master.scheduler.device_types.list()]:
         logger.debug("--> create device-type '%s'", dt)
         master.scheduler.device_types.add(dt, "", True, False, 24, "hours")
@@ -227,10 +231,9 @@ def copy_device(device, master, lab, devices_config, logger):
         )
     logger.debug("--> add tag '%s'", device.lab.name)
     master.scheduler.devices.tags.add(d_name, device.lab.name)
-    logger.debug("--> update device dict")
 
+    logger.debug("--> update device dict")
     # Patch device dict if needed
-    device_cfg = get_device_config(devices_config, device.name)
     for patch in device_cfg.get("patches", []):
         device_dict = device_dict.replace(patch["from"], patch["to"])
     master.scheduler.devices.set_dictionary(d_name, device_dict)

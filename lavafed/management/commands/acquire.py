@@ -216,7 +216,9 @@ class Command(LAVAFedCommand):
                     device_name, None, None, None, None, "MAINTENANCE", None
                 )
                 # Record the device health
-                dt, _ = DeviceType.objects.get_or_create(name=data["device_type"])
+                # Patch the device-type if needed
+                dt_name = device.get("device-type", data["device_type"])
+                dt, _ = DeviceType.objects.get_or_create(name=dt_name)
                 device, _ = Device.objects.get_or_create(
                     name=device_name, dt=dt, lab=lab
                 )
