@@ -194,4 +194,4 @@ In thi case, the official device-type should be specified in the ``config.yaml``
 
     devices:
     - name: device-02
-      dvice-type: offical-lava-device-type
+      device-type: offical-lava-device-type
