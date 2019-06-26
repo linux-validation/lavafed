@@ -1,4 +1,4 @@
-# base url of the web interface
+# base job url of the web interface
 job_url: https://federation.lavasoftware.org/lava/scheduler/job/{id}
 
 # xmlrpc configuration
