@@ -256,19 +256,19 @@ def test_acquire(caplog, monkeypatch, setup, tmpdir):
     assert j2.lava == 42  # nosec - pytest
     assert j2.url == ""  # nosec - pytest
 
-    assert Device.objects.count() == 3
+    assert Device.objects.count() == 3  # nosec
     (d1, d2, d3) = Device.objects.all()
-    assert d1.name == "lava-slave"
-    assert d2.name == "device-01"
-    assert d2.dt.name == "dt-01"
-    assert d2.lab.name == "lava.test"
-    assert d2.acquired
-    assert d2.health == Device.HEALTH_GOOD
-    assert d3.name == "device-03"
-    assert d3.dt.name == "dt-lava-03"
-    assert d3.lab.name == "lava.test"
-    assert d3.acquired
-    assert d3.health == Device.HEALTH_UNKNOWN
+    assert d1.name == "lava-slave"  # nosec
+    assert d2.name == "device-01"  # nosec
+    assert d2.dt.name == "dt-01"  # nosec
+    assert d2.lab.name == "lava.test"  # nosec
+    assert d2.acquired  # nosec
+    assert d2.health == Device.HEALTH_GOOD  # nosec
+    assert d3.name == "device-03"  # nosec
+    assert d3.dt.name == "dt-lava-03"  # nosec
+    assert d3.lab.name == "lava.test"  # nosec
+    assert d3.acquired  # nosec
+    assert d3.health == Device.HEALTH_UNKNOWN  # nosec
 
 
 @pytest.mark.django_db
