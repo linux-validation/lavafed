@@ -19,7 +19,7 @@ context:
     images:
         rootfs:
           image_arg: -drive format=raw,file={rootfs}
-          url: http://images.validation.linaro.org/kvm/standard/large-stable-6.img.gz
+          url: http://images.validation.linaro.org/kvm/standard/large-stretch-2.img.gz
           compression: gz
     os: debian
     root_partition: 1
@@ -50,10 +50,10 @@ context:
       path: inline/install-kexec.yaml
 - boot:
     method: kexec
-    kernel: /boot/vmlinuz-3.16.0-4-amd64
-    initrd: /boot/initrd.img-3.16.0-4-amd64
+    kernel: /boot/vmlinuz-4.7.0-1-amd64
+    initrd: /boot/initrd.img-4.7.0-1-amd64
     command: /sbin/kexec
-    kernel-config: /boot/config-3.16.0-4-amd64
+    kernel-config: /boot/config-4.7.0-1-amd64
     boot_message: Starting new kernel
     options:
     - "--reuse-cmdline"
