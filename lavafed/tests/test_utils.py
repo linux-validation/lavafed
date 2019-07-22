@@ -18,18 +18,14 @@
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
 from datetime import datetime
-import jinja2
 import logging
-import pathlib
 import pytest
 import pytz
 import xmlrpc.client
-import yaml
 
-from django.core.management import call_command
 from django.utils import timezone
 
-from lavafed.models import Device, DeviceType, Job, Lab, Token, Version
+from lavafed.models import Device, DeviceType, Lab
 from lavafed.utils import (
     build_docker_version,
     build_proxy,

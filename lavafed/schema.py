@@ -17,7 +17,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
-from voluptuous import Any, Match, MultipleInvalid, Optional, Required, Schema, Url
+from voluptuous import Any, Match, Optional, Required, Schema, Url
 
 from .constants import CFG_DURATION_RE, CFG_STARTING_RE
 

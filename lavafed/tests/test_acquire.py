@@ -18,16 +18,14 @@
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
 import logging
-import os
-import pathlib
 import time
 import xmlrpc.client
 
 from django.core.management import call_command
 import pytest
 
-from lavafed import constants, utils
-from lavafed.models import Device, DeviceType, Job
+from lavafed import utils
+from lavafed.models import Device, Job
 
 
 @pytest.mark.django_db

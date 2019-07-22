@@ -29,7 +29,7 @@ TEMPLATE_DIR = BASE_DIR / "etc" / "templates"
 
 
 class RecordingProxyFactory:
-    def __new__(self):
+    def __new__(cls):
         class RecordingProxy:
             master = None
             lab = None

@@ -17,9 +17,6 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
-import logging
-
-
 LOG_FORMAT = "%(asctime)-15s %(levelname)7s %(message)s"
 
 CFG_DURATION_RE = r"((?P<hour>\d+)h)*((?P<minute>\d+)m)*"

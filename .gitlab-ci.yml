@@ -44,15 +44,19 @@ debian-10:
 ###########
 # Analyze #
 ###########
-black:
+.analyze: &analyze
   <<: *job
+  image: hub.lavasoftware.org/lava/ci-images/amd64/analyze
   stage: analyze
-  image: hub.lavasoftware.org/lava/ci-images/amd64/codestyle
+  except:
+    refs:
+    - tags
 
-codestyle:
-  <<: *job
-  stage: analyze
-  image: hub.lavasoftware.org/lava/ci-images/amd64/codestyle
+black:
+  <<: *analyze
+
+pylint:
+  <<: *analyze
 
 include:
   template: SAST.gitlab-ci.yml
