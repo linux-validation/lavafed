@@ -1,4 +1,6 @@
+import contextlib
 import os
+import pathlib
 
 DEBUG = os.environ.get("DEBUG", False)
 ALLOWED_HOSTS = ["*"]
@@ -24,3 +26,9 @@ if "SENTRY_DSN" in os.environ:
     from sentry_sdk.integrations.django import DjangoIntegration
 
     sentry_sdk.init(dsn=os.environ["SENTRY_DSN"], integrations=[DjangoIntegration()])
+
+# Load settings from the configuration file
+with contextlib.suppress(FileNotFoundError):
+    data = pathlib.Path("/etc/lavafed.yaml").read_text(encoding="utf-8")
+    for (k, v) in yaml.safe_load(data).items():
+        globals()[k] = v
