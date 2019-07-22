@@ -30,6 +30,6 @@ if "SENTRY_DSN" in os.environ:
 
 # Load settings from the configuration file
 with contextlib.suppress(FileNotFoundError):
-    data = pathlib.Path("/etc/lavafed.yaml").read_text(encoding="utf-8")
+    data = pathlib.Path("/etc/lavafed/lavafed.yaml").read_text(encoding="utf-8")
     for (k, v) in yaml.safe_load(data).items():
         globals()[k] = v
