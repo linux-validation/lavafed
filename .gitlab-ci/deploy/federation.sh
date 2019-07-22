@@ -24,8 +24,8 @@ else
   cd "$LAVAFED_PATH"
   docker container run --name "$LAVAFED_CONTAINER_NAME" -d \
       --restart always \
-      --add-host "postgresql:172.17.0.1"
-      -v /etc/lavafed/:/etc/lavafed/
+      --add-host "postgresql:172.17.0.1" \
+      -v /etc/lavafed/:/etc/lavafed/ \
       -p 9001:80 \
       -e SENTRY_DSN="$SENTRY_DSN" \
       -v "/home/lavafed/federation/etc/labs/:/app/etc/labs/" \
