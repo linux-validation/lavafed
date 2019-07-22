@@ -1,6 +1,7 @@
 import contextlib
 import os
 import pathlib
+import yaml
 
 DEBUG = os.environ.get("DEBUG", False)
 ALLOWED_HOSTS = ["*"]
