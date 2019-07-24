@@ -27,12 +27,12 @@ register = template.Library()
 @register.simple_tag
 def features(dt, version, complete, type_str, action_str):
     if complete:
-        health = Job.HEALTH_COMPLETE
+        healths = [Job.HEALTH_COMPLETE]
     else:
-        health = Job.HEALTH_INCOMPLETE
+        healths = [Job.HEALTH_INCOMPLETE, Job.HEALTH_CANCELED]
     return Feature.objects.filter(
         job__version=version,
-        job__health=health,
+        job__health__in=healths,
         job__device__dt=dt,
         type=Feature.reverse_type(type_str),
         action=Feature.reverse_action(action_str),
