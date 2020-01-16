@@ -50,7 +50,6 @@
       prompts: ["=> ", "U-Boot# "]
       script:
       # dhcp
-      - command:
       - command: setenv autoload no ; dhcp
         name: dhcp
         successes:
@@ -59,7 +58,6 @@
       prompts: ["=> ", "U-Boot# "]
       script:
       # TFTP
-      - command:
       - command: setenv serverip {SERVER_IP} ; tftp {KERNEL_ADDR} {KERNEL}
         name: tftp
         successes:
