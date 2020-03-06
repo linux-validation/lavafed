@@ -20,6 +20,7 @@
 import contextlib
 import pathlib
 import time
+import xmlrpc.client
 
 from lavafed.cmdutils import LAVAFedCommand
 from lavafed.constants import LOG_FORMAT
