@@ -140,9 +140,7 @@ class Slot:
         seconds += int(m["minute"]) * 60 if m["minute"] is not None else 0
         # TODO: remove some minutes from the end to allow some time for canceling jobs
         end = start + datetime.timedelta(seconds=seconds)
-        if start <= now and now <= end:
-            return True
-        return False
+        return bool(start <= now <= end)
 
     def remaining_time(self):
         timezone.activate(pytz.timezone(self.timezone))
