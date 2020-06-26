@@ -223,7 +223,7 @@ def copy_device(device, master, lab, devices_config, logger):
     devices = master.scheduler.devices.list()
     if d_name not in [d["hostname"] for d in devices]:
         logger.debug("--> add device as '%s'", d_name)
-        # Add in maintenance mode to have some time to add the device dictionnary
+        # Add in maintenance mode to have some time to add the device dictionary
         master.scheduler.devices.add(
             d_name, dt, device.lab.name, None, None, True, "MAINTENANCE", None
         )

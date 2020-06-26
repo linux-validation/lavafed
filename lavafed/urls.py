@@ -52,6 +52,6 @@ urlpatterns = [
     url(
         r"^api/v0.1/versions/(?P<version>[^/]+)/$",
         v.api_v0_1_versions_show,
-        name="api.v0.1.verions.show",
+        name="api.v0.1.versions.show",
     ),
 ]
