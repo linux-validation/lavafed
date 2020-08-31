@@ -30,6 +30,7 @@ def lab_schema():
             Required("username"): str,
             Required("token"): str,
             Required("arch"): Any("aarch64", "amd64"),
+            Required("worker_token"): str,
             # TODO: improve starting and duration parsing
             Required("slot"): {
                 Required("every"): Any(
@@ -47,10 +48,6 @@ def lab_schema():
                 Required("starting"): Match(CFG_STARTING_RE),
                 Required("timezone"): str,
                 Required("duration"): Match(CFG_DURATION_RE),
-            },
-            Required("certificates"): {
-                Required("public"): str,
-                Required("private"): str,
             },
             Optional("dispatcher"): dict,
             Required("devices"): [
@@ -71,9 +68,6 @@ def master_schema():
             Required("url"): Url(),
             Required("username"): str,
             Required("token"): str,
-            Required("master"): Url(),
-            Required("logs"): Url(),
-            Required("certificates"): {Required("public"): str},
             Required("api"): {Required("url"): Url(), Required("token"): str},
         }
     )

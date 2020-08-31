@@ -7,12 +7,6 @@ url: https://federation.lavasoftware.org/lava/RPC2/
 username: <username>
 token: <token>
 
-# zmq urls to the lava-master and lava-slave
-master: tcp://federation.lavasoftware.org:6556
-logs: tcp://federation.lavasoftware.org:6555
-certificates:
-  public: "V-AA8OkK5-Lnv8yT+(>ZOaPw5MzQYkemf=ZsF*g1"
-
 # api configuration
 api:
   url: https://federation.lavasoftware.org/api/v0.1/jobs/

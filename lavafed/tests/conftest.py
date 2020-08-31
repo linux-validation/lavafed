@@ -78,10 +78,6 @@ def setup(monkeypatch, tmpdir):
 url: https://federation.lavasoftware.org/lava/RPC2/
 username: lava_master_user
 token: lava_master_token
-master: tcp://federation.lavasoftware.org:6556
-logs: tcp://federation.lavasoftware.org:6555
-certificates:
-  public: "pub-cert"
 api:
   url: https://federation.lavasoftware.org/api/v0.1/jobs/
   token: api_token
@@ -93,14 +89,12 @@ url: https://lava.test/RPC2
 username: lava_lab_user
 token: lava_lab_token
 arch: aarch64
+worker_token: my-token
 slot:
   every: day
   starting: 01:00
   timezone: UTC
   duration: 3h
-certificates:
-  private: "lab_priv_cert"
-  public: "lab_pub_cert"
 devices:
 - name: device-01
 - name: device-02

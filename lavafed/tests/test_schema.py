@@ -34,13 +34,13 @@ def test_lab_schema():
             "username": "self",
             "token": "my_token",
             "arch": "amd64",
+            "worker_token": "my-token",
             "slot": {
                 "every": "day",
                 "starting": "1:00",
                 "timezone": "UTC",
                 "duration": "1h",
             },
-            "certificates": {"public": "pub", "private": "priv"},
             "devices": [],
         }
     )
@@ -51,13 +51,13 @@ def test_lab_schema():
             "username": "self",
             "token": "my_token",
             "arch": "amd64",
+            "worker_token": "my-token",
             "slot": {
                 "every": "day",
                 "starting": "1:00",
                 "timezone": "UTC",
                 "duration": "1h",
             },
-            "certificates": {"public": "pub", "private": "priv"},
             "devices": [],
             "dispatcher": {"something": "1"},
         }
@@ -70,13 +70,13 @@ def test_lab_schema():
                 "username": "self",
                 "token": "my_token",
                 "arch": "amd64",
+                "worker_token": "my-token",
                 "slot": {
                     "every": "day",
                     "starting": "1:00",
                     "timezone": "UTC",
                     "duration": "1h",
                 },
-                "certificates": {"public": "pub", "private": "priv"},
                 "devices": [],
                 "a new key": 1,
             }
@@ -94,9 +94,6 @@ def test_master_schema():
             "url": "http://example.com",
             "username": "self",
             "token": "my_token",
-            "master": "tcp://example.com:5556",
-            "logs": "tcp://example.com:5555",
-            "certificates": {"public": "pub"},
             "api": {"token": "my token", "url": "http://example.com/api"},
         }
     )
@@ -109,9 +106,6 @@ def test_master_schema():
                 "url": "http://example.com",
                 "username": "self",
                 "token": "my_token",
-                "master": "tcp://example.com:5556",
-                "logs": "tcp://example.com:5555",
-                "certificates": {"public": "pub"},
                 "api": {"token": "my token", "url": "http://example.com/api"},
             }
         )

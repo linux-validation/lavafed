@@ -92,12 +92,8 @@ class Command(LAVAFedCommand):
             "docker_version": docker_version,
             "job_timeout": remaining_time,
             "lab_name": options["lab"],
-            "logs_url": self.master_cfg["logs"],
-            "master_public_key": self.master_cfg["certificates"]["public"],
-            "master_url": self.master_cfg["master"],
             "slave_arch": self.lab_cfg["arch"],
-            "slave_public_key": self.lab_cfg["certificates"]["public"],
-            "slave_private_key": self.lab_cfg["certificates"]["private"],
+            "worker_token": self.lab_cfg["worker_token"],
             "slave_version": version.version,
             "timeout": max(30, remaining_time - 120),  # TODO this should be automatic
         }

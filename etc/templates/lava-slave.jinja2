@@ -38,15 +38,12 @@
           - "{{ pre_run_commands|join(' || lava-test-raise setup failed"\n          - "') }}"
 {%- endif %}
           - ". ../../../secrets"
-          - "/bin/echo -e \"metadata\ncurve\n    public-key = '$SLAVE_PUBLIC'\n    secret-key = '$SLAVE_PRIVATE'\" > slave.key_secret"
-          - "/bin/echo -e \"metadata\ncurve\n    public-key = '$MASTER_PUBLIC'\" > master.key"
-          - "lava-test-case lava-slave --shell /usr/bin/timeout --preserve-status {{ timeout }} /usr/bin/lava-slave --hostname {{ lab_name }} --log-file - --level DEBUG {%if socks_proxy|default('') %} --socks-proxy {{ socks_proxy }}{% endif %} --master {{ master_url }} --socket-addr {{ logs_url }} --encrypt --master-cert master.key --slave-cert slave.key_secret"
+          - "mkdir -p /var/lib/lava/dispatcher/worker/"
+          - "/bin/echo $WORKER_TOKEN > /var/lib/lava/dispatcher/worker/token"
+          - "lava-test-case lava-worker --shell /usr/bin/timeout --preserve-status {{ timeout }} /usr/bin/lava-worker --name {{ lab_name }} --log-file - --level DEBUG  --url https://federation.lavasoftware.org/lava/"
     timeout:
       seconds: {{ job_timeout }}
 
-
 secrets:
-  SLAVE_PUBLIC: "'{{ slave_public_key }}'"
-  SLAVE_PRIVATE: "'{{ slave_private_key }}'"
-  MASTER_PUBLIC: "'{{ master_public_key }}'"
+  WORKER_TOKEN: "{{ worker_token }}"
 {% endblock actions %}

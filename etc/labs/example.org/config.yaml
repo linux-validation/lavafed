@@ -4,6 +4,7 @@ url: https://<hostname>/RPC2/
 username: <username>
 token: <token>
 arch: amd64
+worker_token: <worker_token>
 
 # Time slot
 slot:
@@ -11,11 +12,6 @@ slot:
   starting: 01:00
   timezone: UTC
   duration: 3h
-
-# zmq certificates
-certificates:
-  private: "'<private_certificate>'"
-  public: "'<public_certificate>'"
 
 # If needed, set the dispatcher configuration
 #dispatcher:
