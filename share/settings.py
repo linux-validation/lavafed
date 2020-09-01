@@ -21,15 +21,17 @@ MIDDLEWARE = [
 WHITENOISE_KEEP_ONLY_HASHED_FILES = True
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
-# Add sentry if SENTRY_DSN is defined
-if "SENTRY_DSN" in os.environ:
-    import sentry_sdk
-    from sentry_sdk.integrations.django import DjangoIntegration
-
-    sentry_sdk.init(dsn=os.environ["SENTRY_DSN"], integrations=[DjangoIntegration()])
+SENTRY_DSN = os.environ.get("SENTRY_DSN")
 
 # Load settings from the configuration file
 with contextlib.suppress(FileNotFoundError):
     data = pathlib.Path("/etc/lavafed/lavafed.yaml").read_text(encoding="utf-8")
     for (k, v) in yaml.safe_load(data).items():
         globals()[k] = v
+
+# Add sentry if SENTRY_DSN is defined
+if SENTRY_DSN:
+    import sentry_sdk
+    from sentry_sdk.integrations.django import DjangoIntegration
+
+    sentry_sdk.init(dsn=os.environ["SENTRY_DSN"], integrations=[DjangoIntegration()])

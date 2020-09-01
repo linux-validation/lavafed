@@ -27,7 +27,6 @@ else
       --add-host "postgresql:172.17.0.1" \
       -v /etc/lavafed/:/etc/lavafed/ \
       -p 9002:80 \
-      -e SENTRY_DSN="$SENTRY_DSN" \
       -v "/home/lavafed/federation/etc/labs/:/app/etc/labs/" \
       -v "/home/lavafed/federation/etc/master.yaml:/app/etc/master.yaml" \
       "$CI_REGISTRY_IMAGE:latest"
