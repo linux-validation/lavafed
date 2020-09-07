@@ -50,6 +50,7 @@ def lab_schema():
                 Required("duration"): Match(CFG_DURATION_RE),
             },
             Optional("dispatcher"): dict,
+            Optional("env"): dict,
             Required("devices"): [
                 {
                     Required("name"): str,
