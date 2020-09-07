@@ -181,6 +181,12 @@ class Command(LAVAFedCommand):
             self.logger.info("[lab] Setting dispatcher configuration")
             self.logger.debug("-> %s", config.rstrip("\n"))
             self.master.scheduler.workers.set_config(kwargs["lab"], config)
+        # Add the slave configuration
+        if "env" in self.lab_cfg:
+            config = yaml.safe_dump(self.lab_cfg["env"])
+            self.logger.info("[lab] Setting dispatcher env")
+            self.logger.debug("-> %s", config.rstrip("\n"))
+            self.master.scheduler.workers.set_env(kwargs["lab"], config)
 
         self.logger.info("[lab] maintenance:")
 

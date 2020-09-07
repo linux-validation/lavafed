@@ -18,6 +18,17 @@ slot:
 #  dispatcher_ip: 192.168.0.2
 #  prefix: lavafed
 
+# If needed, set the dispatcher env variables
+#env:
+#  purge: true
+#  overrides:
+#    LC_ALL: C.UTF-8
+#    LANG: C
+#  #  http_proxy: http://lava-lab-proxy
+#  #  https_proxy: http://lava-lab-proxy
+#  #  ftp_proxy: http://lava-lab-proxy
+#    PATH: /usr/local/bin:/usr/local/sbin:/bin:/usr/bin:/usr/sbin:/sbin
+
 devices:
 - name: <device_01>
 - name: <device_02>
