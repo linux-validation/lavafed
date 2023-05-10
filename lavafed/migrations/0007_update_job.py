@@ -7,7 +7,6 @@ import django.utils.timezone
 
 
 class Migration(migrations.Migration):
-
     dependencies = [("lavafed", "0006_lab_url")]
 
     operations = [

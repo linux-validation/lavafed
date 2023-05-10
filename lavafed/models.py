@@ -38,9 +38,14 @@ class Device(models.Model):
     lab = models.ForeignKey("Lab", on_delete=models.CASCADE)
     acquired = models.BooleanField(blank=False, default=False)
 
-    HEALTH_GOOD, HEALTH_UNKNOWN, HEALTH_LOOPING, HEALTH_BAD, HEALTH_MAINTENANCE, HEALTH_RETIRED = range(
-        6
-    )
+    (
+        HEALTH_GOOD,
+        HEALTH_UNKNOWN,
+        HEALTH_LOOPING,
+        HEALTH_BAD,
+        HEALTH_MAINTENANCE,
+        HEALTH_RETIRED,
+    ) = range(6)
     HEALTH_CHOICES = (
         (HEALTH_GOOD, "Good"),
         (HEALTH_UNKNOWN, "Unknown"),
@@ -102,7 +107,7 @@ class Feature(models.Model):
     @classmethod
     def reverse_action(cls, action_str):
         action_str = action_str.lower()
-        for (a, s) in cls.ACTION_CHOICES:
+        for a, s in cls.ACTION_CHOICES:
             if action_str == s.lower():
                 return a
         return None
@@ -110,7 +115,7 @@ class Feature(models.Model):
     @classmethod
     def reverse_type(cls, type_str):
         type_str = type_str.lower()
-        for (t, s) in cls.TYPE_CHOICES:
+        for t, s in cls.TYPE_CHOICES:
             if type_str == s.lower():
                 return t
         return None

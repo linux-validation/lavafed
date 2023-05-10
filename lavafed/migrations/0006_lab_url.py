@@ -17,7 +17,6 @@ def forwards_func(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-
     dependencies = [("lavafed", "0005_token_unicity")]
 
     operations = [

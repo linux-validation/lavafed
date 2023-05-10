@@ -26,7 +26,7 @@ SENTRY_DSN = os.environ.get("SENTRY_DSN")
 # Load settings from the configuration file
 with contextlib.suppress(FileNotFoundError):
     data = pathlib.Path("/etc/lavafed/lavafed.yaml").read_text(encoding="utf-8")
-    for (k, v) in yaml.safe_load(data).items():
+    for k, v in yaml.safe_load(data).items():
         globals()[k] = v
 
 # Add sentry if SENTRY_DSN is defined

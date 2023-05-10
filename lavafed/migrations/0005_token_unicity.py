@@ -7,7 +7,6 @@ import lavafed.models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [("lavafed", "0004_add_auth_token")]
 
     operations = [
