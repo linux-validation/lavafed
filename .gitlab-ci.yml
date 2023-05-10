@@ -29,9 +29,9 @@ stages:
 ########
 # Test #
 ########
-debian-10:
+debian-11:
   <<: *job
-  image: debian:buster
+  image: debian:bullseye
   stage: test
   coverage: '/^TOTAL.+ (\d+\.\d+)%$/'
   artifacts:
@@ -78,7 +78,7 @@ docker:
 doc:
   <<: *job
   stage: build
-  image: debian:9
+  image: debian:11
   artifacts:
     paths:
     - doc/_build/html
