@@ -8,7 +8,6 @@ import lavafed.models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [("lavafed", "0003_job_arch")]
 
     operations = [

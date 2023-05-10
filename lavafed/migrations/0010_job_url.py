@@ -6,7 +6,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [("lavafed", "0009_add_feature_action")]
 
     operations = [

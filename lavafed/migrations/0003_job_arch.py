@@ -6,7 +6,6 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [("lavafed", "0002_device_name_lab_unique")]
 
     operations = [

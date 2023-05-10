@@ -6,7 +6,7 @@ if [ "$1" = "setup" ]
 then
   set -x
   apt-get -q update
-  apt-get install --no-install-recommends --yes pylint3 python3-pylint-django
+  apt-get install --no-install-recommends --yes pylint python3-pylint-django
 else
   set -x
   # Only run some pylint checkers
@@ -30,5 +30,5 @@ else
   #  W1402: Anomalous Unicode escape in byte string: '%s'.
   #  W1403: Implicit string concatenation found in %s
   #  W1505: Using deprecated method warn()
-  pylint3 --disable=all --enable=elif,exceptions,stdlib,imports,variables,string,string_constant,logging,newstyle,classes --disable=C0411,C0412,E0401,E0611,R0201,R0401,W --enable=R1707,R1714,R1715,R1716,W0235,W0404,W0611,W1401,W1402,W1403,W1505 lavafed share
+  python3 -m pylint --disable=all --enable=elif,exceptions,stdlib,imports,variables,string,string_constant,logging,newstyle,classes --disable=C0411,C0412,E0401,E0611,R0201,R0401,W --enable=R1707,R1714,R1715,R1716,W0235,W0404,W0611,W1401,W1402,W1403,W1505 lavafed share
 fi

@@ -1,4 +1,4 @@
-FROM debian:buster-slim
+FROM debian:bullseye-slim
 
 LABEL maintainer="Rémi Duraffort <remi.duraffort@linaro.org>"
 
