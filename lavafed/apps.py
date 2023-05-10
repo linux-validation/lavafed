@@ -22,4 +22,5 @@ from django.apps import AppConfig
 
 
 class LavafedConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
     name = "lavafed"
