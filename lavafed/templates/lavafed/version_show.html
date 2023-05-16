@@ -111,9 +111,8 @@
             <tr>
               <th>type</th>
               <th>name</th>
-              <th>device</th>
               <th>lab</th>
-              <th>slave</th>
+              <th>arch</th>
               <th>type</th>
               <th>health</th>
             </tr>
@@ -121,10 +120,9 @@
           <tbody>
             {% for job in global_jobs %}
             <tr>
-              <td><a href="{% url "device_types.show" job.device.dt.name %}">{{ job.device.dt.name }}</a></td>
+              <td><a href="{% url "device_types.show" job.dt.name %}">{{ job.dt.name }}</a></td>
               <td>{{ job.name }}{% if job.url %} <a href="{{ job.url }}"><i class="fas fa-link"></i></a>{% endif %}</td>
-              <td><a href="{% url "device.show" job.device.lab.name job.device.name %}">{{ job.device.name }}</a></td>
-              <td><a href="{% url "labs.show" job.device.lab.name %}">{{ job.device.lab.name }}</a></td>
+              <td><a href="{% url "labs.show" job.lab.name %}">{{ job.lab.name }}</a></td>
               <td>{{ job.get_arch_display }}</td>
               <td>{{ job.get_type_display }}</td>
               <td title="{{ job.get_health_display }}">
@@ -146,7 +144,6 @@
             <td>...</td>
             <td>...</td>
             <td>...</td>
-            <td>...</td>
             {% endfor %}
           </tbody>
         </table>
@@ -155,19 +152,17 @@
             <tr>
               <th>type</th>
               <th>name</th>
-              <th>device</th>
               <th>lab</th>
-              <th>slave</th>
+              <th>arch</th>
               <th>health</th>
             </tr>
           </thead>
           <tbody>
             {% for job in device_jobs %}
             <tr>
-              <td><a href="{% url "device_types.show" job.device.dt.name %}">{{ job.device.dt.name }}</a></td>
+              <td><a href="{% url "device_types.show" job.dt.name %}">{{ job.dt.name }}</a></td>
               <td>{{ job.name }}{% if job.url %} <a href="{{ job.url }}"><i class="fas fa-link"></i></a>{% endif %}</td>
-              <td><a href="{% url "device.show" job.device.lab.name job.device.name %}">{{ job.device.name }}</a></td>
-              <td><a href="{% url "labs.show" job.device.lab.name %}">{{ job.device.lab.name }}</a></td>
+              <td><a href="{% url "labs.show" job.lab.name %}">{{ job.lab.name }}</a></td>
               <td>{{ job.get_arch_display }}</td>
               <td title="{{ job.get_health_display }}">
                 {% if job.get_health_display == "Unknown" %}
@@ -182,7 +177,6 @@
               </td>
             </tr>
             {% empty %}
-            <td>...</td>
             <td>...</td>
             <td>...</td>
             <td>...</td>

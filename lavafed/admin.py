@@ -18,13 +18,7 @@
 
 from django.contrib import admin
 
-from .models import Device, DeviceType, Feature, Job, Lab, Token, Version
-
-
-class DeviceAdmin(admin.ModelAdmin):
-    list_display = ("name", "dt", "lab", "acquired", "health")
-    list_filter = ("acquired", "health")
-    ordering = ["name", "lab__name"]
+from .models import DeviceType, Feature, Job, Lab, Token, Version
 
 
 class DeviceTypeAdmin(admin.ModelAdmin):
@@ -38,7 +32,7 @@ class FeatureAdmin(admin.ModelAdmin):
 
 
 class JobAdmin(admin.ModelAdmin):
-    list_display = ("name", "device", "version", "type", "health", "lava")
+    list_display = ("name", "dt", "lab", "version", "type", "health", "lava")
     list_filter = ("type", "health", "version")
 
 
@@ -53,7 +47,6 @@ class TokenAdmin(admin.ModelAdmin):
     ordering = ["lab__name"]
 
 
-admin.site.register(Device, DeviceAdmin)
 admin.site.register(DeviceType, DeviceTypeAdmin)
 admin.site.register(Feature, FeatureAdmin)
 admin.site.register(Job, JobAdmin)

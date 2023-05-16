@@ -24,8 +24,7 @@
       <thead class="thead-light">
         <tr>
           <th>name</th>
-          <th>health</th>
-          <th>devices</th>
+          <th>device-types</th>
           <th>jobs</th>
           <th>link</th>
         </tr>
@@ -34,21 +33,8 @@
         {% for lab in labs %}
         <tr>
           <td><a href="{% url "labs.show" lab.name %}">{{ lab.name }}</a></td>
-          {% with lab.last_slave.get_health_display as last_health %}
-          <td title="last_health">
-            {% if last_health == "Unknown" %}
-            <i class="text-secondary far fa-question-circle"></i>
-            {% elif last_health == "Complete" %}
-            <i class=" text-success fas fa-check-circle"></i>
-            {% elif last_health == "Incomplete" %}
-            <i class="text-danger fas fa-exclamation-circle"></i>
-            {% else %}
-            <i class="text-warning fas fa-ban"></i>
-            {% endif %}
-          </td>
-          {% endwith %}
-          <td>{{ lab.device__count }}</td>
-          <td>{{ lab.device__job__count }}</td>
+          <td>{{ lab.job__dt__count }}</td>
+          <td>{{ lab.job__count }}</td>
           <td><a href="{{ lab.url }}"><i class="fas fa-link"></i></a></td>
         </tr>
         {% endfor %}
@@ -67,7 +53,7 @@
     data: {
       labels: [{% for lab in labs %}"{{ lab.name }}"{% if not forloop.last %}, {% endif %}{% endfor %}],
       datasets: [{
-        data: [{% for lab in labs %}{{ lab.device__job__count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
+        data: [{% for lab in labs %}{{ lab.job__count }}{% if not forloop.last %}, {% endif %}{% endfor %}],
         {% with labs.count as count %}
         backgroundColor: [{% for lab in labs %}"hsl(" + String(({{ forloop.counter }} / {{ count }}) * 100) + ", 75%, 40%)"{% if not forloop.last %}, {%endif %}{% endfor %}],
         {% endwith %}

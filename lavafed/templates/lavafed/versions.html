@@ -46,7 +46,7 @@
           {% else %}
           <td title="Success"><i class=" text-success fas fa-check-circle"></i></td>
           {% endif %}
-          <td>{{ version.job__device__dt__count }}</td>
+          <td>{{ version.job__dt__count }}</td>
           <td>{{ version.job_set.count }}</td>
           <td>
             <span class="badge badge-pill badge-success{% if not version.complete %} disabled{% endif %}">{{ version.complete }}</span> /

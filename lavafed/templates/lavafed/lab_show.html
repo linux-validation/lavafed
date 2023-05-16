@@ -7,29 +7,6 @@
 {% block body %}
 <div class="row">
   <div class="col">
-    <h4>Devices</h4>
-    <table class="table">
-      <thead class="thead-light">
-        <tr>
-          <th>name</th>
-          <th>type</th>
-          <th>acquired</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for device in lab.devices %}
-        <tr>
-          <td><a href="{% url "device.show" device.lab.name device.name %}">{{ device.name }}</a></td>
-          <td><a href="{% url "device_types.show" device.dt.name %}">{{ device.dt.name }}</a></td>
-          {% if device.acquired %}
-          <td title="Acquired"><i class="text-success far fa-check-circle"></i></td>
-          {% else %}
-          <td title="Released"><i class="text-danger far fa-circle"></i></td>
-          {% endif %}
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
     <h4>Jobs {% if jobs.paginator.num_pages > 1 %}(page {{ jobs.number }} / {{ jobs.paginator.num_pages }}){% endif %}</h4>
     <table class="table">
       <thead class="thead-light">
@@ -52,7 +29,7 @@
           {% endifchanged %}
         <tr>
           <td>{{ job.name }}</td>
-          <td><a href="{% url "device.show" job.device.lab.name job.device.name %}">{{ job.device.name }}</a></td>
+          <td><a href="#">{{ job.device.name }}</a></td>
           <td><a href="{% url 'versions.show' job.version.version %}">{{ job.version.version }}</a></td>
           <td title="{{ job.get_health_display }}">
             {% if job.get_health_display == "Unknown" %}

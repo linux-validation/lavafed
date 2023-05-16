@@ -22,7 +22,6 @@ import xmlrpc.client
 
 import pytest
 
-
 BASE_DIR = pathlib.Path(__file__).parent.parent.parent.absolute()
 TEMPLATE_DIR = BASE_DIR / "etc" / "templates"
 

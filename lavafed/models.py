@@ -27,55 +27,6 @@ def _make_secret():
     return "".join(random.SystemRandom().choice(_SECRET_CHARS) for i in range(64))
 
 
-class Device(models.Model):
-    class Meta:
-        unique_together = ("name", "lab")
-        indexes = [models.Index(fields=["name", "lab"])]
-
-    name = models.CharField(blank=False, max_length=200)
-    dt = models.ForeignKey("DeviceType", on_delete=models.CASCADE)
-    lab = models.ForeignKey("Lab", on_delete=models.CASCADE)
-    acquired = models.BooleanField(blank=False, default=False)
-
-    (
-        HEALTH_GOOD,
-        HEALTH_UNKNOWN,
-        HEALTH_LOOPING,
-        HEALTH_BAD,
-        HEALTH_MAINTENANCE,
-        HEALTH_RETIRED,
-    ) = range(6)
-    HEALTH_CHOICES = (
-        (HEALTH_GOOD, "Good"),
-        (HEALTH_UNKNOWN, "Unknown"),
-        (HEALTH_LOOPING, "Looping"),
-        (HEALTH_BAD, "Bad"),
-        (HEALTH_MAINTENANCE, "Maintenance"),
-        (HEALTH_RETIRED, "Retired"),
-    )
-    HEALTH_REVERSE = {
-        "Good": HEALTH_GOOD,
-        "Unknown": HEALTH_UNKNOWN,
-        "Looping": HEALTH_LOOPING,
-        "Bad": HEALTH_BAD,
-        "Maintenance": HEALTH_MAINTENANCE,
-        "Retired": HEALTH_RETIRED,
-    }
-
-    health = models.IntegerField(choices=HEALTH_CHOICES, default=HEALTH_UNKNOWN)
-
-    def __str__(self):
-        return "%s@%s <%s> (%s)" % (
-            self.name,
-            self.lab,
-            self.dt,
-            self.get_health_display(),
-        )
-
-    def master_name(self):
-        return "%s@%s" % (self.name, self.lab.name)
-
-
 class DeviceType(models.Model):
     name = models.CharField(primary_key=True, max_length=200)
 
@@ -122,7 +73,8 @@ class Feature(models.Model):
 
 class Job(models.Model):
     name = models.CharField(blank=False, max_length=255)
-    device = models.ForeignKey("Device", on_delete=models.CASCADE)
+    dt = models.ForeignKey("DeviceType", on_delete=models.CASCADE)
+    lab = models.ForeignKey("Lab", on_delete=models.CASCADE)
     version = models.ForeignKey("Version", on_delete=models.CASCADE)
     lava = models.BigIntegerField(default=0, verbose_name="Lava job id")
     url = models.URLField(default="")
@@ -159,7 +111,7 @@ class Job(models.Model):
     health = models.IntegerField(choices=HEALTH_CHOICES, default=HEALTH_UNKNOWN)
 
     def __str__(self):
-        return "%s (%s)" % (self.name, self.device)
+        return "%s (%s)" % (self.name, self.dt)
 
 
 class Lab(models.Model):
@@ -168,16 +120,6 @@ class Lab(models.Model):
 
     def __str__(self):
         return "%s" % self.name
-
-    def devices(self):
-        return self.device_set.select_related("dt").order_by("dt__name")
-
-    def last_slave(self):
-        jobs = Job.objects.filter(device__lab=self)
-        ret = jobs.filter(type=Job.TYPE_SLAVE).order_by("version").last()
-        if ret:
-            return ret
-        return jobs.filter(type=Job.TYPE_META).order_by("version").last()
 
 
 class Token(models.Model):

@@ -12,7 +12,7 @@
       <thead class="thead-light">
         <tr>
           <th>name</th>
-          <th>devices</th>
+          <th>labs</th>
           <th>jobs</th>
         </tr>
       </thead>
@@ -20,8 +20,8 @@
         {% for dt in dts %}
         <tr>
           <td><a href="{% url "device_types.show" dt.name %}">{{ dt.name }}</a></td>
-          <td>{{ dt.device__count }}</td>
-          <td>{{ dt.device__job__count }}</td>
+          <td>{{ dt.job__lab__count }}</td>
+          <td>{{ dt.job__count }}</td>
         </tr>
         {% endfor %}
       </tbody>

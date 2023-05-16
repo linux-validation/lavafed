@@ -18,7 +18,7 @@
 
 from django import template
 
-from lavafed.models import Job, Feature
+from lavafed.models import Feature, Job
 
 register = template.Library()
 
@@ -32,7 +32,7 @@ def features(dt, version, complete, type_str, action_str):
     return Feature.objects.filter(
         job__version=version,
         job__health__in=healths,
-        job__device__dt=dt,
+        job__dt=dt,
         type=Feature.reverse_type(type_str),
         action=Feature.reverse_action(action_str),
     ).distinct()

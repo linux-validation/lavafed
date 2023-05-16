@@ -16,13 +16,13 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
-import jinja2
 import pathlib
+
+import jinja2
 import pytest
 import yaml
 
 from lavafed.utils import render_template
-
 
 BASE_DIR = pathlib.Path(__file__).parent.parent.parent.absolute()
 TEMPLATE_DIR = BASE_DIR / "etc" / "templates"

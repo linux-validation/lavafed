@@ -17,11 +17,11 @@
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
 import json
+
 import svgwrite
 import yaml
-
-from django.db.models import Case, Count, IntegerField, Sum, When
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
+from django.db.models import Case, Count, IntegerField, Sum, When
 from django.http import (
     HttpResponse,
     HttpResponseBadRequest,
@@ -35,7 +35,7 @@ from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
-from .models import Device, DeviceType, Feature, Job, Lab, Token, Version
+from .models import DeviceType, Feature, Job, Lab, Token, Version
 
 
 @csrf_exempt
@@ -61,15 +61,13 @@ def api_v0_1_jobs(request):
         return HttpResponseForbidden("Wrong token")
 
     dt, _ = DeviceType.objects.get_or_create(name=metadata["device.type"])
-    device, _ = Device.objects.get_or_create(
-        name=metadata["device.name"], dt=dt, lab=lab
-    )
-    version, _ = Version.objects.get_or_create(version=metadata["slave.version"])
+    version, _ = Version.objects.get_or_create(version=metadata["lava.version"])
     job, _ = Job.objects.get_or_create(
-        device=device,
         name=metadata["job.name"],
+        dt=dt,
+        lab=lab,
         version=version,
-        arch=Job.ARCH_REVERSE[metadata["slave.arch"]],
+        arch=Job.ARCH_REVERSE[metadata["lava.arch"]],
     )
     job.lava = job_id
     job.url = metadata["job.url"].format(id=job_id)
@@ -121,13 +119,12 @@ def api_v0_1_jobs(request):
 @require_GET
 def api_v0_1_versions_show(request, version):
     version = get_object_or_404(Version, version=version)
-    jobs = version.job_set.order_by("device__name", "device__lab__name", "name")
+    jobs = version.job_set.order_by("name", "lab__name", "name")
     data = [
         {
             "name": job.name,
-            "device": job.device.name,
-            "device_type": job.device.dt.name,
-            "lab": job.device.lab.name,
+            "device_type": job.dt.name,
+            "lab": job.lab.name,
             "lava": job.lava,
             "arch": job.get_arch_display(),
             "type": job.get_type_display(),
@@ -142,52 +139,18 @@ def home(request):
     return render(request, "lavafed/home.html", {})
 
 
-def device_show(request, lab, device):
-    lab = get_object_or_404(Lab, name=lab)
-    device = get_object_or_404(Device, name=device, lab=lab)
-    data = device.job_set.select_related("version").order_by("-version__version")
-    paginator = Paginator(data, min(int(request.GET.get("per_pages", 20)), 100))
-    try:
-        jobs = paginator.page(request.GET.get("page"))
-    except PageNotAnInteger:
-        jobs = paginator.page(1)
-    except EmptyPage:
-        jobs = paginator.page(paginator.num_pages)
-
-    return render(
-        request,
-        "lavafed/device_show.html",
-        {"device": device, "lab": lab, "jobs": jobs},
-    )
-
-
-def devices(request, lab=None):
-    q = Device.objects.all().select_related("dt", "lab").order_by("name", "lab__name")
-    q = q.annotate(Count("job"))
-    if lab is not None:
-        get_object_or_404(Lab, name=lab)
-        q = q.filter(lab__name=lab)
-    devices = q.exclude(dt__name="lava-slave")
-    lava_slaves = q.filter(dt__name="lava-slave")
-    return render(
-        request,
-        "lavafed/devices.html",
-        {"devices": devices, "lava_slaves": lava_slaves},
-    )
-
-
 def device_types(request):
     dts = DeviceType.objects.all().order_by("name")
-    dts = dts.annotate(Count("device", distinct=True))
-    dts = dts.annotate(Count("device__job", distinct=True))
+    dts = dts.annotate(Count("job", distinct=True))
+    dts = dts.annotate(Count("job__lab", distinct=True))
     return render(request, "lavafed/device_types.html", {"dts": dts})
 
 
 def device_type_show(request, name):
     dt = get_object_or_404(DeviceType, name=name)
     data = (
-        Job.objects.filter(device__dt=dt)
-        .select_related("device", "device__lab", "version")
+        Job.objects.filter(dt=dt)
+        .select_related("lab", "version")
         .order_by("-version__version")
     )
     paginator = Paginator(data, min(int(request.GET.get("per_pages", 20)), 100))
@@ -213,17 +176,17 @@ def device_type_show(request, name):
 
 def labs(request):
     labs = Lab.objects.all().order_by("name")
-    labs = labs.annotate(Count("device", distinct=True))
-    labs = labs.annotate(Count("device__job", distinct=True))
+    labs = labs.annotate(Count("job", distinct=True))
+    labs = labs.annotate(Count("job__dt", distinct=True))
     return render(request, "lavafed/labs.html", {"labs": labs})
 
 
 def lab_show(request, lab):
     lab = get_object_or_404(Lab, name=lab)
     data = (
-        Job.objects.filter(device__lab=lab)
-        .select_related("device", "device__lab", "version")
-        .order_by("-version__version", "device__name")
+        Job.objects.filter(lab=lab)
+        .select_related("lab", "version")
+        .order_by("-version__version", "name")
     )
     paginator = Paginator(data, min(int(request.GET.get("per_pages", 20)), 100))
     try:
@@ -238,7 +201,7 @@ def lab_show(request, lab):
 def versions(request):
     data = Version.objects.all().prefetch_related("job_set").order_by("-version")
     data = data.annotate(
-        Count("job__device__dt", distinct=True),
+        Count("job__dt", distinct=True),
         unknown=Sum(
             Case(
                 When(job__health=Job.HEALTH_UNKNOWN, then=1),
@@ -280,13 +243,11 @@ def versions(request):
 
 def version_show(request, version):
     version = get_object_or_404(Version, version=version)
-    jobs = version.job_set.select_related(
-        "device", "device__dt", "device__lab"
-    ).order_by("device__dt__name", "device__lab__name", "name")
+    jobs = version.job_set.select_related("dt", "lab").order_by(
+        "dt__name", "lab__name", "name"
+    )
     dts = (
-        DeviceType.objects.filter(
-            device__job__version=version, device__job__type=Job.TYPE_FED
-        )
+        DeviceType.objects.filter(job__version=version, job__type=Job.TYPE_FED)
         .distinct()
         .order_by("name")
     )
