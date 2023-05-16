@@ -24,7 +24,7 @@ import xmlrpc.client
 
 from django.utils import timezone
 
-from lavafed.models import Device, DeviceType, Lab
+from lavafed.models import DeviceType, Lab
 from lavafed.utils import (
     build_docker_version,
     build_proxy,

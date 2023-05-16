@@ -22,7 +22,7 @@ import yaml
 
 from django.urls import reverse
 
-from lavafed.models import Device, DeviceType, Feature, Job, Lab, Token, Version
+from lavafed.models import DeviceType, Feature, Job, Lab, Token, Version
 
 
 @pytest.mark.django_db
@@ -35,7 +35,6 @@ def test_post_test(client):
     token = Token.objects.create(lab=lab)
 
     # Test a basic POST request
-    assert Device.objects.count() == 0  # nosec - pytest
     assert DeviceType.objects.count() == 0  # nosec - pytest
     assert Job.objects.count() == 0  # nosec - pytest
     assert Lab.objects.count() == 1  # nosec - pytest
@@ -44,12 +43,11 @@ def test_post_test(client):
         "metadata": {
             "lab.name": "example.com",
             "device.type": "qemu-aarch64",
-            "device.name": "qemu-02",
             "job.url": "https://lava.com/scheduler/job/{id}",
             "job.name": "qemu - health-check",
             "job.type": "test",
-            "slave.version": "2018.10.0040.gac0097c42",
-            "slave.arch": "aarch64",
+            "lava.version": "2018.10.0040.gac0097c42",
+            "lava.arch": "aarch64",
             "features.0.name": "health-check",
             "features.0.type": "generic",
             "features.0.description": "Device is able to boot",
@@ -73,13 +71,11 @@ def test_post_test(client):
     )
     assert ret.status_code == 200  # nosec - pytest
 
-    assert Device.objects.count() == 1  # nosec - pytest
-    assert Device.objects.last().name == "qemu-02"  # nosec - pytest
     assert DeviceType.objects.count() == 1  # nosec - pytest
     assert DeviceType.objects.last().name == "qemu-aarch64"  # nosec - pytest
     assert Job.objects.count() == 1  # nosec - pytest
     job = Job.objects.last()
-    assert job.device.name == "qemu-02"  # nosec - pytest
+    assert job.lab == Lab.objects.first()  # nosec - pytest
     assert job.lava == 4212  # nosec - pytest
     assert job.name == "qemu - health-check"  # nosec - pytest
     assert job.url == "https://lava.com/scheduler/job/4212"  # nosec - pytest
