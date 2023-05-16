@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # vim: set ts=4
 
 # Copyright 2018 Rémi Duraffort
@@ -25,7 +24,7 @@ from django.db import models
 def _make_secret():
     # Set of valid characters for secret
     _SECRET_CHARS = "01234567890abcdefghijklmnopqrtsuwxyz"
-    return "".join((random.SystemRandom().choice(_SECRET_CHARS) for i in range(64)))
+    return "".join(random.SystemRandom().choice(_SECRET_CHARS) for i in range(64))
 
 
 class Device(models.Model):
