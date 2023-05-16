@@ -61,13 +61,13 @@ def api_v0_1_jobs(request):
         return HttpResponseForbidden("Wrong token")
 
     dt, _ = DeviceType.objects.get_or_create(name=metadata["device.type"])
-    version, _ = Version.objects.get_or_create(version=metadata["slave.version"])
+    version, _ = Version.objects.get_or_create(version=metadata["lava.version"])
     job, _ = Job.objects.get_or_create(
         name=metadata["job.name"],
         dt=dt,
         lab=lab,
         version=version,
-        arch=Job.ARCH_REVERSE[metadata["slave.arch"]],
+        arch=Job.ARCH_REVERSE[metadata["lava.arch"]],
     )
     job.lava = job_id
     job.url = metadata["job.url"].format(id=job_id)
