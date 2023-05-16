@@ -5,13 +5,13 @@ import django.db.models.deletion
 
 
 def default_dt():
-    from lavafed.models import DeviceType
+    from lavafed.models import DeviceType  # pylint: disable=import-outside-toplevel
 
     return DeviceType.objects.first()
 
 
 def default_lab():
-    from lavafed.models import Lab
+    from lavafed.models import Lab  # pylint: disable=import-outside-toplevel
 
     return Lab.objects.first()
 

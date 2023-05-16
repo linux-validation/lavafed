@@ -16,25 +16,12 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
-import contextlib
-import datetime
 import jinja2
-import pytz
-import re
 import requests
-import time
 from urllib.parse import urlparse
 import xmlrpc.client
 
-from django.utils import timezone
-
 from lavafed import __version__
-from lavafed.constants import (
-    CFG_DURATION_RE,
-    CFG_STARTING_RE,
-    VERSION_TAGS_RE,
-    VERSION_RE,
-)
 
 
 #######
@@ -82,19 +69,6 @@ class RequestsTransport(xmlrpc.client.Transport):
 #########
 # Helpers
 #########
-def build_docker_version(version):
-    match = re.compile(VERSION_RE).match(version)
-    if match is not None:
-        data = match.groupdict()
-        return "%s.%s.g%s" % (data["tag"], data["commits"], data["hash"])
-
-    match = re.compile(VERSION_TAGS_RE).match(version)
-    if match is not None:
-        data = match.groupdict()
-        return match.groupdict()["tag"]
-    raise Exception("Unable to match version '%s'" % version)
-
-
 def build_proxy(url, username, token):
     (scheme, uri) = build_uri(url, username, token)
     return xmlrpc.client.ServerProxy(

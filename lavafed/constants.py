@@ -18,11 +18,4 @@
 
 LOG_FORMAT = "%(asctime)-15s %(levelname)7s %(message)s"
 
-CFG_DURATION_RE = r"((?P<hour>\d+)h)*((?P<minute>\d+)m)*"
-CFG_STARTING_RE = r"(?P<hour>\d{1,2}):(?P<minute>\d{2})"
-
-VERSION_RE = r"(?P<tag>\d{4}\.\d+)\.(?P<commits>\d+)\.g(?P<hash>\w{9})"
-VERSION_TAGS_RE = r"(?P<tag>\d{4}\.\d+)"
-
-
 API_URL = "https://federation.lavasoftware.org/api/v0.1/jobs/"

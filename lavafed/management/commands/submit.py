@@ -16,11 +16,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
-import contextlib
 import logging
 from pathlib import Path
-import time
-import xmlrpc.client
 import yaml
 
 from django.core.management.base import BaseCommand
@@ -28,7 +25,6 @@ from django.core.management.base import BaseCommand
 from lavafed.constants import API_URL, LOG_FORMAT
 from lavafed.models import DeviceType, Job, Lab, Version
 from lavafed.utils import (
-    build_docker_version,
     build_proxy,
     render_template,
 )

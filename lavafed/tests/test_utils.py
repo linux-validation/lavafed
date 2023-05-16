@@ -16,36 +16,9 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
-from datetime import datetime
-import logging
-import pytest
-import pytz
-import xmlrpc.client
-
-from django.utils import timezone
-
-from lavafed.models import DeviceType, Lab
 from lavafed.utils import (
-    build_docker_version,
-    build_proxy,
     build_uri,
 )
-
-from .conftest import RecordingProxyFactory
-
-
-def test_build_docker_version():
-    assert (  # nosec - pytest
-        build_docker_version("2018.10.42.g8e7c50edb+stretch") == "2018.10.42.g8e7c50edb"
-    )
-    assert (  # nosec - pytest
-        build_docker_version("2018.10.42.g8e7c50edb+buster") == "2018.10.42.g8e7c50edb"
-    )
-    assert build_docker_version("2018.10+stretch") == "2018.10"  # nosec - pytest
-    assert build_docker_version("2018.10+buster") == "2018.10"  # nosec - pytest
-    assert build_docker_version("2018.10") == "2018.10"  # nosec - pytest
-    with pytest.raises(Exception):
-        assert build_docker_version("2018")  # nosec - pytest
 
 
 def test_build_uri():
