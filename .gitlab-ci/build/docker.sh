@@ -6,6 +6,7 @@ if [ "$1" = "setup" ]
 then
   set -x
   docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
+  apk add git
 else
   set -x
 
