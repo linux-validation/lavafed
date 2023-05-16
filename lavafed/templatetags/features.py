@@ -18,7 +18,7 @@
 
 from django import template
 
-from lavafed.models import Job, Feature
+from lavafed.models import Feature, Job
 
 register = template.Library()
 

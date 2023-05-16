@@ -18,17 +18,13 @@
 
 import logging
 from pathlib import Path
-import yaml
 
+import yaml
 from django.core.management.base import BaseCommand
 
 from lavafed.constants import API_URL, LOG_FORMAT
 from lavafed.models import DeviceType, Job, Lab, Version
-from lavafed.utils import (
-    build_proxy,
-    render_template,
-)
-
+from lavafed.utils import build_proxy, render_template
 
 SHARE = (Path(__file__) / ".." / ".." / ".." / ".." / "share").resolve()
 CONFIG = SHARE / "config.yaml"

@@ -17,11 +17,11 @@
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
 import json
+
 import svgwrite
 import yaml
-
-from django.db.models import Case, Count, IntegerField, Sum, When
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
+from django.db.models import Case, Count, IntegerField, Sum, When
 from django.http import (
     HttpResponse,
     HttpResponseBadRequest,

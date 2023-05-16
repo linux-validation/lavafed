@@ -16,10 +16,11 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
+import xmlrpc.client
+from urllib.parse import urlparse
+
 import jinja2
 import requests
-from urllib.parse import urlparse
-import xmlrpc.client
 
 from lavafed import __version__
 

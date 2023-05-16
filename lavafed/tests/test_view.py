@@ -17,9 +17,9 @@
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
 import json
+
 import pytest
 import yaml
-
 from django.urls import reverse
 
 from lavafed.models import DeviceType, Feature, Job, Lab, Token, Version
