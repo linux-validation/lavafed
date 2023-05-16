@@ -1,5 +1,7 @@
 FROM debian:bullseye-slim
 
+ARG lavafed_version=""
+
 LABEL maintainer="Rémi Duraffort <remi.duraffort@linaro.org>"
 
 ENV DEBIAN_FRONTEND noninteractive
@@ -26,10 +28,12 @@ RUN chmod 775 /app ;\
     mv /app/fedweb/urls.py.orig /app/fedweb/urls.py ;\
     # Setup lavafed application
     echo "INSTALLED_APPS.append(\"lavafed\")" >> /app/fedweb/settings.py ;\
+    echo "TEMPLATES[0][\"OPTIONS\"][\"context_processors\"].append(\"lavafed.context_processors.lavafed\")" >> /app/fedweb/settings.py ;\
     echo "from fedweb.custom_settings import *" >> /app/fedweb/settings.py ;\
     # Migrate and collect static files
     python3 manage.py migrate --noinput ;\
-    python3 manage.py collectstatic --noinput
+    python3 manage.py collectstatic --noinput ;\
+    echo "$lavafed_version" > /app/VERSION
 
 COPY share/entrypoint.sh /entrypoint.sh
 ENTRYPOINT ["/entrypoint.sh"]
