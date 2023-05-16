@@ -9,7 +9,7 @@ then
 else
   set -x
 
-  docker build -t $CI_REGISTRY_IMAGE:latest .
+  docker build -t $CI_REGISTRY_IMAGE:latest --build-arg lavafed_version="$(git describe)" .
 
   # Push only for tags or master
   if [ "$CI_COMMIT_REF_SLUG" = "master" -o -n "$CI_COMMIT_TAG" ]
