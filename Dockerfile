@@ -17,7 +17,6 @@ RUN apt-get update -q ;\
 
 # Add lavafed sources
 WORKDIR /app/
-COPY etc/ /app/etc/
 COPY lavafed/ /app/lavafed/
 COPY share/settings.py /app/fedweb/custom_settings.py
 COPY share/urls.py /app/fedweb/urls.py.orig
