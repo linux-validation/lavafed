@@ -10,7 +10,7 @@ ENV DEBIAN_FRONTEND noninteractive
 RUN apt-get update -q ;\
     apt-get install --no-install-recommends --yes gunicorn3 libjs-jquery python3 python3-pip python3-django python3-jinja2 python3-psycopg2 python3-requests python3-svgwrite python3-tz python3-voluptuous python3-yaml ;\
     python3 -m pip install --upgrade whitenoise ;\
-    python3 -m pip install --upgrade 'sentry-sdk==0.17.1' ;\
+    python3 -m pip install --upgrade 'sentry-sdk==1.23' ;\
     # Cleanup
     apt-get clean ;\
     rm -rf /var/lib/apt/lists/*
