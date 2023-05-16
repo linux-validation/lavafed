@@ -29,7 +29,6 @@ from lavafed.utils import (
     build_docker_version,
     build_proxy,
     build_uri,
-    suppress404,
 )
 
 from .conftest import RecordingProxyFactory
@@ -61,11 +60,3 @@ def test_build_uri():
     assert build_uri(  # nosec - pytest
         "https://example.com:8443/RPC2", "user", "token"
     ) == ("https", "https://user:token@example.com:8443/RPC2")
-
-
-def test_suppress():
-    with suppress404(None):
-        raise xmlrpc.client.Fault(404, "something")
-    with pytest.raises(xmlrpc.client.Fault):
-        with suppress404(None):
-            raise xmlrpc.client.Fault(500, "something")

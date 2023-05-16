@@ -28,21 +28,13 @@ import xmlrpc.client
 
 from django.utils import timezone
 
-from .constants import CFG_DURATION_RE, CFG_STARTING_RE, VERSION_TAGS_RE, VERSION_RE
-
-
-###########
-# Decorator
-###########
-@contextlib.contextmanager
-def suppress404(logger):
-    try:
-        yield
-    except xmlrpc.client.Fault as exc:
-        if exc.faultCode != 404:
-            raise
-        if logger is not None:
-            logger.warning("--> not found")
+from lavafed import __version__
+from lavafed.constants import (
+    CFG_DURATION_RE,
+    CFG_STARTING_RE,
+    VERSION_TAGS_RE,
+    VERSION_RE,
+)
 
 
 #######
@@ -55,7 +47,7 @@ class RequestsTransport(xmlrpc.client.Transport):
 
     def request(self, host, handler, request_body, verbose=False):
         headers = {
-            "User-Agent": "lavafed",
+            "User-Agent": f"lavafed %{__version__}",
             "Content-Type": "text/xml",
             "Accept-Encoding": "gzip",
         }
@@ -103,8 +95,8 @@ def build_docker_version(version):
     raise Exception("Unable to match version '%s'" % version)
 
 
-def build_proxy(config):
-    (scheme, uri) = build_uri(config["url"], config["username"], config["token"])
+def build_proxy(url, username, token):
+    (scheme, uri) = build_uri(url, username, token)
     return xmlrpc.client.ServerProxy(
         uri, allow_none=True, transport=RequestsTransport(scheme)
     )

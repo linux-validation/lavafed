@@ -23,13 +23,6 @@ from . import views as v
 
 urlpatterns = [
     url(r"^$", v.home, name="home"),
-    url(r"^devices/$", v.devices, name="devices"),
-    url(r"^devices/(?P<lab>[^/]+)/$", v.devices, name="devices.lab"),
-    url(
-        r"^devices/(?P<lab>[^/]+)/(?P<device>[^/]+)/$",
-        v.device_show,
-        name="device.show",
-    ),
     url(r"^device-types/$", v.device_types, name="device_types"),
     url(
         r"^device-types/(?P<name>[^/]+)/$", v.device_type_show, name="device_types.show"
