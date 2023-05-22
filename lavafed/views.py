@@ -166,9 +166,6 @@ def device_type_show(request, name):
         "lavafed/device_type_show.html",
         {
             "dt": dt,
-            "devices": dt.device_set.select_related("lab").order_by(
-                "name", "lab__name"
-            ),
             "jobs": jobs,
         },
     )
