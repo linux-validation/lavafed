@@ -2,14 +2,14 @@
 
 {% set features = ["deploy.tftp", "boot.u-boot.nfs", "test.definition.git"] %}
 
-{% set device_type = device_type|default("cubietruck") %}
-{% set job_name = job_name|default("cubietruck - nfs health-check") %}
+{% set device_type = device_type|default("beaglebone-black") %}
+{% set job_name = job_name|default("beaglebone-black - health-check") %}
 {% set job_timeout = job_timeout|default(600) %}
 
 {% block actions %}
 - deploy:
     timeout:
-      minutes: 10
+      minutes: 4
     to: tftp
     kernel:
       url: http://images.validation.linaro.org/snapshots.linaro.org/components/lava/standard/debian/jessie/armhf/4/vmlinuz
@@ -27,8 +27,7 @@
       compression: gz
     os: debian
     dtb:
-      url: http://images.validation.linaro.org/snapshots.linaro.org/components/lava/standard/debian/jessie/armhf/4/dtbs/sun7i-a20-cubietruck.dtb
-
+      url: http://images.validation.linaro.org/snapshots.linaro.org/components/lava/standard/debian/jessie/armhf/4/dtbs/am335x-boneblack.dtb
 - boot:
     method: u-boot
     commands: nfs
@@ -38,8 +37,7 @@
     prompts:
     - 'root@jessie:'
     timeout:
-      minutes: 10
-
+      minutes: 3
 - test:
     timeout:
       minutes: 5

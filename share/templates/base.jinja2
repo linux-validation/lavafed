@@ -1,5 +1,5 @@
 device_type: {{ device_type }}
-job_name: "[lavafed {{ slave_version }}] {{ job_name }}"
+job_name: "[lavafed {{ version }}] {{ job_name }}"
 priority: medium
 
 timeouts:
@@ -11,48 +11,50 @@ visibility:
   group:
   - {{ job_visibility }}
 {% else %}
-visibility: public
+visibility: personal
 {% endif %}
-
-{% if tags -%}
-tags:
-{% for tag in tags -%}
-- {{ tag }}
-{% endfor %}
-{% endif -%}
 
 {% set available_features = {
     "deploy.docker": {"name": "deploy.docker", "type": "device", "description": "Deploy to docker", "action": "deploy"},
+    "deploy.fastboot": {"name": "deploy.fasbtoot", "type": "device", "description": "Deploy to fastboot with docker", "action": "deploy"},
     "deploy.flasher": {"name": "deploy.flasher", "type": "device", "description": "Deploy using a flashing tool", "action": "deploy"},
     "deploy.transfer_overlay": {"name": "deploy.transfer_overlay", "type": "device", "description": "Use transfer_overlay command", "action": "deploy"},
     "deploy.tftp": {"name": "deploy.tftp", "type": "device", "description": "Deploy to tftp", "action": "deploy"},
     "deploy.tmpfs": {"name": "deploy.tmpfs", "type": "device", "description": "Deploy to tmpfs", "action": "deploy"},
+    "deploy.u-boot-ums": {"name": "deploy.u-boot-ums", "type": "device", "description": "Deploy to u-boot ums", "action": "deploy"},
+    "deploy.vemsd": {"name": "deploy.vemsd", "type": "device", "description": "Deploy to vemsd recovery", "action": "deploy"},
     "boot.bootloader.u-boot": {"name": "boot.bootloader.u-boot", "type": "device", "description": "Boot to u-boot", "action": "boot"},
     "boot.docker": {"name": "boot.docker", "type": "device", "description": "Boot docker", "action": "boot"},
+    "boot.fastboot": {"name": "boot.fastboot", "type": "device", "description": "Boot with fastboot", "action": "boot"},
     "boot.grub.nfs": {"name": "boot.grub.nfs", "type": "device", "description": "Boot from grub with an nfs rootfs", "action": "boot"},
     "boot.grub.ramdisk": {"name": "boot.grub.ramdisk", "type": "device", "description": "Boot from grub with a ramdisk", "action": "boot"},
+    "boot.ipxe.nfs": {"name": "boot.ipxe.nfs", "type": "device", "description": "Boot from ipxe with an nfs rootfs", "action": "boot"},
     "boot.ipxe.ramdisk": {"name": "boot.ipxe.ramdisk", "type": "device", "description": "Boot from ipxe with a ramdisk", "action": "boot"},
     "boot.kexec": {"name": "boot.kexec", "type": "device", "description": "Boot after a kexec call", "action": "boot"},
     "boot.minimal": {"name": "boot.minimal", "type": "device", "description": "Non-interactive boot", "action": "boot"},
+    "boot.pyocd": {"name": "boot.pyocd", "type": "device", "description": "Boot with pyocd", "action": "boot"},
     "boot.qemu": {"name": "boot.qemu", "type": "device", "description": "Boot qemu", "action": "boot"},
     "boot.u-boot.fit": {"name": "boot.u-boot.fit", "type": "device", "description": "Boot from u-boot with a fit image", "action": "boot"},
     "boot.u-boot.nfs": {"name": "boot.u-boot.nfs", "type": "device", "description": "Boot from u-boot with an nfs rootfs", "action": "boot"},
+    "boot.u-boot.norflash": {"name": "boot.u-boot.norflash", "type": "device", "description": "Boot from u-boot with on norflash", "action": "boot"},
     "boot.u-boot.ramdisk": {"name": "boot.u-boot.ramdisk", "type": "device", "description": "Boot from u-boot with a ramdisk", "action": "boot"},
+    "boot.u-boot.ums": {"name": "boot.u-boot.ums", "type": "device", "description": "Boot from u-boot with ums", "action": "boot"},
     "test.definition.git": {"name": "test.definition.git", "type": "device", "description": "Test definition from git", "action": "test"},
     "test.definition.inline": {"name": "test.definition.inline", "type": "device", "description": "Inline test definition", "action": "test"},
+    "test.docker.definition.git": {"name": "test.docker.definition.git", "type": "device", "description": "Test definition from git in docker", "action": "test"},
+    "test.docker.definition.inline": {"name": "test.docker.definition.inline", "type": "device", "description": "Inline test definition in docker", "action": "test"},
     "test.interactive": {"name": "test.interactive", "type": "device", "description": "Interactive test", "action": "test"},
-    "master-slave": {"name": "master-slave", "type": "generic", "description": "master-slave protocol", "action": "None"},
+    "test.monitors": {"name": "test.monitors", "type": "device", "description": "Monitors test", "action": "test"},
 } -%}
 
 metadata:
-    device.name: "{{ device_name }}"
     device.type: "{{ metadata_dt|default(device_type) }}"
     job.url: "{{ job_url }}"
     job.name: "{{ job_name }}"
     job.type: "{{ job_type|default("test") }}"
     lab.name: "{{ lab_name }}"
-    slave.arch: "{{ slave_arch }}"
-    slave.version: "{{ slave_version }}"
+    lava.arch: "{{ arch }}"
+    lava.version: "{{ version }}"
 {%- if features|default([]) %}
 {%- for feature in features %}
     features.{{ loop.index0 }}.name: "{{ available_features[feature]["name"] }}"

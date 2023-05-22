@@ -14,13 +14,13 @@ context:
 {% block actions %}
 - deploy:
     timeout:
-      minutes: 6
+      minutes: 5
     to: tmpfs
     images:
         rootfs:
-          image_arg: -drive format=raw,file={rootfs}
-          url: http://images.validation.linaro.org/kvm/standard/large-stretch-2.img.gz
-          compression: gz
+          image_arg: -drive format=qcow2,file={rootfs}
+          url: https://images.validation.linaro.org/people.linaro.org/~remi.duraffort/qemu-images-2020-09-10/debian-buster.qcow2.zst
+          compression: zstd
     os: debian
     root_partition: 1
 - boot:
