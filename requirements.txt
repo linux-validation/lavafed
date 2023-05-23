@@ -1,5 +1,5 @@
 anybadge
-django>=3.2,<3.3
+django>=4.2,<5
 jinja2
 requests
 svgwrite
