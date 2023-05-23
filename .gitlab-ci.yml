@@ -79,6 +79,7 @@ build:
   extends: .python
   stage: build
   script:
+  - yum install --assumeyes git
   - python3 -m pip install --upgrade lambpy
   - make build
   - md5sum lambda.zip
