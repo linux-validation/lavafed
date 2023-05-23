@@ -1,24 +1,19 @@
-import contextlib
-import os
 from pathlib import Path
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-DEBUG = os.environ.get("DEBUG", False)
+
 ALLOWED_HOSTS = ["*"]
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-si#d5@hl$b=vt$kj!#pwsrz@qhn$+$1^*ev7jm8wefmw^oy6r4"
-
+# Application definition
 INSTALLED_APPS = [
+    "lavafed",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "lavafed",
 ]
 
 MIDDLEWARE = [
@@ -51,38 +46,35 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "lavafed.wsgi.application"
+WSGI_APPLICATION = "baklaweb.wsgi.application"
+
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
+    },
+    {
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
+    },
+]
 
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": str(BASE_DIR / "db.sqlite3"),
-    }
-}
-
+LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_I18N = True
+USE_L10N = True
 USE_TZ = True
 
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+LOGIN_REDIRECT_URL = "home"
+LOGOUT_REDIRECT_URL = "home"
+
 STATIC_URL = "/static/"
-
-# Whitenoise
-WHITENOISE_KEEP_ONLY_HASHED_FILES = True
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
-
-# Sentry
-SENTRY_DSN = os.environ.get("SENTRY_DSN")
-
-# Load settings from the configuration file
-with contextlib.suppress(FileNotFoundError):
-    data = Path("/etc/lavafed/lavafed.yaml").read_text(encoding="utf-8")
-    for k, v in yaml.safe_load(data).items():
-        globals()[k] = v
-
-# Add sentry if SENTRY_DSN is defined
-if SENTRY_DSN:
-    import sentry_sdk
-    from sentry_sdk.integrations.django import DjangoIntegration
-
-    sentry_sdk.init(dsn=SENTRY_DSN, integrations=[DjangoIntegration()])
+STATIC_ROOT = BASE_DIR / "static"
