@@ -21,7 +21,6 @@ from django.urls import path
 
 from lavafed import views as v
 
-
 urlpatterns = [
     path("", v.home, name="home"),
     path("admin/", admin.site.urls),
