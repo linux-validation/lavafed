@@ -17,8 +17,6 @@ def default_lab():
 
 
 def forwards_func(apps, schema_editor):
-    Device = apps.get_model("lavafed", "Device")
-    Lab = apps.get_model("lavafed", "Lab")
     Job = apps.get_model("lavafed", "Job")
 
     for job in Job.objects.all():
