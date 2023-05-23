@@ -59,6 +59,8 @@ pytest:
   script:
   - python3 -m pip install --upgrade pytest pytest-cov pytest-django
   - python3 -m pip install --upgrade -r requirements.txt
+  - python3 -m pip install --upgrade pysqlite3-binary
+  - sed -i "s#from sqlite3 import dbapi2 as Database#from pysqlite3 import dbapi2 as Database#" /var/lang/lib/python3.10/site-packages/django/db/backends/sqlite3/base.py
   - make test
   artifacts:
     expire_in: 7 day
