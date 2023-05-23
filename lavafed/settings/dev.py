@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from baklaweb.settings.common import *
+from lavafed.settings.common import *
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
