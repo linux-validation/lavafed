@@ -80,6 +80,7 @@ build:
   stage: build
   script:
   - yum install --assumeyes git
+  - git fetch --prune --tags --unshallow
   - python3 -m pip install --upgrade lambpy
   - make build
   - md5sum lambda.zip
