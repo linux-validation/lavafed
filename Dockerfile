@@ -16,21 +16,15 @@ RUN apt-get update -q ;\
 
 # Add lavafed sources
 WORKDIR /app/
+COPY manage.py /app/manage.py
 COPY lavafed/ /app/lavafed/
-COPY share/settings.py /app/fedweb/custom_settings.py
-COPY share/urls.py /app/fedweb/urls.py.orig
 
 # Create the django project
 RUN chmod 775 /app ;\
-    django-admin startproject fedweb /app ;\
-    mv /app/fedweb/urls.py.orig /app/fedweb/urls.py ;\
-    # Setup lavafed application
-    echo "INSTALLED_APPS.append(\"lavafed\")" >> /app/fedweb/settings.py ;\
-    echo "TEMPLATES[0][\"OPTIONS\"][\"context_processors\"].append(\"lavafed.context_processors.lavafed\")" >> /app/fedweb/settings.py ;\
-    echo "from fedweb.custom_settings import *" >> /app/fedweb/settings.py ;\
     # Migrate and collect static files
-    python3 manage.py migrate --noinput ;\
-    python3 manage.py collectstatic --noinput ;\
+    echo "STATIC_ROOT = '/app/static'" >> /app/lavafed/settings.py && \
+    python3 manage.py migrate --noinput && \
+    python3 manage.py collectstatic --noinput && \
     echo "$lavafed_version" > /app/VERSION
 
 COPY share/entrypoint.sh /entrypoint.sh
