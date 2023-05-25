@@ -121,6 +121,12 @@ deploy:
 #############
 # Scheduled #
 #############
+submit-lkft-staging:
+  extends: .submit
+  environment:
+    name: lkft-staging.validation.linaro.org
+    url: https://lkft-staging.validation.linaro.org
+
 submit-staging:
   extends: .submit
   environment:

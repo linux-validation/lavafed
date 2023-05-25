@@ -10,3 +10,10 @@ staging.validation.linaro.org:
     - health-checks/sun8i-h2-plus-bananapi-m2-zero.jinja2
     - health-checks/x15-bl.jinja2
     - health-checks/x86.jinja2
+
+lkft-staging.validation.linaro.org:
+  arch: amd64
+  job_url: "https://lkft-staging.validation.linaro.org/scheduler/job/{id}"
+  jobs:
+    - health-checks/dragonboard-410c.jinja2
+    - health-checks/qemu-arm.jinja2
