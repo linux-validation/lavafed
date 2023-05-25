@@ -24,7 +24,7 @@ stages:
   - python3 -V
 
 .submit:
-  extends: python
+  extends: .python
   rules:
     - if: $CI_COMMIT_REF_NAME == "master" && $CI_PIPELINE_SOURCE == "schedule"
   stage: submit
