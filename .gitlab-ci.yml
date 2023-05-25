@@ -2,6 +2,7 @@ stages:
 - test
 - build
 - deploy
+- submit
 
 #############
 # Templates #
@@ -22,9 +23,17 @@ stages:
   - yum install --assumeyes make
   - python3 -V
 
+.submit:
+  rules:
+    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PIPELINE_SOURCE == "schedule"
+  stage: submit
+  image: debian:bookworm
+  script:
+  - ./submit --url $LAVA_URL --username $LAVA_USER --token $LAVA_TOKEN --api-token $API_TOKEN $CI_ENVIRONMENT_NAME
+
 .terraform:
   rules:
-    - if: $CI_PIPELINE_SOURCE != "schedule"
+    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PIPELINE_SOURCE != "schedule"
   image:
     name: hashicorp/terraform:1.4.6
     entrypoint:
@@ -106,5 +115,12 @@ deploy:
   - terraform init
   - terraform validate
   - terraform apply -auto-approve
-  rules:
-    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PIPELINE_SOURCE != "schedule"
+
+#############
+# Scheduled #
+#############
+submit-staging:
+  extends: .submit
+  environment:
+    name: staging.validation.linaro.org
+    url: https://staging.validation.linaro.org
