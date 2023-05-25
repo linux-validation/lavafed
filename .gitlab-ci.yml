@@ -24,10 +24,11 @@ stages:
   - python3 -V
 
 .submit:
+  .extends: python
   rules:
     - if: $CI_COMMIT_REF_NAME == "master" && $CI_PIPELINE_SOURCE == "schedule"
   stage: submit
-  image: debian:bookworm
+  before_script: []
   script:
   - ./submit --url $LAVA_URL --username $LAVA_USER --token $LAVA_TOKEN --api-token $API_TOKEN $CI_ENVIRONMENT_NAME
 
