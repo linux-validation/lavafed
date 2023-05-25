@@ -10,13 +10,15 @@ variable "sentry_dsn" {
 
 variable "dev" {
   default = {
-    tld = "dev.federation.lavasoftware.org"
+    tld  = "dev.federation.lavasoftware.org"
+    zone = "dev.federation.lavasoftware.org."
   }
 }
 
 variable "prod" {
   default = {
-    tld = "federation.lavasoftware.org"
+    tld  = "federation.lavasoftware.org"
+    zone = "federation.lavasoftware.org."
   }
 }
 
