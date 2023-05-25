@@ -30,6 +30,7 @@ stages:
   stage: submit
   before_script: []
   script:
+  - python3 -m pip install --upgrade -r requirements.txt
   - ./submit --url $LAVA_URL --username $LAVA_USER --token $LAVA_TOKEN --api-token $API_TOKEN $CI_ENVIRONMENT_NAME
 
 .terraform:
