@@ -18,4 +18,4 @@
 
 LOG_FORMAT = "%(asctime)-15s %(levelname)7s %(message)s"
 
-API_URL = "https://federation.lavasoftware.org/api/v0.1/jobs/"
+API_URL = "https://federation.lavasoftware.org/api/v0.1/"

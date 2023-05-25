@@ -3,10 +3,10 @@ staging.validation.linaro.org:
   job_url: "https://staging.validation.linaro.org/scheduler/job/{id}"
   jobs:
     - health-checks/beaglebone-black.jinja2
-    - health-checks/db845c.jinja2
+    - health-checks/dragonboard-845c.jinja2
     - health-checks/frdm-kw41z.jinja2
-    - health-checks/juno-r2.jinja2
-    - health-checks/qemu-amd64.jinja2
+    - health-checks/juno.jinja2
+    - health-checks/qemu.jinja2
     - health-checks/sun8i-h2-plus-bananapi-m2-zero.jinja2
     - health-checks/x15-bl.jinja2
     - health-checks/x86.jinja2

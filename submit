@@ -1,0 +1,165 @@
+# vim: set ts=4
+
+# Copyright 2023 Linaro Ltd
+# This file is part of lavafed.
+#
+# lavafed is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# lavafed is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with lavafed.  If not, see <http://www.gnu.org/licenses/>
+
+import argparse
+import logging
+from pathlib import Path
+import sys
+
+import requests
+import yaml
+
+from lavafed import __version__
+from lavafed.constants import API_URL, LOG_FORMAT
+from lavafed.utils import build_proxy, render_template
+
+LOG = logging.getLogger("lavafed")
+SHARE = (Path(__file__) / ".." / "share").resolve()
+CONFIG = SHARE / "config.yaml"
+TEMPLATES = SHARE / "templates"
+
+
+def setup_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="lavafed-submit", description="Submit to lavafed"
+    )
+
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s, {__version__}"
+    )
+
+    log = parser.add_argument_group("logging")
+    log.add_argument(
+        "-l",
+        "--level",
+        default="DEBUG",
+        help="Logging level (ERROR, WARN, INFO, DEBUG) " "Default: DEBUG",
+    )
+
+    log.add_argument("-o", "--log-file", default="-", help="Logging file path")
+
+    parser.add_argument("--api-url", help="lab url", default=API_URL, type=str)
+    parser.add_argument("--api-token", help="lab url", type=str, required=True)
+
+    parser.add_argument("--url", help="lab url", type=str, required=True)
+    parser.add_argument("--username", help="lab username", type=str, required=True)
+    parser.add_argument("--token", help="lab token", type=str, required=True)
+
+    parser.add_argument("--dry-run", action="store_true", help="Run in dry mode")
+    parser.add_argument("lab", help="lab name", type=str)
+
+    return parser
+
+
+def setup_logging(logger_name, level, log_file):
+    # Create the logger
+    if log_file == "-":
+        handler = logging.StreamHandler()
+    else:
+        handler = logging.handlers.WatchedFileHandler(log_file)
+    handler.setFormatter(logging.Formatter(LOG_FORMAT))
+    LOG.addHandler(handler)
+
+    # Set log level
+    if level == "ERROR":
+        LOG.setLevel(logging.ERROR)
+    elif level == "WARN":
+        LOG.setLevel(logging.WARN)
+    elif level == "INFO":
+        LOG.setLevel(logging.INFO)
+    else:
+        LOG.setLevel(logging.DEBUG)
+
+
+def main() -> int:
+    # Parser command line
+    parser = setup_parser()
+    options = parser.parse_args()
+
+    # Initialize logging.
+    setup_logging("lavafed", options.level, options.log_file)
+
+    # Setup xmlrpc proxies
+    LOG.info("[INIT] Start xmlrpc proxies")
+    proxy = build_proxy(
+        url=options.url,
+        username=options.username,
+        token=options.token,
+    )
+    server_version = proxy.system.version()
+    # server_version = "2023.03.0061.ga0d8c0100"
+    LOG.info("[INIT] * server version %s", server_version)
+
+    # List jobs that where already submitted
+    ret = requests.get(f"{options.api_url}versions/{server_version}/").json()
+    jobs = [r["name"] for r in ret if r["lab"] == options.lab]
+    LOG.info("Jobs already submitted (%d)", len(jobs))
+    for job in jobs:
+        LOG.info("* %s", job)
+
+    # Load configuration
+    config = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+
+    LOG.info("Submit jobs")
+    for job in config[options.lab]["jobs"]:
+        LOG.info("* %s", job)
+
+        context = {
+            "lab_name": options.lab,
+            "arch": config[options.lab]["arch"],
+            "version": server_version,
+            "api_url": options.api_url + "jobs/",
+            "api_token": options.api_token,
+            "job_url": config[options.lab]["job_url"],
+        }
+        job_def = render_template(TEMPLATES / job, TEMPLATES, **context)
+
+        if job_def is None:
+            LOG.error("--> Unable to render template '%s'", job)
+            continue
+
+        metadata = yaml.safe_load(job_def)["metadata"]
+        job_name = metadata["job.name"]
+
+        # Check that the job was not already submitted
+        if job_name in jobs:
+            LOG.info("--> Already submitted")
+            continue
+        if options.dry_run:
+            job_id = "???"
+        else:
+            job_id = proxy.scheduler.jobs.submit(job_def)
+        LOG.debug("---> %s", job_id)
+
+        # record the job
+        if not options.dry_run:
+            data = {
+                "id": job_id,
+                "definition": job_def,
+                "health_string": "Unknown",
+            }
+            ret = requests.post(
+                f"{options.api_url}jobs/",
+                json=data,
+                headers={"Authorization": options.api_token},
+                timeout=60,
+            )
+
+
+if __name__ == "__main__":
+    sys.exit(main())
