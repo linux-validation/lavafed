@@ -107,8 +107,11 @@ def main() -> int:
     LOG.info("[INIT] * server version %s", server_version)
 
     # List jobs that where already submitted
-    ret = requests.get(f"{options.api_url}versions/{server_version}/").json()
-    jobs = [r["name"] for r in ret if r["lab"] == options.lab]
+    ret = requests.get(f"{options.api_url}versions/{server_version}/")
+    if ret.status_code == 200:
+        jobs = [r["name"] for r in ret.json() if r["lab"] == options.lab]
+    else:
+        jobs = []
     LOG.info("Jobs already submitted (%d)", len(jobs))
     for job in jobs:
         LOG.info("* %s", job)
