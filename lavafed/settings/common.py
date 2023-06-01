@@ -46,7 +46,7 @@ TEMPLATES = [
     },
 ]
 
-WSGI_APPLICATION = "baklaweb.wsgi.application"
+WSGI_APPLICATION = "lavafed.wsgi.application"
 
 AUTH_PASSWORD_VALIDATORS = [
     {
