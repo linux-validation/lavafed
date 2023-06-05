@@ -34,3 +34,43 @@ resource "aws_lambda_function" "api" {
     Name = local.workspace
   }
 }
+
+resource "aws_lambda_function" "db" {
+  function_name = "${local.workspace}-db"
+
+  s3_bucket = aws_s3_bucket.lambda.id
+  s3_key    = "lambda.zip"
+
+  handler          = "lavafed.lambda.db_handler"
+  runtime          = "python3.10"
+  source_code_hash = filebase64sha256("${path.module}/../lambda.zip")
+  memory_size      = 256
+  timeout          = 35
+
+  environment {
+    variables = local.lambda_env
+  }
+
+  vpc_config {
+    subnet_ids         = [aws_default_subnet.default_a.id, aws_default_subnet.default_b.id]
+    security_group_ids = [aws_security_group.db.id]
+  }
+
+  role       = aws_iam_role.lambda_exec.arn
+  depends_on = [aws_cloudwatch_log_group.api, aws_s3_object.lambda]
+
+  tags = {
+    Name = local.workspace
+  }
+}
+
+resource "aws_lambda_invocation" "db" {
+  depends_on = [aws_lambda_function.db]
+  function_name = aws_lambda_function.db.function_name
+
+  input = jsonencode({
+    migration = var.migration
+  })
+
+  lifecycle_scope = "CRUD"
+}

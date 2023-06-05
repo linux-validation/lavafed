@@ -113,6 +113,8 @@ deploy:
     url: https://federation.lavasoftware.org
   resource_group: prod
   script:
+  - migration_filepath=$(find lavafed/migrations/ -type f -name '[0-9]*_*.py' | sort | tail -1)
+  - export TF_VAR_migration=$(basename "${migration_filepath}")
   - cd terraform/
   - terraform init
   - terraform validate

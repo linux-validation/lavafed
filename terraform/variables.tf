@@ -22,6 +22,12 @@ variable "prod" {
   }
 }
 
+variable "migration" {
+  type = string
+  description = "Latest database migration file name."
+  default = ""
+}
+
 locals {
   default = terraform.workspace == "prod" ? var.prod : var.dev
   lambda_env = {
@@ -32,4 +38,3 @@ locals {
   }
   workspace = "lavafed-${terraform.workspace}"
 }
-
