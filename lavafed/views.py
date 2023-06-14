@@ -118,10 +118,17 @@ def api_v0_1_jobs(request):
 @csrf_exempt
 @require_GET
 def api_v0_1_versions_show(request, version):
-    version = get_object_or_404(Version, version=version)
+    if version == "latest":
+        version = Version.objects.order_by("version").last()
+        # last() returns None in case the queryset is empty.
+        if version is None:
+            return HttpResponseNotFound("No Version matches the given query.")
+    else:
+        version = get_object_or_404(Version, version=version)
     jobs = version.job_set.order_by("name", "lab__name", "name")
     data = [
         {
+            "version": job.version_id,
             "name": job.name,
             "device_type": job.dt.name,
             "lab": job.lab.name,
@@ -265,10 +272,10 @@ def version_show(request, version):
 
 
 def version_show_latest(request):
-    try:
-        version = Version.objects.order_by("version").last()
+    version = Version.objects.order_by("version").last()
+    if version:
         return HttpResponseRedirect(reverse("versions.show", args=[version.version]))
-    except Version.DoesNotExist:
+    else:
         return HttpResponseNotFound("No Version matches the given query.")
 
 
