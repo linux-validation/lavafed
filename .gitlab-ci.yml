@@ -37,7 +37,7 @@ stages:
   rules:
     - if: $CI_COMMIT_REF_NAME == "master" && $CI_PIPELINE_SOURCE != "schedule"
   image:
-    name: hashicorp/terraform:1.4.6
+    name: hashicorp/terraform:1.5.5
     entrypoint:
     - "/usr/bin/env"
     - "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
