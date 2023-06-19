@@ -16,3 +16,12 @@ resource "aws_cloudwatch_log_group" "api" {
   }
 }
 
+resource "aws_cloudwatch_log_group" "db" {
+  name              = "/aws/lambda/${local.workspace}-db"
+  retention_in_days = 14
+
+  tags = {
+    Name = local.workspace
+  }
+}
+
