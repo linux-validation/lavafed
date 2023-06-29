@@ -24,7 +24,7 @@ import yaml
 
 from lavafed.utils import render_template
 
-BASE_DIR = pathlib.Path(__file__).parent.parent.parent.absolute()
+BASE_DIR = pathlib.Path(__file__).parent.parent.absolute()
 TEMPLATE_DIR = BASE_DIR / "share" / "templates"
 
 
@@ -68,7 +68,7 @@ def test_jobs():
             "[lavafed master-2018.10-0018-g08ea617a4] " + f_stem
         )
         assert data["timeouts"]["job"] == {"seconds": 100}  # nosec - pytest
-        assert data["visibility"] == "personal"  # nosec - pytest
+        assert data["visibility"] == {"group": ["lavafed"]}  # nosec - pytest
 
         assert data["metadata"]["device.type"] == f_stem  # nosec - pytest
         assert data["metadata"]["job.type"] == "test"  # nosec - pytest

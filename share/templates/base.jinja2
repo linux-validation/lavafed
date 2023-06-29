@@ -6,6 +6,8 @@ timeouts:
   job:
     seconds: {{ job_timeout }}
 {% block action_timeouts %}{% endblock %}
+
+{% set job_visibility = job_visibility|default("lavafed") %}
 {%- if job_visibility|default(None) %}
 visibility:
   group:
