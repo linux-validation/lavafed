@@ -93,3 +93,30 @@ def test_post_test(client):
     assert (  # nosec - pytest
         Feature.objects.get(name="deploy.tftp", type=1).description == "Deploy on tftp"
     )
+    assert job.health == job.HEALTH_COMPLETE
+
+    # Test dispatcher version mismatches.
+    log = '- {"dt": "2023-06-29T08:48:44.211468", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2023.05.1.0110.g216d56fac"}\n...'
+    data["log"] = log
+    ret = client.post(
+        reverse("api.v0.1.jobs"),
+        content_type="application/json",
+        data=json.dumps(data),
+        HTTP_AUTHORIZATION=token.token,
+    )
+    assert ret.status_code == 200
+    job = Job.objects.last()
+    assert job.health == job.HEALTH_MISMATCH
+
+    # Test dispatcher version matches.
+    log = '- {"dt": "2023-06-29T08:48:44.211468", "lvl": "info", "msg": "lava-dispatcher, installed at version: 2018.10.0040.gac0097c42"}\n...'
+    data["log"] = log
+    ret = client.post(
+        reverse("api.v0.1.jobs"),
+        content_type="application/json",
+        data=json.dumps(data),
+        HTTP_AUTHORIZATION=token.token,
+    )
+    assert ret.status_code == 200
+    job = Job.objects.last()
+    assert job.health == job.HEALTH_COMPLETE

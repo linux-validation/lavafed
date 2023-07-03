@@ -39,6 +39,8 @@
           <td><a href="{% url 'versions.show' version.version %}">{{ version.version }}</a></td>
           {% if version.incomplete %}
           <td title="Incomplete"><i class="text-danger fas fa-exclamation-circle"></i></td>
+          {% elif version.mismatch %}
+          <td title="Mismatch"><i class="text-dark far fa-times-circle"></i></td>
           {% elif version.canceled %}
           <td title="Canceled"><i class="text-warning fas fa-ban"></i></td>
           {% elif version.unknown %}
@@ -51,6 +53,7 @@
           <td>
             <span class="badge badge-pill badge-success{% if not version.complete %} disabled{% endif %}">{{ version.complete }}</span> /
             <span class="badge badge-pill badge-danger{% if not version.incomplete %} disabled{% endif %}">{{ version.incomplete }}</span> /
+            <span class="badge badge-pill badge-dark{% if not version.mismatch %} disabled{% endif %}">{{ version.mismatch }}</span>
             <span class="badge badge-pill badge-warning{% if not version.canceled %} disabled{% endif %}">{{ version.canceled }}</span> /
             <span class="badge badge-pill badge-secondary{% if not version.unknown %} disabled{% endif %}">{{ version.unknown }}</span>
           </td>
@@ -86,6 +89,11 @@
         borderColor: "#dc3545",
         backgroundColor: "#dc3545",
         data: [{% for version in versions reversed %}"{{ version.incomplete }}"{% if not forloop.last %}, {% endif %}{% endfor %}]
+      }, {
+        label: 'Mismatch',
+        borderColor: "#525865",
+        backgroundColor: "#525865",
+        data: [{% for version in versions reversed %}"{{ version.mismatch }}"{% if not forloop.last %}, {% endif %}{% endfor %}]
       }, {
         label: 'Canceled',
         borderColor: "#ffc107",

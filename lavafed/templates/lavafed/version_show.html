@@ -171,6 +171,8 @@
                 <i class=" text-success fas fa-check-circle"></i>
                 {% elif job.get_health_display == "Incomplete" %}
                 <i class="text-danger fas fa-exclamation-circle"></i>
+                {% elif job.get_health_display == "Mismatch" %}
+                <i class="text-dark fas fa-times-circle"></i>
                 {% else %}
                 <i class="text-warning fas fa-ban"></i>
                 {% endif %}

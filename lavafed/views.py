@@ -16,6 +16,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with lavafed.  If not, see <http://www.gnu.org/licenses/>
 
+import contextlib
 import json
 
 import svgwrite
@@ -83,7 +84,15 @@ def api_v0_1_jobs(request):
         job.type = Job.TYPE_FED
 
     # Save the job health
-    job.health = Job.HEALTH_REVERSE[data["health_string"]]
+    health_string = data["health_string"]
+    log = data.get("log")
+    if log:
+        with contextlib.suppress(Exception):
+            version_line = log.split("\n")[0]
+            dispatcher_version = yaml.safe_load(version_line)[0]["msg"].split()[-1]
+            if dispatcher_version != version.version:
+                health_string = "Mismatch"
+    job.health = Job.HEALTH_REVERSE[health_string]
     job.save()
 
     # Save the job features
@@ -234,6 +243,13 @@ def versions(request):
                 output_field=IntegerField(),
             )
         ),
+        mismatch=Sum(
+            Case(
+                When(job__health=Job.HEALTH_MISMATCH, then=1),
+                default=0,
+                output_field=IntegerField(),
+            )
+        ),
     )
     paginator = Paginator(data, min(int(request.GET.get("per_pages", 20)), 100))
     try:
@@ -297,6 +313,7 @@ def version_badge(request, version):
                         Job.HEALTH_UNKNOWN,
                         Job.HEALTH_INCOMPLETE,
                         Job.HEALTH_CANCELED,
+                        Job.HEALTH_MISMATCH,
                     ],
                     then=1,
                 ),

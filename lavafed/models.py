@@ -95,18 +95,26 @@ class Job(models.Model):
     )
     type = models.IntegerField(choices=TYPE_CHOICES, default=TYPE_FED)
 
-    HEALTH_UNKNOWN, HEALTH_COMPLETE, HEALTH_INCOMPLETE, HEALTH_CANCELED = range(4)
+    (
+        HEALTH_UNKNOWN,
+        HEALTH_COMPLETE,
+        HEALTH_INCOMPLETE,
+        HEALTH_CANCELED,
+        HEALTH_MISMATCH,
+    ) = range(5)
     HEALTH_CHOICES = (
         (HEALTH_UNKNOWN, "Unknown"),
         (HEALTH_COMPLETE, "Complete"),
         (HEALTH_INCOMPLETE, "Incomplete"),
         (HEALTH_CANCELED, "Canceled"),
+        (HEALTH_MISMATCH, "Mismatch"),
     )
     HEALTH_REVERSE = {
         "Unknown": HEALTH_UNKNOWN,
         "Complete": HEALTH_COMPLETE,
         "Incomplete": HEALTH_INCOMPLETE,
         "Canceled": HEALTH_CANCELED,
+        "Mismatch": HEALTH_MISMATCH,
     }
     health = models.IntegerField(choices=HEALTH_CHOICES, default=HEALTH_UNKNOWN)
 

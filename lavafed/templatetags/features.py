@@ -28,7 +28,7 @@ def features(dt, version, complete, type_str, action_str):
     if complete:
         healths = [Job.HEALTH_COMPLETE]
     else:
-        healths = [Job.HEALTH_INCOMPLETE, Job.HEALTH_CANCELED]
+        healths = [Job.HEALTH_INCOMPLETE, Job.HEALTH_CANCELED, Job.HEALTH_MISMATCH]
     return Feature.objects.filter(
         job__version=version,
         job__health__in=healths,
