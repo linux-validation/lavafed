@@ -16,3 +16,4 @@ lkft-staging.validation.linaro.org:
   jobs:
     - health-checks/dragonboard-410c.jinja2
     - health-checks/qemu-arm.jinja2
+    - health-checks/apq8016-sbc-uboot.jinja2
