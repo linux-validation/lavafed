@@ -100,6 +100,15 @@ build:
     paths:
     - lambda.zip
 
+doc:
+  extends: .python
+  script:
+  - python3 -m pip install --upgrade Sphinx==5.3.0
+  - make -C doc html
+  artifacts:
+    paths:
+      doc/_build/html
+
 ##########
 # Deploy #
 ##########
@@ -119,6 +128,21 @@ deploy:
   - terraform init
   - terraform validate
   - terraform apply -auto-approve
+
+
+pages:
+  stage: deploy
+  #only:
+    #refs:
+      #- tags
+  dependencies:
+    - doc
+  script:
+    - cp -a doc/v2/_build/html public
+  artifacts:
+    paths:
+      - public
+
 
 #############
 # Scheduled #
