@@ -107,7 +107,7 @@ doc:
   - make -C doc html
   artifacts:
     paths:
-      doc/_build/html
+      - doc/_build/html
 
 ##########
 # Deploy #
