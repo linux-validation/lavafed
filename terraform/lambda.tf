@@ -13,7 +13,7 @@ resource "aws_lambda_function" "api" {
   s3_key    = "lambda.zip"
 
   handler          = "lavafed.lambda.handler"
-  runtime          = "python3.10"
+  runtime          = "python3.11"
   source_code_hash = filebase64sha256("${path.module}/../lambda.zip")
   memory_size      = 512
   timeout          = 35
@@ -42,7 +42,7 @@ resource "aws_lambda_function" "db" {
   s3_key    = "lambda.zip"
 
   handler          = "lavafed.lambda.db_handler"
-  runtime          = "python3.10"
+  runtime          = "python3.11"
   source_code_hash = filebase64sha256("${path.module}/../lambda.zip")
   memory_size      = 256
   timeout          = 35
