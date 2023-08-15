@@ -138,7 +138,7 @@ pages:
   dependencies:
     - doc
   script:
-    - cp -a doc/v2/_build/html public
+    - cp -a doc/_build/html public
   artifacts:
     paths:
       - public
