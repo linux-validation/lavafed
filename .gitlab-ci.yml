@@ -129,12 +129,10 @@ deploy:
   - terraform validate
   - terraform apply -auto-approve
 
-
 pages:
+  rules:
+    - if: $CI_PIPELINE_SOURCE != "schedule"
   stage: deploy
-  #only:
-    #refs:
-      #- tags
   dependencies:
     - doc
   script:
