@@ -7,14 +7,7 @@ timeouts:
     seconds: {{ job_timeout }}
 {% block action_timeouts %}{% endblock %}
 
-{% set job_visibility = job_visibility|default("lavafed") %}
-{%- if job_visibility|default(None) %}
-visibility:
-  group:
-  - {{ job_visibility }}
-{% else %}
-visibility: personal
-{% endif %}
+visibility: public
 
 {% set available_features = {
     "deploy.docker": {"name": "deploy.docker", "type": "device", "description": "Deploy to docker", "action": "deploy"},
@@ -71,7 +64,7 @@ notify:
     status: finished
   callback:
     url: "{{ api_url }}"
-    token: "{{ api_token }}"
+    token: LAVAFED_TOKEN
     method: POST
     dataset: all
     content-type: json

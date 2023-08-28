@@ -39,7 +39,6 @@ def test_raise_undefined():
 def test_jobs():
     base_ctx = {
         "api_url": "https://federation.lavasoftware.org/api/v0.1/jobs/",
-        "api_token": "my_token",
         "docker_version": "master-2018.10-0018-g08ea617a4",
         "job_timeout": 100,
         "job_url": "https://lava.com/scheduler/job/{id}",
@@ -68,7 +67,7 @@ def test_jobs():
             "[lavafed master-2018.10-0018-g08ea617a4] " + f_stem
         )
         assert data["timeouts"]["job"] == {"seconds": 100}  # nosec - pytest
-        assert data["visibility"] == {"group": ["lavafed"]}  # nosec - pytest
+        assert data["visibility"] == "public"  # nosec - pytest
 
         assert data["metadata"]["device.type"] == f_stem  # nosec - pytest
         assert data["metadata"]["job.type"] == "test"  # nosec - pytest
@@ -82,7 +81,7 @@ def test_jobs():
             "criteria": {"status": "finished"},
             "callback": {
                 "url": "https://federation.lavasoftware.org/api/v0.1/jobs/",
-                "token": "my_token",
+                "token": "LAVAFED_TOKEN",
                 "method": "POST",
                 "dataset": "all",
                 "content-type": "json",
