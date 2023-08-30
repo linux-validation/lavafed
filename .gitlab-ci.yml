@@ -146,6 +146,9 @@ publish-pages:
   needs:
     - pages
   trigger: lava/lava-docs
+  variables:
+    PARENT_PROJECT_NAME: $CI_PROJECT_NAME
+    PARENT_PROJECT_REF: $CI_COMMIT_REF_NAME
 
 #############
 # Scheduled #
