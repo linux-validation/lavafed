@@ -146,9 +146,6 @@ publish-pages:
   needs:
     - pages
   trigger: lava/lava-docs
-  variables:
-    PARENT_PIPELINE_ID: $CI_PIPELINE_ID
-    PARENT_PROJECT_NAME: lavafed
 
 #############
 # Scheduled #
