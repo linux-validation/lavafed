@@ -142,6 +142,8 @@ pages:
       - public
 
 publish-pages:
+  rules:
+    - if: $CI_PIPELINE_SOURCE != "schedule"
   stage: deploy
   needs:
     - pages
