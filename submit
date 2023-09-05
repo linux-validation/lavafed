@@ -19,8 +19,8 @@
 
 import argparse
 import logging
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import requests
 import yaml
@@ -128,7 +128,6 @@ def main() -> int:
             "arch": config[options.lab]["arch"],
             "version": server_version,
             "api_url": options.api_url + "jobs/",
-            "api_token": options.api_token,
             "job_url": config[options.lab]["job_url"],
         }
         job_def = render_template(TEMPLATES / job, TEMPLATES, **context)
