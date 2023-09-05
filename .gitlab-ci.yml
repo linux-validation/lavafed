@@ -155,6 +155,12 @@ publish-pages:
 #############
 # Scheduled #
 #############
+submit-ledge:
+  extends: .submit
+  environment:
+    name: ledge.validation.linaro.org
+    url: https://ledge.validation.linaro.org
+
 submit-lkft-staging:
   extends: .submit
   environment:
