@@ -4,7 +4,14 @@
 
 {% set device_type = device_type|default("rk3399-rock-pi-4b") %}
 {% set job_name = job_name|default("rk3399-rock-pi-4b - health-check") %}
-{% set job_timeout = job_timeout|default(60) %}
+{% set job_timeout = job_timeout|default(3600) %}
+
+{% block action_timeouts %}
+  action:
+    minutes: 60
+  connection:
+    minutes: 2
+{% endblock action_timeouts %}
 
 {% block actions %}
 - deploy:
