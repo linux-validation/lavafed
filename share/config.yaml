@@ -1,3 +1,26 @@
+lava.morello-project.org:
+  arch: amd64
+  job_url: "https://lava.morello-project.org/scheduler/job/{id}"
+  jobs:
+    - health-checks/morello.jinja2
+
+ledge.validation.linaro.org:
+  arch: amd64
+  job_url: "https://ledge.validation.linaro.org/scheduler/job/{id}"
+  jobs:
+    - health-checks/ava.jinja2
+    - health-checks/kv260.jinja2
+    - health-checks/rk3399-rock-pi-4b.jinja2
+    - health-checks/xilinx-zcu102.jinja2
+
+lkft-staging.validation.linaro.org:
+  arch: amd64
+  job_url: "https://lkft-staging.validation.linaro.org/scheduler/job/{id}"
+  jobs:
+    - health-checks/dragonboard-410c.jinja2
+    - health-checks/qemu-arm.jinja2
+    - health-checks/apq8016-sbc-uboot.jinja2
+
 staging.validation.linaro.org:
   arch: amd64
   job_url: "https://staging.validation.linaro.org/scheduler/job/{id}"
@@ -9,20 +32,3 @@ staging.validation.linaro.org:
     - health-checks/qemu.jinja2
     - health-checks/x15-bl.jinja2
     - health-checks/x86.jinja2
-
-lkft-staging.validation.linaro.org:
-  arch: amd64
-  job_url: "https://lkft-staging.validation.linaro.org/scheduler/job/{id}"
-  jobs:
-    - health-checks/dragonboard-410c.jinja2
-    - health-checks/qemu-arm.jinja2
-    - health-checks/apq8016-sbc-uboot.jinja2
-
-ledge.validation.linaro.org:
-  arch: amd64
-  job_url: "https://ledge.validation.linaro.org/scheduler/job/{id}"
-  jobs:
-    - health-checks/ava.jinja2
-    - health-checks/kv260.jinja2
-    - health-checks/rk3399-rock-pi-4b.jinja2
-    - health-checks/xilinx-zcu102.jinja2

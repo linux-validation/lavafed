@@ -167,6 +167,12 @@ submit-lkft-staging:
     name: lkft-staging.validation.linaro.org
     url: https://lkft-staging.validation.linaro.org
 
+.submit-morello:
+  extends: .submit
+  environment:
+    name: lava.morello-project.org
+    url: https://lava.morello-project.org
+
 submit-staging:
   extends: .submit
   environment:
