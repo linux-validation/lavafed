@@ -178,3 +178,9 @@ submit-staging:
   environment:
     name: staging.validation.linaro.org
     url: https://staging.validation.linaro.org
+
+submit-tf:
+  extends: .submit
+  environment:
+    name: tf.validation.linaro.org
+    url: https://tf.validation.linaro.org

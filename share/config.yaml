@@ -32,3 +32,17 @@ staging.validation.linaro.org:
     - health-checks/qemu.jinja2
     - health-checks/x15-bl.jinja2
     - health-checks/x86.jinja2
+
+tf.validation.linaro.org:
+  arch: amd64
+  job_url: "https://tf.validation.linaro.org/scheduler/job/{id}"
+  jobs:
+    - health-checks/b-u585i-iot02a.jinja2
+    - health-checks/lpcxpresso55s69.jinja2
+    - health-checks/mps.jinja2
+    - health-checks/mt8192-asurada-rev1.jinja2
+    - health-checks/mt8195-cherry-tomato-r2.jinja2
+    - health-checks/n1sdp.jinja2
+    - health-checks/sc7180-trogdor-lazor-limozeen.jinja2
+    - health-checks/stm32l562e-dk.jinja2
+    - health-checks/stm32mp15x-eval.jinja2
