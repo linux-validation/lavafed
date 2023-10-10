@@ -19,4 +19,6 @@ module "acm" {
   version     = "~> 4"
   domain_name = local.default.tld
   zone_id     = data.aws_route53_zone.api.zone_id
+
+  validation_method = "DNS"
 }
