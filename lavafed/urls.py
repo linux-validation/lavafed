@@ -20,6 +20,7 @@ from django.contrib import admin
 from django.urls import path
 
 from lavafed import views as v
+from lavafed.api.v02 import api as api_v02
 
 urlpatterns = [
     path("", v.home, name="home"),
@@ -43,4 +44,5 @@ urlpatterns = [
         name="versions.badge_latest",
     ),
     path("versions/<version>/badge/", v.version_badge, name="versions.badge"),
+    path("api/v0.2/", api_v02.urls),
 ]

@@ -36,6 +36,9 @@
         <li class="nav-item {% block nav_versions %}{% endblock %}">
           <a class="nav-link" href="{% url "versions" %}">Versions</a>
         </li>
+        <li class="nav-item {% block nav_api %}{% endblock %}">
+          <a class="nav-link" href="{% url 'api-0.2:openapi-view' %}">API</a>
+        </li>
       </ul>
       <ul class="navbar-nav navabar-right">
         <li class="nav-item">

@@ -6,3 +6,4 @@ svgwrite
 voluptuous
 pyyaml
 whitenoise
+django-ninja
