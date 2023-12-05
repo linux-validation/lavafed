@@ -23,8 +23,9 @@ resource "aws_lambda_function" "api" {
   }
 
   vpc_config {
-    subnet_ids         = [aws_default_subnet.default_a.id, aws_default_subnet.default_b.id]
-    security_group_ids = [aws_security_group.db.id]
+    ipv6_allowed_for_dual_stack = true
+    subnet_ids                  = [aws_subnet.subnet-a.id, aws_subnet.subnet-b.id]
+    security_group_ids          = [aws_security_group.db.id]
   }
 
   role       = aws_iam_role.lambda_exec.arn
@@ -52,7 +53,7 @@ resource "aws_lambda_function" "db" {
   }
 
   vpc_config {
-    subnet_ids         = [aws_default_subnet.default_a.id, aws_default_subnet.default_b.id]
+    subnet_ids         = [aws_subnet.subnet-a.id, aws_subnet.subnet-b.id]
     security_group_ids = [aws_security_group.db.id]
   }
 
@@ -65,7 +66,7 @@ resource "aws_lambda_function" "db" {
 }
 
 resource "aws_lambda_invocation" "db" {
-  depends_on = [aws_lambda_function.db]
+  depends_on    = [aws_lambda_function.db]
   function_name = aws_lambda_function.db.function_name
 
   input = jsonencode({

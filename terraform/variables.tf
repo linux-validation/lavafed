@@ -23,9 +23,9 @@ variable "prod" {
 }
 
 variable "migration" {
-  type = string
+  type        = string
   description = "Latest database migration file name."
-  default = ""
+  default     = ""
 }
 
 locals {

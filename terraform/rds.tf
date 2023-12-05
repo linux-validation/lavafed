@@ -1,6 +1,6 @@
 resource "aws_db_subnet_group" "db" {
   name       = local.workspace
-  subnet_ids = [aws_default_subnet.default_a.id, aws_default_subnet.default_b.id]
+  subnet_ids = [aws_subnet.subnet-a.id, aws_subnet.subnet-b.id]
 
   tags = {
     Name = local.workspace
