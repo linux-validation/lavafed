@@ -71,7 +71,7 @@ class Version(ModelSchema):
 #############
 @api.get(
     "/versions",
-    response={200: List[Version]},
+    response=List[Version],
     summary="List versions",
     tags=["Versions"],
 )

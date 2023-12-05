@@ -57,35 +57,38 @@ class TestAPI:
     def test_versions(self, db, client, data):
         ret = client.get(reverse("api-0.2:versions"))
         assert ret.status_code == 200
-        assert ret.json() == [
-            {
-                "jobs": [
-                    {
-                        "device_type": "qemu",
-                        "arch": "amd64",
-                        "type": "FED",
-                        "health": "Unknown",
-                        "version": "2023.10.dev0051",
-                        "name": "qemu - hc",
-                        "lab": "test-lab",
-                        "lava": 0,
-                    }
-                ],
-                "version": "2023.10.dev0051",
-            },
-            {
-                "jobs": [
-                    {
-                        "device_type": "qemu",
-                        "arch": "amd64",
-                        "type": "FED",
-                        "health": "Unknown",
-                        "version": "2023.10.dev0050",
-                        "name": "qemu - hc",
-                        "lab": "test-lab",
-                        "lava": 1,
-                    }
-                ],
-                "version": "2023.10.dev0050",
-            },
-        ]
+        assert ret.json() == {
+            "items": [
+                {
+                    "jobs": [
+                        {
+                            "device_type": "qemu",
+                            "arch": "amd64",
+                            "type": "FED",
+                            "health": "Unknown",
+                            "version": "2023.10.dev0051",
+                            "name": "qemu - hc",
+                            "lab": "test-lab",
+                            "lava": 0,
+                        }
+                    ],
+                    "version": "2023.10.dev0051",
+                },
+                {
+                    "jobs": [
+                        {
+                            "device_type": "qemu",
+                            "arch": "amd64",
+                            "type": "FED",
+                            "health": "Unknown",
+                            "version": "2023.10.dev0050",
+                            "name": "qemu - hc",
+                            "lab": "test-lab",
+                            "lava": 1,
+                        }
+                    ],
+                    "version": "2023.10.dev0050",
+                },
+            ],
+            "count": 2,
+        }
