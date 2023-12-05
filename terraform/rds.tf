@@ -26,6 +26,7 @@ resource "aws_db_instance" "db" {
 
   db_subnet_group_name   = aws_db_subnet_group.db.name
   vpc_security_group_ids = [aws_security_group.db.id]
+  network_type           = "DUAL"
 
   backup_retention_period = 7
   copy_tags_to_snapshot   = true
