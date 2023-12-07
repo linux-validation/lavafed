@@ -1,10 +1,4 @@
-import contextlib
-import os
-from pathlib import Path
-
 import environ
-import yaml
-from django.core.management.utils import get_random_secret_key
 
 from lavafed import __version__
 from lavafed.settings.common import *
@@ -13,7 +7,7 @@ env = environ.Env(
     DEBUG=(bool, False),
     SENTRY_DSN=(str, None),
 )
-environ.Env.read_env()
+env.read_env()
 
 DEBUG = env("DEBUG")
 SECRET_KEY = env("SECRET_KEY")
