@@ -13,7 +13,7 @@
     to: fastboot
     docker:
         local: true
-        image: lavalabteam/adb-fastboot
+        image: linaro/noble-adb-fastboot
     images:
       "partition:0":
         url: https://images.validation.linaro.org/snapshots.linaro.org/96boards/dragonboard845c/linaro/rescue/69/dragonboard-845c-bootloader-ufs-linux-69/gpt_both0.bin
@@ -38,7 +38,7 @@
     method: fastboot
     docker:
         local: true
-        image: lavalabteam/adb-fastboot
+        image: linaro/noble-adb-fastboot
 - command:
     name: pre_os_command
     timeout:
@@ -46,7 +46,7 @@
 - test:
     docker:
         local: true
-        image: lavalabteam/adb-fastboot
+        image: linaro/noble-adb-fastboot
     timeout:
       minutes: 5
     definitions:
@@ -60,7 +60,7 @@
     to: fastboot
     docker:
         local: true
-        image: lavalabteam/adb-fastboot
+        image: linaro/noble-adb-fastboot
     images:
       "partition:0":
         url: https://images.validation.linaro.org/snapshots.linaro.org/96boards/dragonboard845c/linaro/rescue/69/dragonboard-845c-bootloader-ufs-aosp-69/gpt_both0.bin
@@ -84,7 +84,7 @@
     method: fastboot
     docker:
         local: true
-        image: lavalabteam/adb-fastboot
+        image: linaro/noble-adb-fastboot
     commands:
     - oem select-display-panel hdmi
     - reboot bootloader
@@ -97,7 +97,7 @@
       minutes: 20
     docker:
         local: true
-        image: lavalabteam/adb-fastboot
+        image: linaro/noble-adb-fastboot
     definitions:
     - from: inline
       path: android-boot.yaml

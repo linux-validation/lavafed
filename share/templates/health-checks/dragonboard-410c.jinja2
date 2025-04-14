@@ -13,7 +13,7 @@
     to: fastboot
     docker:
         local: true
-        image: lavalabteam/adb-fastboot
+        image: linaro/noble-adb-fastboot
     images:
       boot:
         url: http://images.validation.linaro.org/releases.linaro.org/96boards/dragonboard410c/linaro/debian/18.01/boot-linaro-buster-dragonboard-410c-359.img.gz
@@ -36,7 +36,7 @@
     method: fastboot
     docker:
         local: true
-        image: lavalabteam/adb-fastboot
+        image: linaro/noble-adb-fastboot
 - command:
     name: pre_os_command
     timeout:
@@ -72,7 +72,7 @@
 - test:
     docker:
         local: true
-        image: lavalabteam/adb-fastboot
+        image: linaro/noble-adb-fastboot
     timeout:
       minutes: 5
     definitions:
