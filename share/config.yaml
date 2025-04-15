@@ -18,6 +18,7 @@ lkft-staging.validation.linaro.org:
   job_url: "https://lkft-staging.validation.linaro.org/scheduler/job/{id}"
   jobs:
     - health-checks/dragonboard-410c.jinja2
+    - health-checks/dragonboard-845c.jinja2
     - health-checks/qemu-arm.jinja2
     - health-checks/apq8016-sbc-uboot.jinja2
 
@@ -26,7 +27,6 @@ staging.validation.linaro.org:
   job_url: "https://staging.validation.linaro.org/scheduler/job/{id}"
   jobs:
     - health-checks/beaglebone-black.jinja2
-    - health-checks/dragonboard-845c.jinja2
     - health-checks/frdm-kw41z.jinja2
     - health-checks/juno.jinja2
     - health-checks/qemu.jinja2
