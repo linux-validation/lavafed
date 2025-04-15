@@ -17,10 +17,11 @@ lkft-staging.validation.linaro.org:
   arch: amd64
   job_url: "https://lkft-staging.validation.linaro.org/scheduler/job/{id}"
   jobs:
+    - health-checks/apq8016-sbc-uboot.jinja2
     - health-checks/dragonboard-410c.jinja2
     - health-checks/dragonboard-845c.jinja2
+    - health-checks/hi960-hikey.jinja2
     - health-checks/qemu-arm.jinja2
-    - health-checks/apq8016-sbc-uboot.jinja2
 
 staging.validation.linaro.org:
   arch: amd64

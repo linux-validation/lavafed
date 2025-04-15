@@ -1,0 +1,57 @@
+{% extends "base.jinja2" %}
+
+{% set features = ["deploy.fastboot", "boot.fastboot", "test.docker.definition.git"] %}
+
+{% set device_type = device_type|default("hi960-hikey") %}
+{% set job_name = job_name|default("hi960-hikey - health-check") %}
+{% set job_timeout = job_timeout|default(3600) %}
+
+{% block actions %}
+- deploy:
+    timeout:
+      minutes: 30
+    to: fastboot
+    docker:
+      image: linaro/noble-adb-fastboot
+    images:
+      ptable:
+        url: https://images.validation.linaro.org/snapshots.linaro.org/96boards/reference-platform/components/uefi-staging/85/hikey960/release/prm_ptable.img
+      boot:
+        url: https://images.validation.linaro.org/snapshots.linaro.org/android/android-lcr-reference-hikey960-p/15/boot.img.xz
+        compression: xz
+      cache:
+        url: https://images.validation.linaro.org/snapshots.linaro.org/android/android-lcr-reference-hikey960-p/15/cache.img.xz
+        compression: xz
+      vendor:
+        url: https://images.validation.linaro.org/snapshots.linaro.org/android/android-lcr-reference-hikey960-p/15/vendor.img.xz
+        compression: xz
+      userdata:
+        url: https://images.validation.linaro.org/snapshots.linaro.org/android/android-lcr-reference-hikey960-p/15/userdata.img.xz
+        compression: xz
+      system:
+        url: https://images.validation.linaro.org/snapshots.linaro.org/android/android-lcr-reference-hikey960-p/15/system.img.xz
+        compression: xz
+    os: aosp
+- command:
+    name: pre_power_command
+    timeout:
+      minutes: 2
+- boot:
+    prompts:
+      - "console:"
+    timeout:
+      minutes: 5
+    method: fastboot
+    docker:
+      image: linaro/noble-adb-fastboot
+- test:
+    docker:
+      image: linaro/noble-adb-fastboot
+    timeout:
+      minutes: 10
+    definitions:
+    - repository: http://git.linaro.org/lava-team/lava-functional-tests.git
+      from: git
+      path: lava-test-shell/smoke-tests-basic.yaml
+      name: smoke-tests-docker
+{% endblock actions %}
