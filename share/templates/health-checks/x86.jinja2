@@ -36,12 +36,12 @@
     timeout:
       minutes: 2
     definitions:
-    - repository: http://git.linaro.org/lava-team/lava-functional-tests.git
+    - repository: https://gitlab.com/lava/functional-tests.git
       from: git
-      path: lava-test-shell/smoke-tests-net.yaml
+      path: posix/smoke-tests-net.yaml
       name: smoke-tests-net
-    - repository: http://git.linaro.org/lava-team/lava-functional-tests.git
+    - repository: https://gitlab.com/lava/functional-tests.git
       from: git
-      path: lava-test-shell/smoke-tests-basic.yaml
+      path: posix/smoke-tests-basic.yaml
       name: smoke-tests
 {% endblock actions %}
