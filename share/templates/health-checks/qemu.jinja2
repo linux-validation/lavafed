@@ -48,12 +48,12 @@ context:
       from: inline
       name: env-dut-inline
       path: inline/env-dut.yaml
-    - repository: http://git.linaro.org/lava-team/lava-functional-tests.git
+    - repository: https://gitlab.com/lava/functional-tests.git
       from: git
-      path: lava-test-shell/smoke-tests-basic.yaml
+      path: posix/smoke-tests-basic.yaml
       name: smoke-tests
-    - repository: http://git.linaro.org/lava-team/lava-functional-tests.git
+    - repository: https://gitlab.com/lava/functional-tests.git
       from: git
-      path: lava-test-shell/single-node/singlenode03.yaml
+      path: posix/singlenode03.yaml
       name: singlenode-advanced
 {% endblock actions %}
