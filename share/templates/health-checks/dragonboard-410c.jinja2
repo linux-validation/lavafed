@@ -63,7 +63,7 @@
           - lava-test-case linux-posix-ip-addresses --shell ip addr
           - lava-test-case linux-posix-routes --shell ip route
           - export GW="$(ip route | awk '/default/ {print $3}')"
-          - lava-test-case linux-posix-ping --shell 'ping -c 2 $GW || lava-test-raise "Network not able to ping; job exit"'
+          - lava-test-case linux-posix-curl --shell 'curl -k -I https://www.google.com || lava-test-raise "HTTP request failed; job exit"'
           - lava-test-case proxy --shell echo $http_proxy
           - curl --insecure -o /dev/null -L http://archive.validation.linaro.org || lava-test-raise "artifactorial not available; job exit"
           - lava-test-case artifactorial-up --result pass
