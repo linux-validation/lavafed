@@ -9,7 +9,11 @@ stages:
 #############
 .python:
   rules:
-    - if: $CI_PIPELINE_SOURCE != "schedule"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
   image:
     name: public.ecr.aws/lambda/python:3.11
     entrypoint:
@@ -35,7 +39,10 @@ stages:
 
 .terraform:
   rules:
-    - if: $CI_COMMIT_REF_NAME == "master" && $CI_PIPELINE_SOURCE != "schedule"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
   image:
     name: hashicorp/terraform:1.5.5
     entrypoint:
@@ -130,8 +137,7 @@ deploy:
   - terraform apply -auto-approve
 
 pages:
-  rules:
-    - if: $CI_PIPELINE_SOURCE != "schedule"
+  extends: .terraform
   stage: deploy
   dependencies:
     - doc
@@ -143,7 +149,10 @@ pages:
 
 publish-pages:
   rules:
-    - if: $CI_PIPELINE_SOURCE != "schedule"
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_COMMIT_TAG
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
   stage: deploy
   needs:
     - pages
