@@ -65,7 +65,7 @@
           - export GW="$(ip route | awk '/default/ {print $3}')"
           - lava-test-case linux-posix-curl --shell 'curl -k -I https://www.google.com || lava-test-raise "HTTP request failed; job exit"'
           - lava-test-case proxy --shell echo $http_proxy
-          - curl --insecure -o /dev/null -L http://archive.validation.linaro.org || lava-test-raise "artifactorial not available; job exit"
+          - curl -o /dev/null -L https://archive.validation.linaro.org || lava-test-raise "artifactorial not available; job exit"
           - lava-test-case artifactorial-up --result pass
       from: inline
       name: lava-net-tests
