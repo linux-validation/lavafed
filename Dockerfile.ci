@@ -1,0 +1,5 @@
+FROM public.ecr.aws/lambda/python:3.11
+
+RUN yum install --assumeyes findutils git make
+
+COPY --from=ghcr.io/astral-sh/uv:0.7.13 /uv /uvx /bin/
