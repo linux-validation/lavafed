@@ -1,13 +1,16 @@
 import environ
+from pathlib import Path
 
 from lavafed import __version__
 from lavafed.settings.common import *
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 env = environ.Env(
     DEBUG=(bool, False),
     SENTRY_DSN=(str, None),
 )
-env.read_env()
+env.read_env(env_file=str(BASE_DIR / ".env"))
 
 DEBUG = env("DEBUG")
 SECRET_KEY = env("SECRET_KEY")
