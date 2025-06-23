@@ -1,5 +1,6 @@
-import environ
 from pathlib import Path
+
+import environ
 
 from lavafed import __version__
 from lavafed.settings.common import *
