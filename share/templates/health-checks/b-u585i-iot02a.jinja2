@@ -13,7 +13,7 @@
     to: flasher
     images:
       tarball:
-        url: https://images.validation.linaro.org/people.linaro.org/~arthur.she/images/tf/stm/b-u585i-iot02a/b-u585i-iot02a_health-check_fw.tar.gz
+        url: https://images.validation.linaro.org/people.linaro.org/~arthur.she/images/tf/stm/b-u585i-iot02a/b-u585i-iot02a_health-check_v2.17_fw.tar.gz
 - boot:
     method: minimal
 - test:
@@ -24,5 +24,5 @@
       pattern: "U5"
       fixupdict:
           '!': pass
-          '': fail 
+          '': fail
 {% endblock actions %}
