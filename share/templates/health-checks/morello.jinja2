@@ -18,7 +18,7 @@ context:
     to: flasher
     images:
       recovery_image:
-        url: http://images-internal/people.linaro.org/~vishal.bhoj/morello-board-firmware.zip
+        url: https://images.validation.linaro.org/people.linaro.org/~vishal.bhoj/morello/morello-board-firmware.zip
         compression: zip
 - boot:
     namespace: recovery
@@ -54,14 +54,14 @@ context:
     os: oe
     images:
       image:
-        url: http://images-internal/git.morello-project.org/api/v4/projects/39/jobs/132166/artifacts/android-nano.img.xz
+        url: https://images.validation.linaro.org/people.linaro.org/~vishal.bhoj/morello/git.morello-project.org/api/v4/projects/39/jobs/132166/artifacts/android-nano.img.xz
         compression: xz
     uniquify: false
     device: usb_storage_device
     writer:
       tool: /bin/wget
       options: -O image.img {DOWNLOAD_URL} ; dd if=image.img of=/dev/sda obs=1M
-      prompt: ["/ #"]
+      prompt: "/ #"
     tool:
       prompts: ['/ #']
 - deploy:
@@ -69,7 +69,7 @@ context:
     to: flasher
     images:
       recovery_image:
-        url: http://images-internal/git.morello-project.org/api/v4/projects/39/jobs/132166/artifacts/board-firmware.zip
+        url: https://images.validation.linaro.org/people.linaro.org/~vishal.bhoj/morello/git.morello-project.org/api/v4/projects/39/jobs/132166/artifacts/board-firmware.zip
         compression: zip
 - boot:
     namespace: recovery
@@ -116,7 +116,7 @@ context:
       path: lava/test-definitions/lldb/testdef.yaml
       name: lldb-test-run-2
       parameters:
-        LLDB_TESTS_URL: "http://images-internal/git.morello-project.org/api/v4/projects/39/jobs/132166/artifacts/lldb_tests.tar.xz"
-        TC_URL: "http://images-internal/git.morello-project.org/api/v4/projects/39/jobs/132159/artifacts/morello-clang.tar.xz"
+        LLDB_TESTS_URL: "https://images.validation.linaro.org/people.linaro.org/~vishal.bhoj/morello/git.morello-project.org/api/v4/projects/39/jobs/132166/artifacts/lldb_tests.tar.xz"
+        TC_URL: "https://images.validation.linaro.org/people.linaro.org/~vishal.bhoj/morello/git.morello-project.org/api/v4/projects/39/jobs/132159/artifacts/morello-clang.tar.xz"
         PLATFORM: soc
 {% endblock actions %}
