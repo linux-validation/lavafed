@@ -39,7 +39,6 @@ tf.validation.linaro.org:
   jobs:
     - health-checks/b-u585i-iot02a.jinja2
     - health-checks/lpcxpresso55s69.jinja2
-    - health-checks/mps.jinja2
     - health-checks/mt8192-asurada-rev1.jinja2
     - health-checks/mt8195-cherry-tomato-r2.jinja2
     - health-checks/n1sdp.jinja2
