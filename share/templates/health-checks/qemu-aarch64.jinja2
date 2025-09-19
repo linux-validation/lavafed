@@ -2,8 +2,8 @@
 
 {% set features = ["deploy.tmpfs", "boot.qemu"] %}
 
-{% set device_type = device_type|default("qemu-arm") %}
-{% set job_name = job_name|default("qemu-arm - health-check") %}
+{% set device_type = device_type|default("qemu-aarch64") %}
+{% set job_name = job_name|default("qemu-aarch64 - health-check") %}
 {% set job_timeout = job_timeout|default(900) %}
 
 {% block context %}
